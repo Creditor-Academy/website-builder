@@ -1,7 +1,7 @@
 import { v4 as uuidv4 } from 'uuid';
 import { normalizePageSections } from './adapter';
 import { createCanvasSection, createCanvasSectionWithCatalog, createContainer, createElementByCatalog } from './defaults';
-import { growSurfacesToFit, nextFreeOrigin, withFreeContainerPlacement, withFreePlacement } from './freeMove';
+import { growSurfacesToFit, isLayoutSurface, nextFreeOrigin, withFreeContainerPlacement, withFreePlacement } from './freeMove';
 import { explodePrebuiltSection, needsPrebuiltExplode } from './prebuiltToCanvas';
 import type { PaletteDragData } from './dnd';
 import {
@@ -43,6 +43,47 @@ function dropIndex(target: DropTarget): number {
   return target.index;
 }
 
+function fitPlacementInContainer(
+  container: CanvasContainer,
+  element: CanvasElement,
+  at?: { x: number; y: number }
+): CanvasElement {
+  const containerWidth = parseFloat(String(container.styles?.width || ''));
+  if (isLayoutSurface(container) || !Number.isFinite(containerWidth) || containerWidth <= 0) {
+    return withFreePlacement(element, at || nextFreeOrigin(container.children || []));
+  }
+  const pad = Math.min(32, Math.max(16, parseFloat(String(container.styles?.padding || '')) || 24));
+  const defaultOrigin = nextFreeOrigin(container.children || [], { x: pad, y: pad });
+  const origin = at
+    ? {
+        x: Math.max(pad, Math.min(Math.round(at.x), Math.max(pad, containerWidth - pad - 120))),
+        y: Math.max(pad, Math.round(at.y)),
+      }
+    : defaultOrigin;
+  const placed = withFreePlacement(element, origin);
+  const maxWidth = Math.max(120, Math.round(containerWidth - origin.x - pad));
+  const placedWidth = parseFloat(String(placed.styles.width || ''));
+  const clampedWidth = Number.isFinite(placedWidth) ? Math.min(placedWidth, maxWidth) : maxWidth;
+  const freePos = (placed.properties?.freePosition || {}) as FreePosition;
+  return {
+    ...placed,
+    styles: {
+      ...placed.styles,
+      width: `${clampedWidth}px`,
+      maxWidth: '100%',
+    },
+    properties: {
+      ...placed.properties,
+      freePosition: {
+        ...freePos,
+        x: origin.x,
+        y: origin.y,
+        width: clampedWidth,
+      },
+    },
+  };
+}
+
 export function addElementToPage(
   page: { id: string; sections?: unknown[] },
   selectedId: string | null,
@@ -51,31 +92,31 @@ export function addElementToPage(
 ): { sections: CanvasSection[]; selectId: string; selectKind: NodeKind } {
   const sections = normalizeActiveSections(page);
   const found = findNode(sections, selectedId);
-  const make = (parentId: string, siblings: CanvasElement[], order: number, at?: { x: number; y: number }) =>
-    withFreePlacement(createElementByCatalog(catalogId || type, parentId, order), at || nextFreeOrigin(siblings));
+  const make = (container: CanvasContainer, order: number, at?: { x: number; y: number }) =>
+    fitPlacementInContainer(container, createElementByCatalog(catalogId || type, container.id, order), at);
 
   if (found?.kind === 'container') {
     const container = found.node as CanvasContainer;
-    const element = make(container.id, container.children || [], container.children?.length || 0);
+    const element = make(container, container.children?.length || 0);
     return { sections: growSurfacesToFit(insertElement(sections, container.id, element)), selectId: element.id, selectKind: 'element' };
   }
 
   if (found?.kind === 'element' && found.container) {
     const index = (found.container.children || []).findIndex((element) => element.id === found.node.id) + 1;
-    const element = make(found.container.id, found.container.children || [], index);
+    const element = make(found.container, index);
     return { sections: growSurfacesToFit(insertElement(sections, found.container.id, element, index)), selectId: element.id, selectKind: 'element' };
   }
 
   if (found?.kind === 'section' && found.section?.kind === 'canvas' && found.section.children?.[0]) {
     const container = found.section.children[0];
-    const element = make(container.id, container.children || [], container.children.length);
+    const element = make(container, container.children.length);
     return { sections: growSurfacesToFit(insertElement(sections, container.id, element)), selectId: element.id, selectKind: 'element' };
   }
 
   if (!found) {
     const emptyContainer = sections.find(isEmptyCanvasSection)?.children?.[0];
     if (emptyContainer) {
-      const element = make(emptyContainer.id, emptyContainer.children || [], emptyContainer.children?.length || 0);
+      const element = make(emptyContainer, emptyContainer.children?.length || 0);
       return { sections: growSurfacesToFit(insertElement(sections, emptyContainer.id, element)), selectId: element.id, selectKind: 'element' };
     }
   }
@@ -204,9 +245,11 @@ export function addItemAtDropTarget(
     const catalogId = item.catalogId || item.elementType;
     if (target.parentKind === 'container') {
       const parent = findNode(sections, target.parentId);
-      const siblings = parent?.kind === 'container' ? ((parent.node as CanvasContainer).children || []) : [];
-      const element = withFreePlacement(createElementByCatalog(catalogId, target.parentId, index), at || nextFreeOrigin(siblings));
-      return { sections: insertElement(sections, target.parentId, element, index), selectId: element.id, selectKind: 'element' };
+      const container = parent?.kind === 'container' ? (parent.node as CanvasContainer) : null;
+      const element = container
+        ? fitPlacementInContainer(container, createElementByCatalog(catalogId, target.parentId, index), at)
+        : withFreePlacement(createElementByCatalog(catalogId, target.parentId, index), at || nextFreeOrigin([]));
+      return { sections: growSurfacesToFit(insertElement(sections, target.parentId, element, index)), selectId: element.id, selectKind: 'element' };
     }
     if (target.parentKind === 'section') {
       const found = findNode(sections, target.parentId);
@@ -218,11 +261,12 @@ export function addItemAtDropTarget(
       }
       const existing = found?.section?.children?.[0];
       if (existing) {
-        const element = withFreePlacement(
+        const element = fitPlacementInContainer(
+          existing,
           createElementByCatalog(catalogId, existing.id, existing.children.length),
-          at || nextFreeOrigin(existing.children || [])
+          at
         );
-        return { sections: insertElement(sections, existing.id, element), selectId: element.id, selectKind: 'element' };
+        return { sections: growSurfacesToFit(insertElement(sections, existing.id, element)), selectId: element.id, selectKind: 'element' };
       }
       const container = createContainer(target.parentId, found?.section?.children?.length || 0);
       const element = withFreePlacement(createElementByCatalog(catalogId, container.id, 0), at || nextFreeOrigin([]));

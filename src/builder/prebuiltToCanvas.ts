@@ -217,6 +217,79 @@ function explodeContent(type: string, content: Record<string, unknown>, parentId
     return items;
   }
 
+  if (type === 'layout') {
+    const leftCol = content.leftColumn as Record<string, unknown> | undefined;
+    const rightCol = content.rightColumn as Record<string, unknown> | undefined;
+
+    if (leftCol || rightCol) {
+      const columns = [
+        { label: '01', data: leftCol },
+        { label: '02', data: rightCol },
+      ].filter((col) => Boolean(col.data));
+      const cols = Math.max(1, columns.length);
+      const gap = 48;
+      const cellW = columnWidth(cols, gap);
+      const introY = placeIntro(Math.min(760, CONTENT), Math.min(680, CONTENT));
+      const startY = title || sub ? introY + 12 : 56;
+
+      columns.forEach((col, index) => {
+        const x = MARGIN + index * (cellW + gap);
+        let colY = startY;
+        const eyebrow = paragraph(parentId, order, col.label, x, colY, 80, '12px');
+        eyebrow.styles.fontWeight = '700';
+        eyebrow.styles.letterSpacing = '0.18em';
+        eyebrow.styles.color = '#e11d48';
+        push(eyebrow);
+        colY += 32;
+
+        const colHeading = textOf(col.data?.heading || col.data?.title);
+        if (colHeading) {
+          push(heading(parentId, order, colHeading, x, colY, cellW, '30px'));
+          colY += blockHeight(colHeading, cellW, 30, 1.25) + 12;
+        }
+
+        const colText = textOf(col.data?.text || col.data?.description);
+        if (colText) {
+          push(paragraph(parentId, order, colText, x, colY, cellW, '16px'));
+          colY += blockHeight(colText, cellW, 16, 1.55) + 16;
+        }
+
+        const colButton = textOf(col.data?.buttonText);
+        if (colButton) {
+          push(button(parentId, order, colButton, x, colY));
+        }
+      });
+      return items;
+    }
+
+    const layoutHeading = textOf(content.heading || content.headline || content.title);
+    const layoutText = textOf(content.text || content.description || content.subheadline);
+    const hasImage = Boolean(content.imageUrl);
+    const textW = hasImage ? 540 : 760;
+    const isImageLeft = content.imagePosition === 'left';
+    const textX = hasImage && isImageLeft ? MARGIN + (CONTENT - textW - 48) + 48 : MARGIN;
+    const imageX = isImageLeft ? MARGIN : MARGIN + textW + 48;
+    const imageW = CONTENT - textW - 48;
+
+    let y = 56;
+    if (layoutHeading) {
+      push(heading(parentId, order, layoutHeading, textX, y, textW, '36px'));
+      y += blockHeight(layoutHeading, textW, 36, 1.25) + 14;
+    }
+    if (layoutText) {
+      push(paragraph(parentId, order, layoutText, textX, y, textW, '18px'));
+      y += blockHeight(layoutText, textW, 18, 1.55) + 20;
+    }
+    if (content.buttonText) {
+      push(button(parentId, order, textOf(content.buttonText), textX, y));
+    }
+    if (hasImage) {
+      const mediaH = Math.max(300, y - 56 + 40);
+      push(image(parentId, order, textOf(content.imageUrl), imageX, 56, imageW, textOf(content.imageAlt, 'Layout image'), mediaH));
+    }
+    return items;
+  }
+
   if (type === 'contact') {
     let y = placeIntro(500, 480);
     const details = [content.email, content.phone, content.address].map((value) => textOf(value)).filter(Boolean);
@@ -348,18 +421,144 @@ export function needsPrebuiltExplode(section: { kind?: string; children?: unknow
   return section.kind !== 'canvas' && !(Array.isArray(section.children) && section.children.length > 0);
 }
 
+function createTwoColumnContainers(
+  sectionId: string,
+  content: Record<string, unknown>,
+  styles: Record<string, unknown>
+): CanvasContainer[] {
+  const leftCol = (content.leftColumn as Record<string, unknown>) || {
+    heading: 'Left Column',
+    text: 'This is the left column content. You can add text, images, or any other content here.',
+  };
+  const rightCol = (content.rightColumn as Record<string, unknown>) || {
+    heading: 'Right Column',
+    text: 'This is the right column content. It mirrors the left column structure for complementary details.',
+  };
+  const rawGap = parseFloat(String(styles.gap || '32'));
+  const gap = Number.isFinite(rawGap) && rawGap >= 12 && rawGap <= 96 ? rawGap : 32;
+  const colWidth = Math.floor((CONTENT - gap) / 2);
+  const topY = 48;
+  const pad = 28;
+  const innerW = Math.max(200, colWidth - pad * 2);
+  const mobileInnerW = 358 - 40;
+
+  const drafts = [
+    { name: 'Left Column', role: 'left', badge: '01', data: leftCol },
+    { name: 'Right Column', role: 'right', badge: '02', data: rightCol },
+  ].map((col, idx) => {
+    const containerId = uuidv4();
+    const x = MARGIN + idx * (colWidth + gap);
+    const items: CanvasElement[] = [];
+    let order = 0;
+    let y = pad;
+
+    const eyebrow = paragraph(containerId, order++, col.badge, pad, y, 80, '12px');
+    eyebrow.styles.fontWeight = '700';
+    eyebrow.styles.letterSpacing = '0.18em';
+    eyebrow.styles.color = '#e11d48';
+    eyebrow.responsiveStyles = { mobile: { left: '20px', width: '80px' } };
+    items.push(eyebrow);
+    y += 32;
+
+    const colHeading = textOf(col.data.heading || col.data.title || col.name);
+    if (colHeading) {
+      const h = heading(containerId, order++, colHeading, pad, y, innerW, '28px');
+      h.responsiveStyles = { mobile: { left: '20px', width: `${mobileInnerW}px` } };
+      items.push(h);
+      y += blockHeight(colHeading, innerW, 28, 1.25) + 12;
+    }
+
+    const colText = textOf(col.data.text || col.data.description);
+    if (colText) {
+      const p = paragraph(containerId, order++, colText, pad, y, innerW, '15px');
+      p.responsiveStyles = { mobile: { left: '20px', width: `${mobileInnerW}px` } };
+      items.push(p);
+      y += blockHeight(colText, innerW, 15, 1.55) + 16;
+    }
+
+    const colButton = textOf(col.data.buttonText);
+    if (colButton) {
+      const b = button(containerId, order++, colButton, pad, y);
+      b.responsiveStyles = { mobile: { left: '20px' } };
+      items.push(b);
+      y += 56;
+    }
+
+    const contentHeight = Math.max(260, y + pad);
+    return { containerId, name: col.name, role: col.role, x, items, contentHeight };
+  });
+
+  const sharedHeight = Math.max(...drafts.map((d) => d.contentHeight), 280);
+  let mobileTop = 24;
+
+  return drafts.map((draft, idx) => {
+    const mTop = mobileTop;
+    mobileTop += sharedHeight + 24;
+    return {
+      id: draft.containerId,
+      type: 'container',
+      parentId: sectionId,
+      name: draft.name,
+      order: idx,
+      content: {},
+      styles: {
+        position: 'absolute',
+        left: `${draft.x}px`,
+        top: `${topY}px`,
+        width: `${colWidth}px`,
+        height: `${sharedHeight}px`,
+        minHeight: `${sharedHeight}px`,
+        padding: `${pad}px`,
+        backgroundColor: '#f8fafc',
+        borderWidth: '1px',
+        borderStyle: 'solid',
+        borderColor: '#e2e8f0',
+        borderRadius: '16px',
+      },
+      responsiveStyles: {
+        mobile: {
+          left: '16px',
+          top: `${mTop}px`,
+          width: '358px',
+        },
+      },
+      properties: {
+        placement: 'absolute',
+        columnRole: draft.role,
+        freePosition: {
+          x: draft.x,
+          y: topY,
+          width: colWidth,
+          height: sharedHeight,
+          zIndex: 1,
+        },
+      },
+      visibility: { ...DEFAULT_VISIBILITY },
+      children: draft.items,
+    } satisfies CanvasContainer;
+  });
+}
+
 export function explodePrebuiltSection(raw: Record<string, unknown>, pageId: string, order: number): CanvasSection {
   const id = String(raw.id || uuidv4());
   const type = String(raw.type || 'section');
   const styles = { ...((raw.styles as CanvasSection['styles']) || {}) };
   const minHeight = String(styles.minHeight || '800px');
-  const container = slideContainer(id, minHeight);
   const content = (raw.content as Record<string, unknown>) || {};
-  container.children = explodeContent(type, content, container.id, styles as Record<string, unknown>).map((element, index) => ({
-    ...element,
-    parentId: container.id,
-    order: index,
-  }));
+  const isTwoColumn = type === 'layout' && Boolean(content.leftColumn || content.rightColumn);
+  const children: CanvasContainer[] = isTwoColumn
+    ? createTwoColumnContainers(id, content, styles as Record<string, unknown>)
+    : [
+        (() => {
+          const container = slideContainer(id, minHeight);
+          container.children = explodeContent(type, content, container.id, styles as Record<string, unknown>).map((element, index) => ({
+            ...element,
+            parentId: container.id,
+            order: index,
+          }));
+          return container;
+        })(),
+      ];
 
   const section: CanvasSection = {
     id,
@@ -388,7 +587,7 @@ export function explodePrebuiltSection(raw: Record<string, unknown>, pageId: str
     responsiveStyles: (raw.responsiveStyles as CanvasSection['responsiveStyles']) || {},
     properties: { ...((raw.properties as Record<string, unknown>) || {}), explodedFrom: type },
     visibility: (raw.visibility as CanvasSection['visibility']) || { ...DEFAULT_VISIBILITY },
-    children: [container],
+    children,
     components: [],
     variant: raw.variant as string | undefined,
   };

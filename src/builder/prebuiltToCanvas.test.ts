@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { createDefaultAboutSection, createDefaultFeaturesSection, createDefaultHeroSection } from '@/lib/defaultPageData';
+import {
+  createDefaultAboutSection,
+  createDefaultFeaturesSection,
+  createDefaultHeroSection,
+  createDefaultTwoColumnSection,
+} from '@/lib/defaultPageData';
+import { PREBUILT_CATALOG } from './catalog';
 import { explodePrebuiltSection, needsPrebuiltExplode } from './prebuiltToCanvas';
+import { addElementToPage } from './documentOps';
 
 function boxes(section: ReturnType<typeof explodePrebuiltSection>) {
   return section.children[0].children.map((element) => {
@@ -92,5 +99,51 @@ describe('prebuilt to canvas', () => {
     expect(labelEl).toBeDefined();
     expect(labelEl?.styles.color).toBe('#64748b');
     expect(labelEl?.styles.fontFamily).toBe('Montserrat');
+  });
+
+  it('produces workable side-by-side containers for Two column distinct from About', () => {
+    const aboutEntry = PREBUILT_CATALOG.find((item) => item.id === 'about');
+    const twoColEntry = PREBUILT_CATALOG.find((item) => item.name === 'Two column');
+    expect(aboutEntry).toBeDefined();
+    expect(twoColEntry).toBeDefined();
+
+    const aboutRaw = aboutEntry!.createPrebuilt!();
+    const twoColRaw = twoColEntry!.createPrebuilt!();
+    expect(aboutRaw.type).toBe('about');
+    expect(twoColRaw.type).toBe('layout');
+    expect(twoColRaw.variant).toBe('two-column');
+
+    const section = explodePrebuiltSection(createDefaultTwoColumnSection(), 'page-1', 0);
+    expect(section.children.length).toBe(2);
+
+    const [leftCol, rightCol] = section.children;
+    expect(leftCol.name).toBe('Left Column');
+    expect(rightCol.name).toBe('Right Column');
+    expect(leftCol.properties.columnRole).toBe('left');
+    expect(rightCol.properties.columnRole).toBe('right');
+
+    const leftX = parseFloat(String(leftCol.styles.left || 0));
+    const leftW = parseFloat(String(leftCol.styles.width || 0));
+    const rightX = parseFloat(String(rightCol.styles.left || 0));
+    expect(rightX).toBeGreaterThan(leftX + leftW);
+
+    // Responsive mobile stacking overrides
+    expect(parseFloat(String(rightCol.responsiveStyles?.mobile?.top || 0))).toBeGreaterThan(
+      parseFloat(String(leftCol.responsiveStyles?.mobile?.top || 0))
+    );
+
+    const leftHeading = leftCol.children.find((el) => el.content.text === 'Left Column');
+    const rightHeading = rightCol.children.find((el) => el.content.text === 'Right Column');
+    expect(leftHeading).toBeDefined();
+    expect(rightHeading).toBeDefined();
+
+    // Adding a wide element inside a column clamps it cleanly within the column bounds
+    const added = addElementToPage({ id: 'page-1', sections: [section] }, leftCol.id, 'text', 'text');
+    const updatedLeftCol = added.sections[0].children[0];
+    const newEl = updatedLeftCol.children.find((el) => el.id === added.selectId);
+    expect(newEl).toBeDefined();
+    const elLeft = parseFloat(String(newEl!.styles.left || 0));
+    const elWidth = parseFloat(String(newEl!.styles.width || 0));
+    expect(elLeft + elWidth).toBeLessThanOrEqual(leftW);
   });
 });

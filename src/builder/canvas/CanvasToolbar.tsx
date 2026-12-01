@@ -305,9 +305,33 @@ export function CanvasToolbar() {
         </button>
       )}
       {selectedKind === 'container' && !multi && (
-        <button type="button" className="rounded p-1.5 text-slate-600 hover:bg-slate-100" title="Add text" disabled={locked} onClick={() => addCanvasElement('text')}>
-          <Plus className="h-3.5 w-3.5" />
-        </button>
+        <Popover>
+          <PopoverTrigger asChild>
+            <button type="button" className="flex items-center gap-1 rounded px-2 py-1 text-slate-700 hover:bg-slate-100 text-xs font-medium" title="Add element inside column / container" disabled={locked}>
+              <Plus className="h-3.5 w-3.5" />
+              <span>Add</span>
+            </button>
+          </PopoverTrigger>
+          <PopoverContent className="w-44 p-1.5 shadow-xl border-slate-200 z-50 bg-white" sideOffset={8}>
+            <div className="grid gap-0.5">
+              <button type="button" className="rounded px-2.5 py-1.5 text-left text-xs text-slate-700 hover:bg-slate-100" onClick={() => addCanvasElement('text', 'text')}>
+                Heading
+              </button>
+              <button type="button" className="rounded px-2.5 py-1.5 text-left text-xs text-slate-700 hover:bg-slate-100" onClick={() => addCanvasElement('text', 'paragraph')}>
+                Paragraph
+              </button>
+              <button type="button" className="rounded px-2.5 py-1.5 text-left text-xs text-slate-700 hover:bg-slate-100" onClick={() => addCanvasElement('image', 'image')}>
+                Image
+              </button>
+              <button type="button" className="rounded px-2.5 py-1.5 text-left text-xs text-slate-700 hover:bg-slate-100" onClick={() => addCanvasElement('button', 'button')}>
+                Button
+              </button>
+              <button type="button" className="rounded px-2.5 py-1.5 text-left text-xs text-slate-700 hover:bg-slate-100" onClick={() => addCanvasElement('divider', 'divider')}>
+                Divider
+              </button>
+            </div>
+          </PopoverContent>
+        </Popover>
       )}
       {multi && (
         <details className="relative">

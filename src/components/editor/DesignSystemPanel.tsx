@@ -1,316 +1,348 @@
 import React from 'react';
-import { useBuilder } from '@/contexts/BuilderContext';
-import { Palette, Check, Sparkles } from 'lucide-react';
+import useBuilderStore from '@/store/useBuilderStore';
+import { Palette, Check, Sparkles, Type } from 'lucide-react';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Switch } from '@/components/ui/switch';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  DESIGN_FONTS,
+  DESIGN_PALETTES,
+  FX_PRESETS,
+  TYPOGRAPHY_PAIRINGS,
+  derivePaletteFromGlobalStyles,
+} from '@/builder/designSystem';
 
-const COLOR_PALETTES = [
-    {
-        name: 'Modern Blue',
-        primary: '#3b82f6',
-        secondary: '#8b5cf6',
-        accent: '#06b6d4',
-        background: '#ffffff',
-        text: '#0f172a',
-        alternate: '#f8fafc',
-        alternateText: '#0f172a'
-    },
-    {
-        name: 'Ocean Teal',
-        primary: '#0d9488',
-        secondary: '#0ea5e9',
-        accent: '#f59e0b',
-        background: '#f0fdfa',
-        text: '#134e4a',
-        alternate: '#134e4a',
-        alternateText: '#ffffff'
-    },
-    {
-        name: 'Midnight Deep',
-        primary: '#22d3ee',
-        secondary: '#a855f7',
-        accent: '#f472b6',
-        background: '#020617',
-        text: '#f8fafc',
-        alternate: '#f8fafc',
-        alternateText: '#020617'
-    },
-    {
-        name: 'Sunrise Rose',
-        primary: '#e11d48',
-        secondary: '#fb923c',
-        accent: '#fcd34d',
-        background: '#fff1f2',
-        text: '#4c0519',
-        alternate: '#4c0519',
-        alternateText: '#ffffff'
-    },
-    {
-        name: 'Nature Green',
-        primary: '#16a34a',
-        secondary: '#ca8a04',
-        accent: '#ea580c',
-        background: '#f0fdf4',
-        text: '#052e16',
-        alternate: '#052e16',
-        alternateText: '#ffffff'
-    },
-    {
-        name: 'Elegant Gray',
-        primary: '#18181b',
-        secondary: '#71717a',
-        accent: '#a1a1aa',
-        background: '#ffffff',
-        text: '#09090b',
-        alternate: '#f4f4f5',
-        alternateText: '#09090b'
-    }
-];
-
-const FX_PRESETS = [
-    { name: 'Soft & Clean', radius: '12px', shadow: 'subtle', animation: 'fade' },
-    { name: 'Sharp & Industrial', radius: '0px', shadow: 'none', animation: 'slide' },
-    { name: 'Glassmorphism', radius: '20px', shadow: 'pronounced', glass: true, animation: 'zoom' },
-    { name: 'Playful Round', radius: '32px', shadow: 'subtle', animation: 'bounce' }
-];
+const DEFAULTS = {
+  primaryColor: '#2563eb',
+  secondaryColor: '#7c3aed',
+  accentColor: '#06b6d4',
+  backgroundColor: '#ffffff',
+  textColor: '#0f172a',
+  headingFont: 'Inter',
+  bodyFont: 'Inter',
+  borderRadius: '12px',
+  glassmorphism: false,
+  animations: true,
+  shadows: 'subtle',
+};
 
 export function DesignSystemPanel() {
-    const { state, updateAllPagesGlobalStyles, applyPaletteToAllPages, applyFXToAllPages, updateCurrentPage } = useBuilder();
-    const { page } = state;
-    const DEFAULTS = {
-        primaryColor: '#3b82f6',
-        secondaryColor: '#8b5cf6',
-        accentColor: '#f59e0b',
-        backgroundColor: '#ffffff',
-        textColor: '#0f172a',
-        borderRadius: '12px',
-        glassmorphism: false,
-        animations: true,
-        shadows: 'subtle'
-    };
+  const page = useBuilderStore((state) => state.getActivePage());
+  const applyPaletteToAllPages = useBuilderStore((state) => state.applyPaletteToAllPages);
+  const applyTypographyToAllPages = useBuilderStore((state) => state.applyTypographyToAllPages);
+  const applyFXToAllPages = useBuilderStore((state) => state.applyFXToAllPages);
+  const applyGlobalDesignToAllPages = useBuilderStore((state) => state.applyGlobalDesignToAllPages);
 
-    const globalStyles = { ...DEFAULTS, ...(page?.globalStyles || {}) };
+  const globalStyles = { ...DEFAULTS, ...(page?.globalStyles || {}) };
 
-    const handleStyleUpdate = (updates: any) => {
-        updateAllPagesGlobalStyles({ ...globalStyles, ...updates });
-    };
+  const handleCustomColorChange = (key: string, value: string) => {
+    const next = { ...globalStyles, [key]: value, selectedPalette: 'Custom' };
+    const derived = derivePaletteFromGlobalStyles(next);
+    applyPaletteToAllPages(derived);
+  };
 
-    const applyPalette = (palette: any) => {
-        applyPaletteToAllPages(palette);
-    };
+  const handleFXChange = (updates: Partial<{ radius: string; shadow: string; glass: boolean; animation: boolean }>) => {
+    applyFXToAllPages({
+      radius: updates.radius ?? String(globalStyles.borderRadius || '12px'),
+      shadow: updates.shadow ?? String(globalStyles.shadows || 'subtle'),
+      glass: updates.glass ?? Boolean(globalStyles.glassmorphism),
+      animation: updates.animation ?? Boolean(globalStyles.animations),
+    });
+  };
 
-    const applyFX = (fx: any) => {
-        applyFXToAllPages(fx);
-    };
+  return (
+    <div className="h-full flex flex-col bg-white">
+      <div className="h-12 px-4 border-b border-slate-100 flex items-center justify-between shrink-0">
+        <h2 className="text-sm font-semibold text-slate-900">Design System</h2>
+        {globalStyles.selectedPalette && (
+          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-600">
+            {String(globalStyles.selectedPalette)}
+          </span>
+        )}
+      </div>
 
-    return (
-        <div className="h-full flex flex-col bg-white">
-            <div className="h-12 px-4 border-b border-slate-100 flex items-center justify-between shrink-0">
-                <h2 className="text-sm font-semibold text-slate-900">Design System</h2>
+      <ScrollArea className="flex-1">
+        <div className="p-3 space-y-6">
+          {/* Color Palettes */}
+          <div>
+            <h3 className="px-2 pb-1.5 text-[11px] font-semibold text-slate-800 uppercase tracking-wider">
+              <span className="border-b-2 border-[#0F172A] pb-0.5">Color Palettes</span>
+            </h3>
+            <div className="grid grid-cols-2 gap-2">
+              {DESIGN_PALETTES.map((palette) => {
+                const isSelected = globalStyles.selectedPalette === palette.name;
+                return (
+                  <button
+                    key={palette.name}
+                    type="button"
+                    data-testid={`palette-${palette.name.toLowerCase().replace(/\s+/g, '-')}`}
+                    onClick={() => applyPaletteToAllPages(palette)}
+                    className={`relative flex flex-col gap-1.5 p-2.5 rounded-lg border bg-white text-left transition-shadow ${
+                      isSelected
+                        ? 'border-[#0F172A] shadow-[0_6px_14px_-4px_rgba(15,23,42,0.22)]'
+                        : 'border-slate-100 shadow-[0_6px_14px_-4px_rgba(15,23,42,0.12)] hover:shadow-[0_8px_18px_-4px_rgba(15,23,42,0.22)]'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <div className="w-6 h-6 rounded-md bg-[#0F172A] text-white flex items-center justify-center shrink-0">
+                        <Palette className="w-3 h-3" strokeWidth={1.75} />
+                      </div>
+                      <p className="text-xs font-medium text-slate-800 truncate">{palette.name}</p>
+                    </div>
+                    <div className="flex h-1.5 rounded overflow-hidden w-full border border-slate-100">
+                      <div className="flex-1" style={{ background: palette.primary }} />
+                      <div className="flex-1" style={{ background: palette.secondary }} />
+                      <div className="flex-1" style={{ background: palette.accent }} />
+                      <div className="flex-1" style={{ background: palette.background }} />
+                    </div>
+                    {isSelected && (
+                      <div className="absolute top-2 right-2 w-4 h-4 bg-[#0F172A] text-white rounded-md flex items-center justify-center">
+                        <Check className="w-2.5 h-2.5" />
+                      </div>
+                    )}
+                  </button>
+                );
+              })}
             </div>
+          </div>
 
-            <ScrollArea className="flex-1">
-                <div className="p-3 space-y-6">
-                    <div>
-                        <h3 className="px-2 pb-1.5 text-[11px] font-semibold text-slate-800 uppercase tracking-wider">
-                            <span className="border-b-2 border-[#0F172A] pb-0.5">Color Palettes</span>
-                        </h3>
-                        <div className="grid grid-cols-2 gap-2">
-                            {COLOR_PALETTES.map((palette) => {
-                                const isSelected = globalStyles.selectedPalette === palette.name;
-                                return (
-                                    <button
-                                        key={palette.name}
-                                        type="button"
-                                        onClick={() => applyPalette(palette)}
-                                        className={`relative flex flex-col gap-1.5 p-2.5 rounded-lg border bg-white text-left transition-shadow ${
-                                            isSelected
-                                                ? 'border-[#0F172A] shadow-[0_6px_14px_-4px_rgba(15,23,42,0.22)]'
-                                                : 'border-slate-100 shadow-[0_6px_14px_-4px_rgba(15,23,42,0.12)] hover:shadow-[0_8px_18px_-4px_rgba(15,23,42,0.22)]'
-                                        }`}
-                                    >
-                                        <div className="flex items-center gap-2 min-w-0">
-                                            <div className="w-6 h-6 rounded-md bg-[#0F172A] text-white flex items-center justify-center shrink-0">
-                                                <Palette className="w-3 h-3" strokeWidth={1.75} />
-                                            </div>
-                                            <p className="text-xs font-medium text-slate-800 truncate">{palette.name}</p>
-                                        </div>
-                                        <div className="flex h-1.5 rounded overflow-hidden w-full">
-                                            <div className="flex-1" style={{ background: palette.primary }} />
-                                            <div className="flex-1" style={{ background: palette.secondary }} />
-                                            <div className="flex-1" style={{ background: palette.accent }} />
-                                            <div className="flex-1" style={{ background: palette.background }} />
-                                        </div>
-                                        {isSelected && (
-                                            <div className="absolute top-2 right-2 w-4 h-4 bg-[#0F172A] text-white rounded-md flex items-center justify-center">
-                                                <Check className="w-2.5 h-2.5" />
-                                            </div>
-                                        )}
-                                    </button>
-                                );
-                            })}
-                        </div>
+          {/* Custom Brand Colors */}
+          <div>
+            <h3 className="px-2 pb-1.5 text-[11px] font-semibold text-slate-800 uppercase tracking-wider">
+              <span className="border-b-2 border-[#0F172A] pb-0.5">Brand Colors</span>
+            </h3>
+            <div className="space-y-2.5 p-3 rounded-lg border border-slate-100 bg-white shadow-[0_6px_14px_-4px_rgba(15,23,42,0.12)]">
+              {[
+                { key: 'primaryColor', label: 'Primary / CTA', fallback: '#2563eb' },
+                { key: 'backgroundColor', label: 'Canvas Background', fallback: '#ffffff' },
+                { key: 'textColor', label: 'Heading & Text', fallback: '#0f172a' },
+                { key: 'accentColor', label: 'Accent', fallback: '#06b6d4' },
+              ].map((token) => {
+                const value = String((globalStyles as Record<string, unknown>)[token.key] || token.fallback);
+                return (
+                  <div key={token.key} className="flex items-center justify-between gap-2">
+                    <Label className="text-xs font-medium text-slate-700 truncate">{token.label}</Label>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <Input
+                        type="color"
+                        aria-label={token.label}
+                        value={value}
+                        onChange={(e) => handleCustomColorChange(token.key, e.target.value)}
+                        className="h-7 w-8 p-0.5 cursor-pointer rounded border border-slate-200"
+                      />
+                      <Input
+                        value={value}
+                        onChange={(e) => handleCustomColorChange(token.key, e.target.value)}
+                        className="h-7 w-20 px-1.5 text-[11px] font-mono"
+                      />
                     </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
 
-                    <div>
-                        <h3 className="px-2 pb-1.5 text-[11px] font-semibold text-slate-800 uppercase tracking-wider">
-                            <span className="border-b-2 border-[#0F172A] pb-0.5">Global FX Controls</span>
-                        </h3>
-                        <div className="space-y-4 p-3 rounded-lg border border-slate-100 bg-white shadow-[0_6px_14px_-4px_rgba(15,23,42,0.12)]">
-                            <div className="space-y-2">
-                                <div className="flex justify-between items-center">
-                                    <Label className="text-xs font-medium text-slate-800">Border Radius</Label>
-                                    <span className="text-[10px] font-mono text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded">{globalStyles.borderRadius || '12px'}</span>
-                                </div>
-                                <div className="grid grid-cols-4 gap-1.5">
-                                    {['0px', '8px', '20px', '9999px'].map((r) => (
-                                        <button
-                                            key={r}
-                                            type="button"
-                                            onClick={() => handleStyleUpdate({ borderRadius: r })}
-                                            className={`h-9 rounded-md border text-[10px] font-medium ${
-                                                globalStyles.borderRadius === r
-                                                    ? 'bg-[#0F172A] border-[#0F172A] text-white'
-                                                    : 'bg-white border-slate-200 text-slate-500 hover:border-slate-300'
-                                            }`}
-                                        >
-                                            {r === '0px' ? 'Sharp' : r === '9999px' ? 'Full' : r}
-                                        </button>
-                                    ))}
-                                </div>
-                            </div>
+          {/* Typography System */}
+          <div>
+            <h3 className="px-2 pb-1.5 text-[11px] font-semibold text-slate-800 uppercase tracking-wider">
+              <span className="border-b-2 border-[#0F172A] pb-0.5">Typography</span>
+            </h3>
+            <div className="space-y-3 p-3 rounded-lg border border-slate-100 bg-white shadow-[0_6px_14px_-4px_rgba(15,23,42,0.12)]">
+              <div className="grid grid-cols-2 gap-1.5">
+                {TYPOGRAPHY_PAIRINGS.map((pair) => {
+                  const active =
+                    globalStyles.headingFont === pair.headingFont && globalStyles.bodyFont === pair.bodyFont;
+                  return (
+                    <button
+                      key={pair.id}
+                      type="button"
+                      data-testid={`font-pair-${pair.id}`}
+                      onClick={() =>
+                        applyTypographyToAllPages({
+                          headingFont: pair.headingFont,
+                          bodyFont: pair.bodyFont,
+                          fontPairId: pair.id,
+                        })
+                      }
+                      className={`p-2 rounded-md border text-left transition-colors ${
+                        active
+                          ? 'border-[#0F172A] bg-slate-900 text-white'
+                          : 'border-slate-200 bg-white text-slate-800 hover:border-slate-300'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm font-bold" style={{ fontFamily: pair.headingFont }}>
+                          Aa
+                        </span>
+                        <Type className="h-3 w-3 opacity-60" />
+                      </div>
+                      <p className="mt-1 truncate text-[11px] font-medium">{pair.name}</p>
+                      <p className={`truncate text-[9px] ${active ? 'text-slate-300' : 'text-slate-400'}`}>
+                        {pair.headingFont} / {pair.bodyFont}
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
 
-                            <div className="space-y-2">
-                                <Label className="text-xs font-medium text-slate-800">Shadow Depth</Label>
-                                <div className="grid grid-cols-3 gap-1.5">
-                                    {['none', 'subtle', 'pronounced'].map((s) => (
-                                        <button
-                                            key={s}
-                                            type="button"
-                                            onClick={() => handleStyleUpdate({ shadows: s })}
-                                            className={`h-9 rounded-md border capitalize text-[10px] font-medium ${
-                                                globalStyles.shadows === s
-                                                    ? 'bg-[#0F172A] border-[#0F172A] text-white'
-                                                    : 'bg-white border-slate-200 text-slate-500 hover:border-slate-300'
-                                            }`}
-                                        >
-                                            {s}
-                                        </button>
-                                    ))}
-                                </div>
-                            </div>
-
-                            <div className="space-y-3 pt-2 border-t border-slate-100">
-                                <div className="flex items-center justify-between">
-                                    <div className="min-w-0 pr-3">
-                                        <p className="text-xs font-medium text-slate-800">Glassmorphism</p>
-                                        <p className="text-[10px] text-slate-400">Add frosted glass effects</p>
-                                    </div>
-                                    <Switch
-                                        checked={globalStyles.glassmorphism}
-                                        onCheckedChange={(val) => handleStyleUpdate({ glassmorphism: val })}
-                                        className="data-[state=checked]:bg-[#0F172A]"
-                                    />
-                                </div>
-                                <div className="flex items-center justify-between">
-                                    <div className="min-w-0 pr-3">
-                                        <p className="text-xs font-medium text-slate-800">Smooth Animations</p>
-                                        <p className="text-[10px] text-slate-400">Enable micro-interactions</p>
-                                    </div>
-                                    <Switch
-                                        checked={globalStyles.animations}
-                                        onCheckedChange={(val) => handleStyleUpdate({ animations: val })}
-                                        className="data-[state=checked]:bg-[#0F172A]"
-                                    />
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div>
-                        <h3 className="px-2 pb-1.5 text-[11px] font-semibold text-slate-800 uppercase tracking-wider">
-                            <span className="border-b-2 border-[#0F172A] pb-0.5">FX Presets</span>
-                        </h3>
-                        <div className="space-y-1.5">
-                            {FX_PRESETS.map((preset) => (
-                                <button
-                                    key={preset.name}
-                                    type="button"
-                                    onClick={() => applyFX(preset)}
-                                    className="w-full p-2.5 bg-white border border-slate-100 rounded-lg text-left flex items-center justify-between group shadow-[0_6px_14px_-4px_rgba(15,23,42,0.12)] hover:shadow-[0_8px_18px_-4px_rgba(15,23,42,0.22)] transition-shadow"
-                                >
-                                    <div className="flex items-center gap-2 min-w-0">
-                                        <div className="w-6 h-6 rounded-md bg-[#0F172A] text-white flex items-center justify-center shrink-0">
-                                            <Sparkles className="w-3 h-3" strokeWidth={1.75} />
-                                        </div>
-                                        <span className="text-xs font-medium text-slate-800 truncate">{preset.name}</span>
-                                    </div>
-                                    <span className="text-[10px] font-medium text-slate-400 opacity-0 group-hover:opacity-100">Apply</span>
-                                </button>
-                            ))}
-                        </div>
-                    </div>
+              <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
+                <div className="space-y-1">
+                  <Label className="text-[11px] font-medium text-slate-700">Heading Font</Label>
+                  <Select
+                    value={String(globalStyles.headingFont || 'Inter')}
+                    onValueChange={(value) => applyTypographyToAllPages({ headingFont: value })}
+                  >
+                    <SelectTrigger className="h-8 text-xs">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {DESIGN_FONTS.map((font) => (
+                        <SelectItem key={font} value={font}>
+                          {font}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
-            </ScrollArea>
-
-            <div className="px-3 py-3 border-t border-slate-100">
-                <Button
-                    onClick={() => {
-                        const updatedSections = page.sections.map((s: any) => ({
-                            ...s,
-                            styles: {
-                                ...s.styles,
-                                backgroundColor: undefined,
-                                backgroundGradient: undefined,
-                                headingColor: undefined,
-                                paragraphColor: undefined,
-                                buttonPrimaryBg: undefined,
-                                buttonPrimaryText: undefined,
-                                buttonSecondaryBg: undefined,
-                                buttonSecondaryText: undefined,
-                                useGradient: false,
-                                borderRadius: undefined,
-                                shadows: undefined
-                            }
-                        }));
-
-                        const updatedNavbar = {
-                            ...page.navbar,
-                            styles: {
-                                ...page.navbar.styles,
-                                backgroundColor: undefined,
-                                textColor: undefined,
-                                buttonBg: undefined,
-                                buttonText: undefined
-                            }
-                        };
-
-                        const updatedFooter = page.footer
-                            ? {
-                                ...page.footer,
-                                styles: {
-                                    ...page.footer.styles,
-                                    backgroundColor: undefined,
-                                    textColor: undefined
-                                }
-                            }
-                            : page.footer;
-
-                        updateCurrentPage({
-                            globalStyles: globalStyles,
-                            sections: updatedSections,
-                            navbar: updatedNavbar,
-                            footer: updatedFooter
-                        });
-                    }}
-                    className="w-full h-10 rounded-lg font-medium bg-[#0F172A] text-white hover:bg-[#0F172A]"
-                >
-                    Apply Global Styles
-                </Button>
+                <div className="space-y-1">
+                  <Label className="text-[11px] font-medium text-slate-700">Body Font</Label>
+                  <Select
+                    value={String(globalStyles.bodyFont || 'Inter')}
+                    onValueChange={(value) => applyTypographyToAllPages({ bodyFont: value })}
+                  >
+                    <SelectTrigger className="h-8 text-xs">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {DESIGN_FONTS.map((font) => (
+                        <SelectItem key={font} value={font}>
+                          {font}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
             </div>
-        </div>
-    );
-}
+          </div>
 
+          {/* Global FX Controls */}
+          <div>
+            <h3 className="px-2 pb-1.5 text-[11px] font-semibold text-slate-800 uppercase tracking-wider">
+              <span className="border-b-2 border-[#0F172A] pb-0.5">Surface &amp; FX Controls</span>
+            </h3>
+            <div className="space-y-4 p-3 rounded-lg border border-slate-100 bg-white shadow-[0_6px_14px_-4px_rgba(15,23,42,0.12)]">
+              <div className="space-y-2">
+                <div className="flex justify-between items-center">
+                  <Label className="text-xs font-medium text-slate-800">Border Radius</Label>
+                  <span className="text-[10px] font-mono text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded">
+                    {globalStyles.borderRadius || '12px'}
+                  </span>
+                </div>
+                <div className="grid grid-cols-4 gap-1.5">
+                  {['0px', '8px', '16px', '9999px'].map((r) => (
+                    <button
+                      key={r}
+                      type="button"
+                      onClick={() => handleFXChange({ radius: r })}
+                      className={`h-9 rounded-md border text-[10px] font-medium ${
+                        globalStyles.borderRadius === r
+                          ? 'bg-[#0F172A] border-[#0F172A] text-white'
+                          : 'bg-white border-slate-200 text-slate-500 hover:border-slate-300'
+                      }`}
+                    >
+                      {r === '0px' ? 'Sharp' : r === '9999px' ? 'Pill' : r}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label className="text-xs font-medium text-slate-800">Shadow Depth</Label>
+                <div className="grid grid-cols-3 gap-1.5">
+                  {['none', 'subtle', 'pronounced'].map((s) => (
+                    <button
+                      key={s}
+                      type="button"
+                      onClick={() => handleFXChange({ shadow: s })}
+                      className={`h-9 rounded-md border capitalize text-[10px] font-medium ${
+                        globalStyles.shadows === s
+                          ? 'bg-[#0F172A] border-[#0F172A] text-white'
+                          : 'bg-white border-slate-200 text-slate-500 hover:border-slate-300'
+                      }`}
+                    >
+                      {s}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-3 pt-2 border-t border-slate-100">
+                <div className="flex items-center justify-between">
+                  <div className="min-w-0 pr-3">
+                    <p className="text-xs font-medium text-slate-800">Glassmorphism</p>
+                    <p className="text-[10px] text-slate-400">Frosted glass cards &amp; forms</p>
+                  </div>
+                  <Switch
+                    checked={Boolean(globalStyles.glassmorphism)}
+                    onCheckedChange={(val) => handleFXChange({ glass: val })}
+                    className="data-[state=checked]:bg-[#0F172A]"
+                  />
+                </div>
+                <div className="flex items-center justify-between">
+                  <div className="min-w-0 pr-3">
+                    <p className="text-xs font-medium text-slate-800">Smooth Animations</p>
+                    <p className="text-[10px] text-slate-400">Enable micro-interactions</p>
+                  </div>
+                  <Switch
+                    checked={globalStyles.animations !== false}
+                    onCheckedChange={(val) => handleFXChange({ animation: val })}
+                    className="data-[state=checked]:bg-[#0F172A]"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* FX Presets */}
+          <div>
+            <h3 className="px-2 pb-1.5 text-[11px] font-semibold text-slate-800 uppercase tracking-wider">
+              <span className="border-b-2 border-[#0F172A] pb-0.5">FX Presets</span>
+            </h3>
+            <div className="space-y-1.5">
+              {FX_PRESETS.map((preset) => (
+                <button
+                  key={preset.name}
+                  type="button"
+                  onClick={() => applyFXToAllPages(preset)}
+                  className="w-full p-2.5 bg-white border border-slate-100 rounded-lg text-left flex items-center justify-between group shadow-[0_6px_14px_-4px_rgba(15,23,42,0.12)] hover:shadow-[0_8px_18px_-4px_rgba(15,23,42,0.22)] transition-shadow"
+                >
+                  <div className="flex items-center gap-2 min-w-0">
+                    <div className="w-6 h-6 rounded-md bg-[#0F172A] text-white flex items-center justify-center shrink-0">
+                      <Sparkles className="w-3 h-3" strokeWidth={1.75} />
+                    </div>
+                    <span className="text-xs font-medium text-slate-800 truncate">{preset.name}</span>
+                  </div>
+                  <span className="text-[10px] font-medium text-slate-400 opacity-0 group-hover:opacity-100">Apply</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </ScrollArea>
+
+      <div className="px-3 py-3 border-t border-slate-100">
+        <Button
+          type="button"
+          onClick={() => applyGlobalDesignToAllPages(globalStyles)}
+          className="w-full h-10 rounded-lg font-medium bg-[#0F172A] text-white hover:bg-[#1e293b]"
+        >
+          Apply Global Styles
+        </Button>
+      </div>
+    </div>
+  );
+}

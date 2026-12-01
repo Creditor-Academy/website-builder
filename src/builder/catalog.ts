@@ -48,6 +48,7 @@ import {
   createDefaultStatsSection,
   createDefaultTeamSection,
   createDefaultTestimonialsSection,
+  createDefaultTwoColumnSection,
 } from '@/lib/defaultPageData';
 import type { ElementType } from './types';
 
@@ -99,7 +100,7 @@ export const PREBUILT_CATALOG: CatalogItem[] = [
   { id: 'stats', name: 'Stats', description: 'Metrics row', icon: BarChart2, category: 'Features', kind: 'prebuilt', createPrebuilt: () => createDefaultStatsSection() },
   { id: 'logocloud', name: 'Logo cloud', description: 'Partner logos', icon: Building2, category: 'Features', kind: 'prebuilt', createPrebuilt: () => createDefaultLogoCloudSection() },
   { id: 'blog', name: 'Blog list', description: 'Article cards', icon: FileText, category: 'Features', kind: 'prebuilt', createPrebuilt: () => createDefaultBlogListSection() },
-  { id: 'footer-note', name: 'Two column', description: 'Split layout section', icon: Columns, category: 'Features', kind: 'prebuilt', createPrebuilt: () => createDefaultAboutSection() },
+  { id: 'two-column', name: 'Two column', description: 'Split layout section', icon: Columns, category: 'Features', kind: 'prebuilt', createPrebuilt: () => createDefaultTwoColumnSection() },
   { id: 'footer', name: 'Footer', description: 'Links, social, and copyright', icon: PanelBottom, category: 'Footer', kind: 'footer', createFooter: () => createDefaultFooter() },
   { id: 'footer-minimal', name: 'Minimal bar', description: 'Logo, inline links, and copyright', icon: Minus, category: 'Footer', kind: 'footer', createFooter: () => createMinimalFooter() },
   { id: 'footer-centered', name: 'Centered stack', description: 'Centered brand, links, and social', icon: AlignCenter, category: 'Footer', kind: 'footer', createFooter: () => createCenteredFooter() },

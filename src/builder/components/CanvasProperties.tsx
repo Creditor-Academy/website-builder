@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react';
-import { AlignCenter, AlignLeft, AlignRight, Copy, Download, Lock, Settings2, Trash2, Unlock } from 'lucide-react';
+import { AlignCenter, AlignLeft, AlignRight, ArrowLeftRight, Columns, Copy, Download, Lock, Plus, Settings2, Trash2, Unlock } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -14,7 +14,7 @@ import useBuilderStore from '@/store/useBuilderStore';
 import { findNode } from '@/builder/tree';
 import { normalizePageSections } from '@/builder/adapter';
 import { resolveStyles } from '@/builder/styles';
-import type { CanvasElement, CanvasSection, CanvasStyles, DeviceId, FormField } from '@/builder/types';
+import type { CanvasContainer, CanvasElement, CanvasSection, CanvasStyles, DeviceId, FormField } from '@/builder/types';
 import { isIconUrl, downloadPdfFromUrl } from '@/builder/components/CanvasPrimitives';
 
 const EMPTY_PAGES: { id: string; name?: string; slug?: string }[] = [];
@@ -80,6 +80,7 @@ export function CanvasProperties() {
   const deleteCanvasNode = useBuilderStore((state) => state.deleteCanvasNode);
   const duplicateCanvasNode = useBuilderStore((state) => state.duplicateCanvasNode);
   const addCanvasContainer = useBuilderStore((state) => state.addCanvasContainer);
+  const addCanvasElement = useBuilderStore((state) => state.addCanvasElement);
   const updateNavbar = useBuilderStore((state) => state.updateNavbar);
   const updateFooter = useBuilderStore((state) => state.updateFooter);
   const pages = useBuilderStore((state) => state.websites.find((website) => website.id === state.activeWebsiteId)?.pages);
@@ -238,7 +239,222 @@ export function CanvasProperties() {
               Add Container
             </Button>
           )}
+          {location.kind === 'container' && (
+            <div className="space-y-1.5 pt-1">
+              <div className="text-[11px] font-semibold text-slate-600">Add inside column / container</div>
+              <div className="grid grid-cols-2 gap-1.5">
+                <Button type="button" variant="outline" className="h-7 text-xs" disabled={node.locked} onClick={() => addCanvasElement('text', 'text')}>
+                  <Plus className="mr-1 h-3 w-3" /> Heading
+                </Button>
+                <Button type="button" variant="outline" className="h-7 text-xs" disabled={node.locked} onClick={() => addCanvasElement('text', 'paragraph')}>
+                  <Plus className="mr-1 h-3 w-3" /> Paragraph
+                </Button>
+                <Button type="button" variant="outline" className="h-7 text-xs" disabled={node.locked} onClick={() => addCanvasElement('image', 'image')}>
+                  <Plus className="mr-1 h-3 w-3" /> Image
+                </Button>
+                <Button type="button" variant="outline" className="h-7 text-xs" disabled={node.locked} onClick={() => addCanvasElement('button', 'button')}>
+                  <Plus className="mr-1 h-3 w-3" /> Button
+                </Button>
+              </div>
+            </div>
+          )}
         </Group>
+
+        {location.kind === 'section' &&
+          (node as CanvasSection).children?.length === 2 &&
+          ((node as CanvasSection).variant === 'two-column' ||
+            node.type === 'layout' ||
+            (node as CanvasSection).children.every((col) => Boolean(col.properties?.columnRole))) && (() => {
+            const sectionNode = node as CanvasSection;
+            const sortedCols = [...sectionNode.children].sort((a, b) => styleOffset(a.styles?.left) - styleOffset(b.styles?.left));
+            const leftCol = sortedCols[0];
+            const rightCol = sortedCols[1];
+            const margin = 48;
+            const totalContentW = 1184;
+            const currentLeftW = parseFloat(String(leftCol.styles?.width || '576')) || 576;
+            const currentLeftX = parseFloat(String(leftCol.styles?.left || '48')) || 48;
+            const currentRightX = parseFloat(String(rightCol.styles?.left || '656')) || 656;
+            const currentGap = Math.max(12, Math.min(96, Math.round(currentRightX - (currentLeftX + currentLeftW)) || 32));
+            const currentFraction = currentLeftW / Math.max(1, totalContentW - currentGap);
+
+            const applySplit = (leftFraction: number, nextGap = currentGap) => {
+              const available = totalContentW - nextGap;
+              const leftW = Math.round(available * leftFraction);
+              const rightW = available - leftW;
+              const leftX = margin;
+              const rightX = margin + leftW + nextGap;
+
+              const resizeColumnChildren = (col: CanvasContainer, newW: number) => {
+                const pad = 28;
+                (col.children || []).forEach((child) => {
+                  const cx = parseFloat(String(child.styles?.left || pad)) || pad;
+                  const maxChildW = Math.max(120, newW - cx - pad);
+                  const curChildW = parseFloat(String(child.styles?.width || maxChildW)) || maxChildW;
+                  const nextChildW = Math.min(curChildW, maxChildW);
+                  if (child.type !== 'button' && Math.abs(curChildW - nextChildW) > 1) {
+                    const freePos = (child.properties?.freePosition || {}) as Record<string, unknown>;
+                    updateCanvasNode(child.id, {
+                      properties: { ...child.properties, freePosition: { ...freePos, width: nextChildW } },
+                    });
+                    updateCanvasStyles(child.id, { width: `${nextChildW}px` });
+                  }
+                });
+              };
+
+              updateCanvasNode(leftCol.id, {
+                properties: {
+                  ...leftCol.properties,
+                  freePosition: { ...(leftCol.properties?.freePosition as Record<string, unknown>), x: leftX, width: leftW },
+                },
+              });
+              updateCanvasStyles(leftCol.id, { left: `${leftX}px`, width: `${leftW}px` });
+              resizeColumnChildren(leftCol, leftW);
+
+              updateCanvasNode(rightCol.id, {
+                properties: {
+                  ...rightCol.properties,
+                  freePosition: { ...(rightCol.properties?.freePosition as Record<string, unknown>), x: rightX, width: rightW },
+                },
+              });
+              updateCanvasStyles(rightCol.id, { left: `${rightX}px`, width: `${rightW}px` });
+              resizeColumnChildren(rightCol, rightW);
+            };
+
+            const swapColumns = () => {
+              const lLeft = leftCol.styles?.left || '48px';
+              const rLeft = rightCol.styles?.left || '656px';
+              const lWidth = leftCol.styles?.width || '576px';
+              const rWidth = rightCol.styles?.width || '576px';
+              const lOrder = leftCol.order;
+              const rOrder = rightCol.order;
+              const lMobileTop = leftCol.responsiveStyles?.mobile?.top || '24px';
+              const rMobileTop = rightCol.responsiveStyles?.mobile?.top || '328px';
+
+              updateCanvasNode(leftCol.id, {
+                order: rOrder,
+                responsiveStyles: { ...leftCol.responsiveStyles, mobile: { ...leftCol.responsiveStyles?.mobile, top: rMobileTop } },
+                properties: {
+                  ...leftCol.properties,
+                  columnRole: 'right',
+                  freePosition: { ...(leftCol.properties?.freePosition as Record<string, unknown>), x: parseFloat(String(rLeft)), width: parseFloat(String(rWidth)) },
+                },
+              });
+              updateCanvasStyles(leftCol.id, { left: rLeft, width: rWidth });
+
+              updateCanvasNode(rightCol.id, {
+                order: lOrder,
+                responsiveStyles: { ...rightCol.responsiveStyles, mobile: { ...rightCol.responsiveStyles?.mobile, top: lMobileTop } },
+                properties: {
+                  ...rightCol.properties,
+                  columnRole: 'left',
+                  freePosition: { ...(rightCol.properties?.freePosition as Record<string, unknown>), x: parseFloat(String(lLeft)), width: parseFloat(String(lWidth)) },
+                },
+              });
+              updateCanvasStyles(rightCol.id, { left: lLeft, width: lWidth });
+            };
+
+            const addToColumn = (colId: string, type: 'text' | 'image' | 'button', catalogId: string) => {
+              const store = useBuilderStore.getState();
+              store.selectNode(colId, 'container');
+              store.addCanvasElement(type, catalogId);
+            };
+
+            return (
+              <Group title="Two Column Layout" defaultOpen={true}>
+                <div className="space-y-3">
+                  <Field label="Column Split">
+                    <div className="grid grid-cols-5 gap-1">
+                      {[
+                        { label: '50/50', val: 0.5 },
+                        { label: '33/67', val: 0.33 },
+                        { label: '67/33', val: 0.67 },
+                        { label: '40/60', val: 0.4 },
+                        { label: '60/40', val: 0.6 },
+                      ].map((ratio) => {
+                        const active = Math.abs(currentFraction - ratio.val) < 0.04;
+                        return (
+                          <button
+                            key={ratio.label}
+                            type="button"
+                            disabled={node.locked}
+                            onClick={() => applySplit(ratio.val)}
+                            className={`h-7 rounded border text-[11px] font-medium transition-colors ${
+                              active ? 'border-[#0F172A] bg-[#0F172A] text-white' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                            }`}
+                          >
+                            {ratio.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </Field>
+
+                  <Field label="Column Gap">
+                    <div className="grid grid-cols-4 gap-1">
+                      {[16, 32, 48, 64].map((gapPx) => (
+                        <button
+                          key={gapPx}
+                          type="button"
+                          disabled={node.locked}
+                          onClick={() => applySplit(currentFraction, gapPx)}
+                          className={`h-7 rounded border text-[11px] font-medium transition-colors ${
+                            Math.abs(currentGap - gapPx) <= 4
+                              ? 'border-[#0F172A] bg-[#0F172A] text-white'
+                              : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                          }`}
+                        >
+                          {gapPx}px
+                        </button>
+                      ))}
+                    </div>
+                  </Field>
+
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="h-8 w-full text-xs"
+                    disabled={node.locked}
+                    onClick={swapColumns}
+                  >
+                    <ArrowLeftRight className="mr-1.5 h-3.5 w-3.5" />
+                    Swap Left ↔ Right Columns
+                  </Button>
+
+                  <div className="space-y-2 border-t border-slate-100 pt-2">
+                    {[
+                      { label: 'Left Column', col: leftCol },
+                      { label: 'Right Column', col: rightCol },
+                    ].map(({ label, col }) => (
+                      <div key={col.id} className="rounded-lg border border-slate-200 bg-slate-50/70 p-2">
+                        <div className="mb-1.5 flex items-center justify-between">
+                          <button
+                            type="button"
+                            onClick={() => useBuilderStore.getState().selectNode(col.id, 'container')}
+                            className="flex items-center gap-1 text-[11px] font-semibold text-slate-800 hover:text-sky-600"
+                          >
+                            <Columns className="h-3 w-3" />
+                            <span>{col.name || label}</span>
+                          </button>
+                          <span className="text-[10px] text-slate-400">{col.children?.length || 0} items</span>
+                        </div>
+                        <div className="grid grid-cols-3 gap-1">
+                          <Button type="button" variant="outline" className="h-6 bg-white px-1.5 text-[10px]" disabled={node.locked} onClick={() => addToColumn(col.id, 'text', 'paragraph')}>
+                            + Text
+                          </Button>
+                          <Button type="button" variant="outline" className="h-6 bg-white px-1.5 text-[10px]" disabled={node.locked} onClick={() => addToColumn(col.id, 'image', 'image')}>
+                            + Image
+                          </Button>
+                          <Button type="button" variant="outline" className="h-6 bg-white px-1.5 text-[10px]" disabled={node.locked} onClick={() => addToColumn(col.id, 'button', 'button')}>
+                            + Button
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </Group>
+            );
+          })()}
 
         {location.kind === 'section' && (node.type === 'stats' || node.name?.toLowerCase().includes('stats') || (node.properties as any)?.explodedFrom === 'stats') && (
           <Group title="Stats Styling" defaultOpen={true}>

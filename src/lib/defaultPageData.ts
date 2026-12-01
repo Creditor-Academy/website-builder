@@ -1162,6 +1162,7 @@ export const createDefaultTwoColumnSection = () => ({
   styles: {
     padding: '80px 0',
     backgroundColor: '#ffffff',
+    minHeight: '360px',
     gap: '40px',
   },
 });

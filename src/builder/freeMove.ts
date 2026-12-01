@@ -110,15 +110,18 @@ export function defaultFreeSize(element: CanvasElement): { width?: string; heigh
   }
 }
 
-export function nextFreeOrigin(siblings: Array<{ styles?: { height?: string }; properties?: Record<string, unknown> }>): { x: number; y: number } {
-  if (!siblings.length) return { ...DEFAULT_ORIGIN };
-  let bottom = DEFAULT_ORIGIN.y;
+export function nextFreeOrigin(
+  siblings: Array<{ styles?: { height?: string }; properties?: Record<string, unknown> }>,
+  baseOrigin: { x: number; y: number } = DEFAULT_ORIGIN
+): { x: number; y: number } {
+  if (!siblings.length) return { ...baseOrigin };
+  let bottom = baseOrigin.y;
   for (const sibling of siblings) {
     const pos = getFreePosition(sibling);
-    const height = pos.height || parseFloat(String(sibling.styles.height || '')) || 72;
+    const height = pos.height || parseFloat(String(sibling.styles?.height || '')) || 72;
     bottom = Math.max(bottom, pos.y + height + 24);
   }
-  return { x: DEFAULT_ORIGIN.x, y: Math.min(bottom, 2400) };
+  return { x: baseOrigin.x, y: Math.min(bottom, 2400) };
 }
 
 export function withFreePlacement(element: CanvasElement, at?: { x: number; y: number }): CanvasElement {
@@ -228,7 +231,7 @@ export function flattenImplicitContainerBoxes(sections: CanvasSection[]): Canvas
     const containers = section.children || [];
     if (containers.length !== 1) return section;
     const box = containers[0];
-    if (isLayoutSurface(box) || !isFreePositioned(box)) return section;
+    if (isLayoutSurface(box) || !isFreePositioned(box) || box.properties?.columnRole) return section;
     const kids = box.children || [];
     if (!kids.length) return section;
     const origin = getFreePosition(box);
