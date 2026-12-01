@@ -186,25 +186,62 @@ export const CanvasRenderer = memo(function CanvasRenderer({
         transform: `scale(${(zoom || 100) / 100})`,
         transformOrigin: 'top left',
         backgroundColor: String(globalStyles.backgroundColor || '#ffffff'),
+        color: String(globalStyles.textColor || '#0f172a'),
+        fontFamily: String(globalStyles.bodyFont || globalStyles.fontFamily || 'Inter, sans-serif'),
         transition: 'width 0.25s ease',
       }}
     >
       <style
         dangerouslySetInnerHTML={{
           __html: sanitizeHTML(`
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@500;600;700;800&family=Newsreader:ital,wght@0,500;0,700;1,500&family=Playfair+Display:wght@600;700;800&family=Poppins:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
         #canvas-root {
           container-type: inline-size;
-          --theme-primary: ${globalStyles.primaryColor || '#3b82f6'};
-          --theme-secondary: ${globalStyles.secondaryColor || '#8b5cf6'};
+          --theme-primary: ${globalStyles.primaryColor || '#2563eb'};
+          --theme-secondary: ${globalStyles.secondaryColor || '#7c3aed'};
           --theme-accent: ${globalStyles.accentColor || '#06b6d4'};
           --theme-bg: ${globalStyles.backgroundColor || '#ffffff'};
           --theme-text: ${globalStyles.textColor || '#0f172a'};
+          --theme-surface: ${globalStyles.surfaceColor || '#f8fafc'};
+          --theme-border: ${globalStyles.borderColor || '#e2e8f0'};
           --theme-bg-alt: ${globalStyles.alternateBackground || '#f8fafc'};
           --theme-text-alt: ${globalStyles.alternateTextColor || '#0f172a'};
+          --theme-heading-font: ${globalStyles.headingFont ? `'${globalStyles.headingFont}', sans-serif` : 'inherit'};
+          --theme-body-font: ${globalStyles.bodyFont ? `'${globalStyles.bodyFont}', sans-serif` : 'inherit'};
           --radius: ${globalStyles.borderRadius || '12px'};
-          --shadow: ${globalStyles.shadows === 'pronounced' ? '0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)' : globalStyles.shadows === 'subtle' ? '0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)' : 'none'};
-          --animation-speed: ${globalStyles.animations ? '0.3s' : '0s'};
+          --shadow: ${globalStyles.shadows === 'pronounced' ? '0 20px 25px -5px rgb(0 0 0 / 0.14), 0 8px 10px -6px rgb(0 0 0 / 0.08)' : globalStyles.shadows === 'subtle' ? '0 4px 12px -2px rgb(0 0 0 / 0.08), 0 2px 4px -2px rgb(0 0 0 / 0.04)' : 'none'};
+          --animation-speed: ${globalStyles.animations === false ? '0s' : '0.3s'};
         }
+        ${globalStyles.headingFont ? `
+        #canvas-root [data-canvas-content] h1,
+        #canvas-root [data-canvas-content] h2,
+        #canvas-root [data-canvas-content] h3,
+        #canvas-root [data-canvas-content] h4 {
+          font-family: var(--theme-heading-font);
+        }
+        ` : ''}
+        ${globalStyles.bodyFont ? `
+        #canvas-root [data-canvas-content] p,
+        #canvas-root [data-canvas-content] button,
+        #canvas-root [data-canvas-content] label {
+          font-family: var(--theme-body-font);
+        }
+        ` : ''}
+        ${globalStyles.animations === false ? `
+        #canvas-root *, #canvas-root [class*="transition"], #canvas-root [class*="duration-"] {
+          transition: none !important;
+          animation: none !important;
+        }
+        ` : ''}
+        ${globalStyles.glassmorphism ? `
+        #canvas-root [data-canvas-kind="container"]:not([data-canvas-surface="true"]),
+        #canvas-root [data-canvas-form] {
+          background-color: rgba(255, 255, 255, 0.72) !important;
+          backdrop-filter: blur(12px) !important;
+          -webkit-backdrop-filter: blur(12px) !important;
+          border-color: rgba(255, 255, 255, 0.45) !important;
+        }
+        ` : ''}
         .canvas-edit:not(.is-preview) a,
         .canvas-edit:not(.is-preview) [data-canvas-content] button {
           pointer-events: none;

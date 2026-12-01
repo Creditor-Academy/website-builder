@@ -40,6 +40,16 @@ import {
     type LayerShift,
 } from '@/builder/documentOps';
 import { findNode, getSelectionAfterDelete } from '@/builder/tree';
+import {
+    applyFXToChrome,
+    applyFXToSections,
+    applyPaletteToChrome,
+    applyPaletteToSections,
+    applyTypographyToSections,
+    derivePaletteFromGlobalStyles,
+    type DesignFX,
+    type DesignPalette,
+} from '@/builder/designSystem';
 import { readNavbarFlowHeight } from '@/builder/canvas/navbarSlot';
 import { nextSelectedIds, resolveNodeKind, selectedIdsOf, selectionCanJoin, type SelectMode } from '@/builder/selection';
 import { USE_WEBSITE_API } from '@/lib/localMode';
@@ -322,8 +332,10 @@ export interface BuilderStore {
     getActivePage: () => Page | null;
     updateCurrentPage: (updates: Partial<Page>) => void;
     updateAllPagesGlobalStyles: (globalStyles: Record<string, any>) => void;
-    applyPaletteToAllPages: (palette: { primary: string; secondary: string; accent: string; background: string; text: string; alternate: string; alternateText: string; name: string }) => void;
-    applyFXToAllPages: (fx: { radius: string; shadow: string; animation: string; glass?: boolean }) => void;
+    applyPaletteToAllPages: (palette: DesignPalette | { primary: string; secondary: string; accent: string; background: string; text: string; alternate: string; alternateText: string; name: string; mutedText?: string; surface?: string; border?: string }) => void;
+    applyTypographyToAllPages: (typography: { headingFont?: string; bodyFont?: string; fontPairId?: string }) => void;
+    applyFXToAllPages: (fx: { radius: string; shadow: string; animation?: string | boolean; glass?: boolean }) => void;
+    applyGlobalDesignToAllPages: (globalStyles: Record<string, any>) => void;
     updateNavbar: (updates: any) => void;
     updateFooter: (updates: any) => void;
     setEditorState: (updates: Partial<EditorState>) => void;
@@ -1301,45 +1313,68 @@ const useBuilderStore = create<BuilderStore>()(
                 if (!website) return;
                 const newPages = website.pages.map(p => ({ ...p, globalStyles: { ...(p.globalStyles || {}), ...globalStyles } }));
                 get().updateWebsitePages(newPages);
+                get().saveActiveWebsite();
             },
 
-            applyPaletteToAllPages: (palette) => {
+            applyPaletteToAllPages: (paletteInput) => {
                 const website = get().getActiveWebsite();
                 if (!website) return;
-                const clearSectionColors = (s: any) => ({
-                    ...s,
-                    styles: {
-                        ...s.styles,
-                        backgroundColor: undefined,
-                        backgroundGradient: undefined,
-                        headingColor: undefined,
-                        paragraphColor: undefined,
-                        buttonPrimaryBg: undefined,
-                        buttonPrimaryText: undefined,
-                        buttonSecondaryBg: undefined,
-                        buttonSecondaryText: undefined,
-                        useGradient: false
-                    }
+                const palette: DesignPalette = {
+                    mutedText: paletteInput.mutedText || (paletteInput.text === '#f8fafc' ? '#94a3b8' : '#475569'),
+                    surface: paletteInput.surface || (paletteInput.background === '#020617' ? '#0f172a' : '#f8fafc'),
+                    border: paletteInput.border || (paletteInput.background === '#020617' ? '#1e293b' : '#e2e8f0'),
+                    ...paletteInput,
+                };
+                const newPages = website.pages.map(p => {
+                    const normalized = normalizeActiveSections(p);
+                    const styledSections = applyPaletteToSections(normalized, palette);
+                    const chrome = applyPaletteToChrome(
+                        p.navbar as Record<string, unknown> | undefined,
+                        p.footer as Record<string, unknown> | undefined,
+                        palette
+                    );
+                    return {
+                        ...p,
+                        globalStyles: {
+                            ...(p.globalStyles || {}),
+                            primaryColor: palette.primary,
+                            secondaryColor: palette.secondary,
+                            accentColor: palette.accent,
+                            backgroundColor: palette.background,
+                            textColor: palette.text,
+                            mutedTextColor: palette.mutedText,
+                            surfaceColor: palette.surface,
+                            borderColor: palette.border,
+                            alternateBackground: palette.alternate,
+                            alternateTextColor: palette.alternateText,
+                            selectedPalette: palette.name
+                        },
+                        sections: styledSections as unknown as Page['sections'],
+                        navbar: (chrome.navbar || p.navbar) as Page['navbar'],
+                        footer: (chrome.footer || p.footer) as Page['footer'],
+                    };
                 });
-                const newPages = website.pages.map(p => ({
-                    ...p,
-                    globalStyles: {
-                        ...(p.globalStyles || {}),
-                        primaryColor: palette.primary,
-                        secondaryColor: palette.secondary,
-                        accentColor: palette.accent,
-                        backgroundColor: palette.background,
-                        textColor: palette.text,
-                        alternateBackground: palette.alternate,
-                        alternateTextColor: palette.alternateText,
-                        selectedPalette: palette.name
-                    },
-                    sections: (p.sections || []).map(clearSectionColors),
-                    navbar: { ...(p.navbar || {}), styles: { ...((p.navbar as any)?.styles || {}), backgroundColor: undefined, textColor: undefined, buttonBg: undefined, buttonText: undefined } },
-                    footer: p.footer
-                        ? { ...p.footer, styles: { ...((p.footer as any)?.styles || {}), backgroundColor: undefined, textColor: undefined } }
-                        : p.footer,
-                }));
+                get().updateWebsitePages(newPages);
+                get().saveActiveWebsite();
+            },
+
+            applyTypographyToAllPages: (typography) => {
+                const website = get().getActiveWebsite();
+                if (!website) return;
+                const newPages = website.pages.map(p => {
+                    const normalized = normalizeActiveSections(p);
+                    const styledSections = applyTypographyToSections(normalized, typography);
+                    return {
+                        ...p,
+                        globalStyles: {
+                            ...(p.globalStyles || {}),
+                            ...(typography.headingFont ? { headingFont: typography.headingFont } : {}),
+                            ...(typography.bodyFont ? { bodyFont: typography.bodyFont } : {}),
+                            ...(typography.fontPairId ? { fontPairId: typography.fontPairId } : {}),
+                        },
+                        sections: styledSections as unknown as Page['sections'],
+                    };
+                });
                 get().updateWebsitePages(newPages);
                 get().saveActiveWebsite();
             },
@@ -1347,21 +1382,65 @@ const useBuilderStore = create<BuilderStore>()(
             applyFXToAllPages: (fx) => {
                 const website = get().getActiveWebsite();
                 if (!website) return;
-                const clearSectionFX = (s: any) => ({
-                    ...s,
-                    styles: { ...s.styles, borderRadius: undefined, shadows: undefined }
+                const designFx: DesignFX = {
+                    radius: fx.radius,
+                    shadow: fx.shadow,
+                    animation: fx.animation ?? true,
+                    glass: Boolean(fx.glass),
+                };
+                const newPages = website.pages.map(p => {
+                    const normalized = normalizeActiveSections(p);
+                    const styledSections = applyFXToSections(normalized, designFx);
+                    const nextNavbar = applyFXToChrome(p.navbar as Record<string, unknown> | undefined, designFx);
+                    return {
+                        ...p,
+                        globalStyles: {
+                            ...(p.globalStyles || {}),
+                            borderRadius: fx.radius,
+                            shadows: fx.shadow,
+                            animations: fx.animation !== undefined ? fx.animation : true,
+                            glassmorphism: Boolean(fx.glass)
+                        },
+                        sections: styledSections as unknown as Page['sections'],
+                        navbar: (nextNavbar || p.navbar) as Page['navbar'],
+                    };
                 });
-                const newPages = website.pages.map(p => ({
-                    ...p,
-                    globalStyles: {
-                        ...(p.globalStyles || {}),
-                        borderRadius: fx.radius,
-                        shadows: fx.shadow,
-                        animations: fx.animation,
-                        glassmorphism: fx.glass || false
-                    },
-                    sections: (p.sections || []).map(clearSectionFX)
-                }));
+                get().updateWebsitePages(newPages);
+                get().saveActiveWebsite();
+            },
+
+            applyGlobalDesignToAllPages: (globalStyles) => {
+                const website = get().getActiveWebsite();
+                if (!website) return;
+                const palette = derivePaletteFromGlobalStyles(globalStyles);
+                const newPages = website.pages.map(p => {
+                    const mergedGlobal = { ...(p.globalStyles || {}), ...globalStyles };
+                    let sections = applyPaletteToSections(normalizeActiveSections(p), palette);
+                    sections = applyTypographyToSections(sections, {
+                        headingFont: mergedGlobal.headingFont ? String(mergedGlobal.headingFont) : undefined,
+                        bodyFont: mergedGlobal.bodyFont ? String(mergedGlobal.bodyFont) : undefined,
+                    });
+                    const fxConfig: DesignFX = {
+                        radius: String(mergedGlobal.borderRadius || '12px'),
+                        shadow: String(mergedGlobal.shadows || 'subtle'),
+                        animation: mergedGlobal.animations ?? true,
+                        glass: Boolean(mergedGlobal.glassmorphism),
+                    };
+                    sections = applyFXToSections(sections, fxConfig);
+                    const chrome = applyPaletteToChrome(
+                        p.navbar as Record<string, unknown> | undefined,
+                        p.footer as Record<string, unknown> | undefined,
+                        palette
+                    );
+                    const nextNavbar = applyFXToChrome(chrome.navbar as Record<string, unknown> | undefined, fxConfig);
+                    return {
+                        ...p,
+                        globalStyles: mergedGlobal,
+                        sections: sections as unknown as Page['sections'],
+                        navbar: (nextNavbar || chrome.navbar || p.navbar) as Page['navbar'],
+                        footer: (chrome.footer || p.footer) as Page['footer'],
+                    };
+                });
                 get().updateWebsitePages(newPages);
                 get().saveActiveWebsite();
             },

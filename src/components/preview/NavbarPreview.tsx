@@ -35,7 +35,7 @@ const STYLES = `
   /* Nav link underline reveal */
   .nb-link {
     position: relative;
-    font-family: 'Geist', sans-serif;
+    font-family: var(--theme-body-font, 'Geist', sans-serif);
     font-size: 13px; font-weight: 500;
     letter-spacing: 0.02em;
     text-decoration: none;
@@ -54,7 +54,7 @@ const STYLES = `
 
   /* CTA button — label is optically centered in the pill */
   .nb-cta {
-    font-family: 'Geist', sans-serif, system-ui, sans-serif;
+    font-family: var(--theme-body-font, 'Geist', sans-serif, system-ui, sans-serif);
     font-size: 12px;
     font-weight: 600;
     text-transform: uppercase;
@@ -484,7 +484,7 @@ export function NavbarPreview({
           editing={Boolean(isEditing)}
           className={`nb-ce ${isLight ? '' : 'nb-ce-inv'}`}
           style={{
-            fontFamily: "'Fraunces', serif",
+            fontFamily: "var(--theme-heading-font, 'Fraunces', serif)",
             fontSize: 22, fontWeight: 900, fontStyle: 'italic',
             color: tc, letterSpacing: '-0.02em',
           }}
