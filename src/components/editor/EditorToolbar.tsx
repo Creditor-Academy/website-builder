@@ -70,9 +70,16 @@ export function EditorToolbar({ websiteId = '', onTabChange = (_tab: string) => 
             <div className="hidden min-w-0 flex-col sm:flex">
               <span className="text-[13px] font-bold leading-none tracking-tight text-white">Web Studio</span>
               <div className="mt-1 flex items-center gap-1.5">
-                <div className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-sm shadow-emerald-400/50" />
+                <div
+                  className={cn(
+                    "h-1.5 w-1.5 rounded-full shadow-sm",
+                    editor.previewMode
+                      ? "bg-sky-400 shadow-sky-400/50"
+                      : "bg-emerald-400 shadow-emerald-400/50"
+                  )}
+                />
                 <span className="text-[10px] font-semibold uppercase tracking-wider text-white/50">
-                  {isTemplateEditor ? 'Template Mode' : 'Editing Mode'}
+                  {editor.previewMode ? 'Preview Mode' : isTemplateEditor ? 'Template Mode' : 'Editing Mode'}
                 </span>
               </div>
             </div>

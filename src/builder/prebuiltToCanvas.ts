@@ -173,22 +173,59 @@ function explodeContent(type: string, content: Record<string, unknown>, parentId
     const imageX = MARGIN + textW + 40;
     const imageW = CONTENT - textW - 40;
     let y = 40;
+    let tY = 32;
+    let mY = 24;
+    const tTextW = 356;
+    const tImageX = 412;
+    const tImageW = 324;
+    const mW = 350;
+
     if (content.badge) {
       const badge = textOf(content.badge);
-      push(paragraph(parentId, order, badge, MARGIN, y, 240, '13px'));
+      const badgeEl = paragraph(parentId, order, badge, MARGIN, y, 240, '13px');
+      badgeEl.responsiveStyles = {
+        tablet: { left: '32px', top: `${tY}px`, width: '220px', height: `${blockHeight(badge, 220, 13, 1.4)}px` },
+        mobile: { left: '20px', top: `${mY}px`, width: '200px', height: `${blockHeight(badge, 200, 13, 1.4)}px` },
+      };
+      push(badgeEl);
       y += blockHeight(badge, 240, 13, 1.4) + 12;
+      tY += blockHeight(badge, 220, 13, 1.4) + 10;
+      mY += blockHeight(badge, 200, 13, 1.4) + 10;
     }
     if (title) {
-      push(heading(parentId, order, title, MARGIN, y, textW, '36px'));
+      const titleEl = heading(parentId, order, title, MARGIN, y, textW, '36px');
+      titleEl.responsiveStyles = {
+        tablet: { left: '32px', top: `${tY}px`, width: `${tTextW}px`, height: `${blockHeight(title, tTextW, 30, 1.25)}px`, fontSize: '30px' },
+        mobile: { left: '20px', top: `${mY}px`, width: `${mW}px`, height: `${blockHeight(title, mW, 26, 1.25)}px` },
+      };
+      push(titleEl);
       y += blockHeight(title, textW, 36, 1.25) + 16;
+      tY += blockHeight(title, tTextW, 30, 1.25) + 14;
+      mY += blockHeight(title, mW, 26, 1.25) + 12;
     }
     const description = textOf(content.description);
     if (description) {
-      push(paragraph(parentId, order, description, MARGIN, y, textW, '16px'));
+      const descEl = paragraph(parentId, order, description, MARGIN, y, textW, '16px');
+      descEl.responsiveStyles = {
+        tablet: { left: '32px', top: `${tY}px`, width: `${tTextW}px`, height: `${blockHeight(description, tTextW, 15, 1.55)}px`, fontSize: '15px' },
+        mobile: { left: '20px', top: `${mY}px`, width: `${mW}px`, height: `${blockHeight(description, mW, 15, 1.55)}px`, fontSize: '15px' },
+      };
+      push(descEl);
       y += blockHeight(description, textW, 16, 1.55) + 8;
+      tY += blockHeight(description, tTextW, 15, 1.55) + 8;
+      mY += blockHeight(description, mW, 15, 1.55) + 20;
     }
     const imageH = Math.max(280, y - 40);
-    if (content.imageUrl) push(image(parentId, order, textOf(content.imageUrl), imageX, 40, imageW, textOf(content.imageAlt, 'About'), imageH));
+    const tImageH = Math.max(240, tY - 32);
+    if (content.imageUrl) {
+      const imgEl = image(parentId, order, textOf(content.imageUrl), imageX, 40, imageW, textOf(content.imageAlt, 'About'), imageH);
+      imgEl.responsiveStyles = {
+        tablet: { left: `${tImageX}px`, top: '32px', width: `${tImageW}px`, height: `${tImageH}px` },
+        mobile: { left: '20px', top: `${mY}px`, width: `${mW}px`, height: '210px' },
+      };
+      push(imgEl);
+      mY += 234;
+    }
     const values = asList(content.values);
     if (values.length) {
       const cols = 2;
@@ -203,15 +240,61 @@ function explodeContent(type: string, content: Record<string, unknown>, parentId
         Math.max(...values.slice(row * cols, row * cols + cols).map(valueStack))
       );
       const rowTop = Math.max(y, 40 + imageH) + 36;
+
+      // Tablet 2-column grid layout for values
+      const tCols = 2;
+      const tGap = 24;
+      const tCellW = Math.floor((704 - tGap) / tCols);
+      const tValueStack = (value: Record<string, unknown>) => {
+        const tTitleH = blockHeight(textOf(value.title), tCellW - 44, 17, 1.25);
+        return Math.max(42, tTitleH + 10) + blockHeight(textOf(value.description), tCellW, 14, 1.55);
+      };
+      const tRowHeights = Array.from({ length: Math.ceil(values.length / tCols) }, (_, row) =>
+        Math.max(...values.slice(row * tCols, row * tCols + tCols).map(tValueStack))
+      );
+      const tRowTop = Math.max(tY, 32 + tImageH) + 32;
+
       values.forEach((value, index) => {
         const col = index % cols;
         const row = Math.floor(index / cols);
         const x = MARGIN + col * (cellW + gap);
         const spotY = rowTop + rowHeights.slice(0, row).reduce((sum, height) => sum + height + gap, 0);
         const titleH = blockHeight(textOf(value.title), cellW - 44, 18, 1.25);
-        if (value.icon) push(icon(parentId, order, textOf(value.icon), x, spotY));
-        push(heading(parentId, order, textOf(value.title), x + 44, spotY, cellW - 44, '18px'));
-        push(paragraph(parentId, order, textOf(value.description), x, spotY + Math.max(44, titleH + 10), cellW, '15px'));
+
+        const tX = 32 + col * (tCellW + tGap);
+        const tSpotY = tRowTop + tRowHeights.slice(0, row).reduce((sum, height) => sum + height + tGap, 0);
+        const tTitleH = blockHeight(textOf(value.title), tCellW - 44, 17, 1.25);
+        const tBodyTop = Math.max(42, tTitleH + 10);
+
+        const mSpotY = mY;
+        const mTitleText = textOf(value.title);
+        const mBodyText = textOf(value.description);
+        const mTitleH = blockHeight(mTitleText, mW - 44, 17, 1.25);
+        const mBodyH = blockHeight(mBodyText, mW, 14, 1.55);
+        const mBodyTop = Math.max(40, mTitleH + 8);
+        mY += mBodyTop + mBodyH + 20;
+
+        if (value.icon) {
+          const iconEl = icon(parentId, order, textOf(value.icon), x, spotY);
+          iconEl.responsiveStyles = {
+            tablet: { left: `${tX}px`, top: `${tSpotY}px`, width: '32px', height: '32px' },
+            mobile: { left: '20px', top: `${mSpotY}px`, width: '32px', height: '32px' },
+          };
+          push(iconEl);
+        }
+        const itemHeading = heading(parentId, order, mTitleText, x + 44, spotY, cellW - 44, '18px');
+        itemHeading.responsiveStyles = {
+          tablet: { left: `${tX + 44}px`, top: `${tSpotY}px`, width: `${tCellW - 44}px`, height: `${tTitleH}px`, fontSize: '17px' },
+          mobile: { left: '64px', top: `${mSpotY}px`, width: `${mW - 44}px`, height: `${mTitleH}px`, fontSize: '17px' },
+        };
+        push(itemHeading);
+
+        const itemBody = paragraph(parentId, order, mBodyText, x, spotY + Math.max(44, titleH + 10), cellW, '15px');
+        itemBody.responsiveStyles = {
+          tablet: { left: `${tX}px`, top: `${tSpotY + tBodyTop}px`, width: `${tCellW}px`, height: `${blockHeight(mBodyText, tCellW, 14, 1.55)}px`, fontSize: '14px' },
+          mobile: { left: '20px', top: `${mSpotY + mBodyTop}px`, width: `${mW}px`, height: `${mBodyH}px`, fontSize: '14px' },
+        };
+        push(itemBody);
       });
     }
     return items;
@@ -560,6 +643,34 @@ export function explodePrebuiltSection(raw: Record<string, unknown>, pageId: str
         })(),
       ];
 
+  const responsiveHeightFor = (bp: 'tablet' | 'mobile'): number => {
+    const items = children.flatMap((c) => c.children || []);
+    return items.reduce((max, el) => {
+      const ov = el.responsiveStyles?.[bp];
+      if (!ov) return max;
+      const top = parseFloat(String(ov.top || '0')) || 0;
+      const h = parseFloat(String(ov.height || ov.minHeight || '64')) || 64;
+      return Math.max(max, top + h + 48);
+    }, 0);
+  };
+
+  const tabletMinH = responsiveHeightFor('tablet');
+  const mobileMinH = responsiveHeightFor('mobile');
+  const rawResponsive = (raw.responsiveStyles as CanvasSection['responsiveStyles']) || {};
+  const mergedResponsive: CanvasSection['responsiveStyles'] = {
+    ...rawResponsive,
+    ...(tabletMinH > 800 ? { tablet: { ...rawResponsive.tablet, minHeight: `${Math.round(tabletMinH)}px` } } : {}),
+    ...(mobileMinH > 800 ? { mobile: { ...rawResponsive.mobile, minHeight: `${Math.round(mobileMinH)}px` } } : {}),
+  };
+
+  if (!isTwoColumn && children[0]) {
+    children[0].responsiveStyles = {
+      ...children[0].responsiveStyles,
+      ...(tabletMinH > 800 ? { tablet: { ...children[0].responsiveStyles?.tablet, minHeight: `${Math.round(tabletMinH)}px` } } : {}),
+      ...(mobileMinH > 800 ? { mobile: { ...children[0].responsiveStyles?.mobile, minHeight: `${Math.round(mobileMinH)}px` } } : {}),
+    };
+  }
+
   const section: CanvasSection = {
     id,
     type,
@@ -584,7 +695,7 @@ export function explodePrebuiltSection(raw: Record<string, unknown>, pageId: str
       })(),
       backgroundGradient: String(styles.backgroundGradient || (styles.backgroundColor && String(styles.backgroundColor).startsWith('linear') ? styles.backgroundColor : '')),
     },
-    responsiveStyles: (raw.responsiveStyles as CanvasSection['responsiveStyles']) || {},
+    responsiveStyles: mergedResponsive,
     properties: { ...((raw.properties as Record<string, unknown>) || {}), explodedFrom: type },
     visibility: (raw.visibility as CanvasSection['visibility']) || { ...DEFAULT_VISIBILITY },
     children,

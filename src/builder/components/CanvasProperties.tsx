@@ -286,19 +286,39 @@ export function CanvasProperties() {
 
               const resizeColumnChildren = (col: CanvasContainer, newW: number) => {
                 const pad = 28;
+                let maxBottom = 0;
                 (col.children || []).forEach((child) => {
                   const cx = parseFloat(String(child.styles?.left || pad)) || pad;
+                  const cy = parseFloat(String(child.styles?.top || pad)) || pad;
                   const maxChildW = Math.max(120, newW - cx - pad);
                   const curChildW = parseFloat(String(child.styles?.width || maxChildW)) || maxChildW;
                   const nextChildW = Math.min(curChildW, maxChildW);
-                  if (child.type !== 'button' && Math.abs(curChildW - nextChildW) > 1) {
+                  let nextChildH = parseFloat(String(child.styles?.height || '0')) || 0;
+                  if (child.type === 'text') {
+                    const txt = String(child.content?.text || '').replace(/<[^>]+>/g, '');
+                    const fs = parseFloat(String(child.styles?.fontSize || '16')) || 16;
+                    const lh = parseFloat(String(child.styles?.lineHeight || '1.5')) || 1.5;
+                    const chars = Math.max(8, Math.floor(nextChildW / (fs * 0.56)));
+                    const lines = Math.max(1, Math.ceil((txt.length || 1) / chars));
+                    nextChildH = Math.max(nextChildH, Math.ceil(lines * fs * lh + 16));
+                  }
+                  maxBottom = Math.max(maxBottom, cy + (nextChildH || 48));
+                  if (child.type !== 'button' && (Math.abs(curChildW - nextChildW) > 1 || nextChildH > (parseFloat(String(child.styles?.height || '0')) || 0))) {
                     const freePos = (child.properties?.freePosition || {}) as Record<string, unknown>;
                     updateCanvasNode(child.id, {
-                      properties: { ...child.properties, freePosition: { ...freePos, width: nextChildW } },
+                      properties: { ...child.properties, freePosition: { ...freePos, width: nextChildW, ...(nextChildH ? { height: nextChildH } : {}) } },
                     });
-                    updateCanvasStyles(child.id, { width: `${nextChildW}px` });
+                    updateCanvasStyles(child.id, {
+                      width: `${nextChildW}px`,
+                      ...(nextChildH ? { height: `${nextChildH}px` } : {}),
+                    });
                   }
                 });
+                const curColH = parseFloat(String(col.styles?.height || col.styles?.minHeight || '280')) || 280;
+                if (maxBottom + 36 > curColH) {
+                  const nextColH = Math.round(maxBottom + 36);
+                  updateCanvasStyles(col.id, { height: `${nextColH}px`, minHeight: `${nextColH}px` });
+                }
               };
 
               updateCanvasNode(leftCol.id, {

@@ -93,8 +93,8 @@ function HeroProductMockup({ isDark }: { isDark: boolean }) {
                 alt="Sample website page on the Athena Web Studio canvas"
                 width={736}
                 height={981}
-                fetchPriority="high"
                 decoding="async"
+                {...({ fetchpriority: "high" } as React.ImgHTMLAttributes<HTMLImageElement>)}
                 className="absolute inset-0 h-full w-full object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#0F172A]/75 via-[#0F172A]/10 to-transparent" />

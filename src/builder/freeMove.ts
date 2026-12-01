@@ -28,7 +28,7 @@ export function childrenBottom(nodes: Array<{ styles?: { height?: string; minHei
   return nodes.reduce((max, node) => Math.max(max, freeBottom(node)), 0);
 }
 
-function withGrownHeight<T extends { styles?: CanvasStyles | Record<string, any> }>(
+function withGrownHeight<T extends { styles?: CanvasStyles | Record<string, any>; properties?: Record<string, any> }>(
   node: T,
   needed: number,
   options: { pad?: number; min?: number } = {}
@@ -38,6 +38,7 @@ function withGrownHeight<T extends { styles?: CanvasStyles | Record<string, any>
   const current = Math.max(px(node.styles?.minHeight as string | number | undefined), px(node.styles?.height as string | number | undefined), min);
   const next = Math.max(current, min, Math.round(needed + pad));
   if (next <= current) return node;
+  const freePos = node.properties?.freePosition as Record<string, unknown> | undefined;
   return {
     ...node,
     styles: {
@@ -45,15 +46,44 @@ function withGrownHeight<T extends { styles?: CanvasStyles | Record<string, any>
       minHeight: `${next}px`,
       ...(node.styles?.height ? { height: `${next}px` } : {}),
     },
+    ...(freePos
+      ? {
+          properties: {
+            ...node.properties,
+            freePosition: { ...freePos, height: next },
+          },
+        }
+      : {}),
   };
 }
 
 export function growSurfacesToFit(sections: CanvasSection[]): CanvasSection[] {
   return sections.map((section) => {
-    const children = (section.children || []).map((container) => {
+    let children = (section.children || []).map((container) => {
       const needed = childrenBottom(container.children || []);
-      return needed > 0 ? withGrownHeight(container, needed) : container;
+      return needed > 0 ? withGrownHeight(container, needed, { pad: 40 }) : container;
     });
+
+    // Keep stacked two-column containers non-overlapping on mobile
+    const isTwoColStack = children.length === 2 && children.every((c) => Boolean(c.properties?.columnRole));
+    let mobileNeeded = 0;
+    if (isTwoColStack) {
+      let mobileTop = 24;
+      children = children.map((col) => {
+        const colH = Math.max(px(col.styles.height), px(col.styles.minHeight), 280);
+        const top = mobileTop;
+        mobileTop += colH + 24;
+        return {
+          ...col,
+          responsiveStyles: {
+            ...col.responsiveStyles,
+            mobile: { ...(col.responsiveStyles?.mobile || {}), top: `${top}px` },
+          },
+        };
+      });
+      mobileNeeded = mobileTop + 24;
+    }
+
     const needed = Math.max(
       0,
       ...children.map((container) => {
@@ -61,7 +91,22 @@ export function growSurfacesToFit(sections: CanvasSection[]): CanvasSection[] {
         return Math.max(px(container.styles.minHeight), px(container.styles.height));
       })
     );
-    return withGrownHeight({ ...section, children }, needed, { pad: 0, min: MIN_CANVAS_HEIGHT });
+    const grownSection = withGrownHeight({ ...section, children }, needed, { pad: 32, min: MIN_CANVAS_HEIGHT });
+    if (mobileNeeded > 0) {
+      const currentMobileMin = px(grownSection.responsiveStyles?.mobile?.minHeight);
+      const nextMobileMin = Math.max(currentMobileMin, MIN_CANVAS_HEIGHT, Math.round(mobileNeeded));
+      return {
+        ...grownSection,
+        responsiveStyles: {
+          ...grownSection.responsiveStyles,
+          mobile: {
+            ...(grownSection.responsiveStyles?.mobile || {}),
+            minHeight: `${nextMobileMin}px`,
+          },
+        },
+      };
+    }
+    return grownSection;
   });
 }
 
@@ -91,7 +136,7 @@ export function defaultFreeSize(element: CanvasElement): { width?: string; heigh
     case 'video':
       return { width: '560px' };
     case 'button':
-      return { width: '180px' };
+      return { width: '180px', height: '44px' };
     case 'icon':
       return { width: '40px', height: '40px' };
     case 'divider':
