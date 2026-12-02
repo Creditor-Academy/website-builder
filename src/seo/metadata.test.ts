@@ -4,7 +4,9 @@ import {
   APP_SHELL,
   NOT_FOUND_PAGE,
   SEO_PAGES,
+  OG_IMAGE_URL,
   indexablePages,
+  internalPath,
   renderHead,
   renderSitemap,
   resolveSeo,
@@ -81,6 +83,41 @@ describe("route SEO metadata", () => {
     expect(resolveSeo("/about").page.robots).toBe("index, follow");
     expect(resolveSeo("/editor").page).toBe(APP_SHELL);
     expect(resolveSeo("/editor").page.capture).toBe("shell");
+  });
+});
+
+describe("canonical URLs, links and social image", () => {
+  it("uses one trailing-slash URL per indexable page in the sitemap", () => {
+    const xml = renderSitemap();
+    const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]!);
+    expect(locs.length).toBe(indexablePages().length);
+    for (const loc of locs) {
+      expect(loc.startsWith("https://webstudio.lmsathena.com/")).toBe(true);
+      expect(loc.endsWith("/")).toBe(true);
+    }
+  });
+
+  it("links internally to the canonical form of each route", () => {
+    expect(internalPath("/pricing")).toBe("/pricing/");
+    expect(internalPath("/features")).toBe("/features/");
+    expect(internalPath("/")).toBe("/");
+    expect(internalPath("/login")).toBe("/login");
+  });
+
+  it("uses a real product screenshot with size and alt text for social previews", () => {
+    const head = renderHead(SEO_PAGES[0]!, "/");
+    expect(head).toContain(`property="og:image" data-rh="true" content="${OG_IMAGE_URL}"`);
+    expect(head).toContain('property="og:image:width"');
+    expect(head).toContain('property="og:image:alt"');
+    expect(head).toContain('name="twitter:image:alt"');
+    expect(head).toContain('"@type":"WebSite"');
+  });
+
+  it("keeps the pricing page as a real content page with its own title", () => {
+    const pricing = SEO_PAGES.find((entry) => entry.path === "/pricing")!;
+    expect(pricing.capture).toBe("content");
+    expect(pricing.title).toContain("Pricing");
+    expect(pricing.title.length).toBeLessThan(60);
   });
 });
 

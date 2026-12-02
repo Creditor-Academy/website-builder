@@ -16,6 +16,7 @@ import Footer from "./Footer";
 import { useTheme } from "@/hooks/useTheme";
 import { pageFrameClass } from "@/components/landing/pageFrame";
 import MarketingNav from "@/components/landing/MarketingNav";
+import { internalPath } from "@/seo/metadata";
 
 interface TermSection {
   id: string;
@@ -376,7 +377,7 @@ export default function TermsOfService() {
                     plain-English explanation.
                   </p>
                   <Link
-                    to="/contact"
+                    to={internalPath("/contact")}
                     className="text-xs font-bold text-sky-400 transition-colors hover:text-sky-300"
                   >
                     Talk to us →

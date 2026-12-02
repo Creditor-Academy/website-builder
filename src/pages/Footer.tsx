@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { BrandLogo } from "@/components/Common/BrandLogo";
 import { pageFrameClass } from "@/components/landing/pageFrame";
+import { internalPath } from "@/seo/metadata";
 
 const exploreLinks = [
   { label: "Features", to: "/features" },
@@ -58,7 +59,7 @@ export default function Footer({ isDark = true }: { isDark?: boolean }) {
               {exploreLinks.map((link) => (
                 <li key={link.to}>
                   <Link
-                    to={link.to}
+                    to={internalPath(link.to)}
                     className={cn(
                       "inline-flex min-h-11 items-center py-2 text-sm font-medium transition-colors",
                       isDark
@@ -87,7 +88,7 @@ export default function Footer({ isDark = true }: { isDark?: boolean }) {
               {legalLinks.map((link) => (
                 <li key={link.to}>
                   <Link
-                    to={link.to}
+                    to={internalPath(link.to)}
                     className={cn(
                       "inline-flex min-h-11 items-center py-2 text-sm font-medium transition-colors",
                       isDark

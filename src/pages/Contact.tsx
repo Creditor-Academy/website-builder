@@ -17,6 +17,7 @@ import {
 import { cn } from "@/lib/utils";
 import { BrandLogo } from "@/components/Common/BrandLogo";
 import Footer from "./Footer";
+import { internalPath } from "@/seo/metadata";
 import contactApi from "@/api/contact";
 import { API_BASE_URL } from "@/api/client";
 import axios from "axios";
@@ -178,7 +179,7 @@ export default function Contact() {
 
           <div className="hidden md:flex items-center gap-8 text-sm font-medium">
             {["Features", "Templates", "Resources"].map((item) => (
-              <Link key={item} to={`/${item.toLowerCase()}`} className={cn(
+              <Link key={item} to={internalPath(`/${item.toLowerCase()}`)} className={cn(
                 "relative group inline-flex min-h-11 items-center transition-colors",
                 isDark ? "text-slate-300 hover:text-white" : "text-slate-600 hover:text-slate-900"
               )}>
@@ -228,7 +229,7 @@ export default function Contact() {
                 {["Features", "Templates", "Resources"].map((item) => (
                   <Link
                     key={item}
-                    to={`/${item.toLowerCase()}`}
+                    to={internalPath(`/${item.toLowerCase()}`)}
                     onClick={() => setIsMenuOpen(false)}
                     className={cn(
                       "text-lg font-semibold p-2 rounded-xl transition-colors",

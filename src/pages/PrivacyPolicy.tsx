@@ -7,6 +7,7 @@ import Footer from "./Footer";
 import { useTheme } from "@/hooks/useTheme";
 import { pageFrameClass } from "@/components/landing/pageFrame";
 import MarketingNav from "@/components/landing/MarketingNav";
+import { internalPath } from "@/seo/metadata";
 
 interface Section {
   id: string;
@@ -350,7 +351,7 @@ export default function PrivacyPolicy() {
                     We comply with global standards including GDPR and CCPA.
                   </p>
                   <Link
-                    to="/contact"
+                    to={internalPath("/contact")}
                     className="mt-5 inline-flex text-sm font-semibold text-sky-400 transition-colors hover:text-sky-300"
                   >
                     Talk to us →
