@@ -134,3 +134,36 @@ describe("Google Tag Manager snippet", () => {
     expect(renderGtmBody("not-a-container")).toBe("");
   });
 });
+describe("Web Studio guides", () => {
+  const guidePages = SEO_PAGES.filter((entry) => entry.path.startsWith("/guides/"));
+
+  it("has an index and three articles with canonical trailing-slash URLs", () => {
+    expect(SEO_PAGES.some((entry) => entry.path === "/guides")).toBe(true);
+    expect(guidePages).toHaveLength(3);
+    expect(internalPath("/guides")).toBe("/guides/");
+    for (const entry of guidePages) {
+      expect(internalPath(entry.path)).toBe(`${entry.path}/`);
+      expect(entry.title.length).toBeLessThan(60);
+      expect(entry.description.length).toBeLessThan(155);
+    }
+  });
+
+  it("adds BlogPosting, FAQPage and a three-level breadcrumb to each article", () => {
+    for (const entry of guidePages) {
+      const head = renderHead(entry, entry.path);
+      expect(head).toContain('"@type":"BlogPosting"');
+      expect(head).toContain('"@type":"FAQPage"');
+      expect(head).toContain('"position":3');
+    }
+  });
+
+  it("lists the guides in the sitemap", () => {
+    const xml = renderSitemap();
+    expect(xml).toContain("https://webstudio.lmsathena.com/guides/");
+    for (const entry of guidePages) expect(xml).toContain(`https://webstudio.lmsathena.com${entry.path}/`);
+  });
+
+  it("puts the FAQ on the home page JSON-LD", () => {
+    expect(renderHead(SEO_PAGES[0]!, "/")).toContain('"@type":"FAQPage"');
+  });
+});

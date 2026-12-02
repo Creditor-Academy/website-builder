@@ -11,6 +11,7 @@ import FeaturesCards from "@/components/ui/feature-shader-cards";
 import ProductVideo from "@/components/ui/productvideo";
 import TemplatesScroll from "@/components/landing/TemplatesScroll";
 import LandingCta from "@/components/landing/LandingCta";
+import HomeBuildFaq from "@/components/landing/HomeBuildFaq";
 import { pageFrameClass } from "@/components/landing/pageFrame";
 import { useTheme } from "@/hooks/useTheme";
 
@@ -457,6 +458,8 @@ export default function LandingPage() {
       <TemplatesScroll isDark={isDark} />
 
       <LandingCta />
+
+      <HomeBuildFaq isDark={isDark} />
 
       <Footer isDark={isDark} />
     </main>

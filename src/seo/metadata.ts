@@ -1,3 +1,6 @@
+import { GUIDES } from "../content/guides";
+import { HOME_FAQ } from "./homeFaq";
+
 export const SITE_ORIGIN = "https://webstudio.lmsathena.com";
 export const ORGANIZATION_URL = "https://lmsathena.com";
 export const ORGANIZATION_ID = `${ORGANIZATION_URL}/#organization`;
@@ -40,6 +43,10 @@ export type SeoPage = {
   capture: CaptureMode;
   /** File written under dist/ at build time. */
   file: string;
+  /** Guide articles: adds BlogPosting + FAQPage JSON-LD and a three-level breadcrumb. */
+  article?: { datePublished: string; image: string; keyword: string; faq: { question: string; answer: string }[] };
+  /** Parent page for the breadcrumb, for example the guides index. */
+  parent?: { name: string; path: string };
 };
 
 type PageInput = {
@@ -50,6 +57,8 @@ type PageInput = {
   breadcrumb: string;
   robots?: RobotsDirective;
   capture?: CaptureMode;
+  article?: SeoPage["article"];
+  parent?: SeoPage["parent"];
 };
 
 function page(input: PageInput): SeoPage {
@@ -185,6 +194,30 @@ export const SEO_PAGES: SeoPage[] = [
     breadcrumb: "Get Started",
   }),
   page({
+    path: "/guides",
+    title: "Website Building Guides | Athena Web Studio",
+    description:
+      "Step-by-step guides for building and publishing a website without code: choose a template, edit on the canvas, check mobile and connect your own domain.",
+    heading: "Web Studio guides",
+    breadcrumb: "Guides",
+  }),
+  ...GUIDES.map((guide) =>
+    page({
+      path: `/guides/${guide.slug}`,
+      title: guide.metaTitle,
+      description: guide.description,
+      heading: guide.title,
+      breadcrumb: guide.title,
+      parent: { name: "Guides", path: "/guides" },
+      article: {
+        datePublished: guide.date,
+        image: guide.image,
+        keyword: guide.keyword,
+        faq: guide.faq,
+      },
+    }),
+  ),
+  page({
     path: "/login",
     title: "Sign in — Athena Web Studio",
     description: "Sign in or create an account to design and publish a website with Athena Web Studio.",
@@ -286,14 +319,18 @@ export const TRAILING_SLASH_CANONICAL = new Set([
   "/start",
 ]);
 
+function usesTrailingSlash(pathname: string): boolean {
+  return TRAILING_SLASH_CANONICAL.has(pathname) || pathname === "/guides" || pathname.startsWith("/guides/");
+}
+
 /** Internal link target: the canonical form of a route (trailing slash for public pages). */
 export function internalPath(pathname: string): string {
-  return TRAILING_SLASH_CANONICAL.has(pathname) ? `${pathname}/` : pathname;
+  return usesTrailingSlash(pathname) ? `${pathname}/` : pathname;
 }
 
 export function absoluteUrl(pathname: string): string {
   if (pathname === "/") return `${SITE_ORIGIN}/`;
-  if (TRAILING_SLASH_CANONICAL.has(pathname)) return `${SITE_ORIGIN}${pathname}/`;
+  if (usesTrailingSlash(pathname)) return `${SITE_ORIGIN}${pathname}/`;
   return `${SITE_ORIGIN}${pathname}`;
 }
 
@@ -314,10 +351,19 @@ export function buildJsonLd(page: SeoPage, canonicalPath: string | null): JsonLd
     },
   ];
 
+  if (page.parent) {
+    crumbs.push({
+      "@type": "ListItem",
+      position: 2,
+      name: page.parent.name,
+      item: absoluteUrl(page.parent.path),
+    });
+  }
+
   if (page.path !== "/") {
     const crumb: JsonLdNode = {
       "@type": "ListItem",
-      position: 2,
+      position: crumbs.length + 1,
       name: page.breadcrumb,
     };
     if (canonicalPath) crumb.item = absoluteUrl(canonicalPath);
@@ -358,6 +404,43 @@ export function buildJsonLd(page: SeoPage, canonicalPath: string | null): JsonLd
         image: `${SITE_ORIGIN}/assets/logo.png`,
         description: "No-code website builder for designing pages and publishing them to a live address.",
         publisher: { "@id": ORGANIZATION_ID },
+      },
+    );
+  }
+
+  if (page.path === "/") {
+    graph.push({
+      "@type": "FAQPage",
+      mainEntity: HOME_FAQ.map((item) => ({
+        "@type": "Question",
+        name: item.question,
+        acceptedAnswer: { "@type": "Answer", text: item.answer },
+      })),
+    });
+  }
+
+  if (page.article) {
+    const url = absoluteUrl(page.path);
+    graph.push(
+      {
+        "@type": "BlogPosting",
+        "@id": `${url}#article`,
+        headline: page.heading,
+        description: page.description,
+        datePublished: page.article.datePublished,
+        dateModified: page.article.datePublished,
+        image: `${SITE_ORIGIN}${page.article.image}`,
+        mainEntityOfPage: url,
+        author: { "@type": "Organization", name: "Athena Editorial Team", url: ORGANIZATION_URL },
+        publisher: { "@type": "Organization", name: "Athena LMS", url: ORGANIZATION_URL },
+      },
+      {
+        "@type": "FAQPage",
+        mainEntity: page.article.faq.map((item) => ({
+          "@type": "Question",
+          name: item.question,
+          acceptedAnswer: { "@type": "Answer", text: item.answer },
+        })),
       },
     );
   }

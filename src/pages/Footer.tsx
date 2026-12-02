@@ -9,6 +9,7 @@ const exploreLinks = [
   { label: "Templates", to: "/templates" },
   { label: "Pricing", to: "/pricing" },
   { label: "Resources", to: "/resources" },
+  { label: "Guides", to: "/guides" },
 ];
 
 const legalLinks = [

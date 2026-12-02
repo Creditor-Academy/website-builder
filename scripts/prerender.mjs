@@ -269,7 +269,10 @@ async function verify(gtmId) {
   }
 
   const marketing = new Set(["/", "/features", "/templates", "/resources", "/contact", "/privacy-policy", "/terms-of-service", "/pricing"]);
-  const slashPages = ["features", "templates", "resources", "contact", "privacy-policy", "terms-of-service", "pricing", "services", "about", "blog", "careers", "help", "status", "start"];
+  const slashPages = ["features", "templates", "resources", "contact", "privacy-policy", "terms-of-service", "pricing", "services", "about", "blog", "careers", "help", "status", "start", "guides"];
+  for (const guideFile of ["ws-visual-canvas.webp", "ws-templates-library.webp", "ws-mobile-view.webp"]) {
+    if (!fs.existsSync(path.join(dist, "images", "guides", guideFile))) throw new Error(`guide image ${guideFile} is missing from dist`);
+  }
   if (!fs.existsSync(path.join(dist, "og", "web-studio-home.jpg"))) throw new Error("og image file is missing from dist");
   for (const entry of manifest.content) {
     const html = fs.readFileSync(path.join(dist, entry.file), "utf8");
@@ -282,7 +285,7 @@ async function verify(gtmId) {
       canonical,
       indexable,
       gtmId,
-      minWords: marketing.has(entry.path) ? 80 : 12,
+      minWords: entry.path.startsWith("/guides/") ? 400 : marketing.has(entry.path) || entry.path === "/guides" ? 80 : 12,
     });
     if (!html.includes("https://webstudio.lmsathena.com/og/web-studio-home.jpg")) {
       throw new Error(`${entry.path} is missing the web-studio-home.jpg social image`);

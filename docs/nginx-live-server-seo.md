@@ -27,7 +27,7 @@ Every public page's canonical URL and sitemap entry now ends with `/`
 (`/pricing/`, `/features/`, ...). Add, above `location / { ... }`:
 
 ```nginx
-location ~ ^/(features|templates|resources|privacy-policy|terms-of-service|contact|pricing|services|about|blog|careers|help|status|start)$ {
+location ~ ^/(features|templates|resources|privacy-policy|terms-of-service|contact|pricing|services|about|blog|careers|help|status|start|guides|guides/[a-z0-9-]+)$ {
     return 301 /$1/$is_args$args;
 }
 ```
