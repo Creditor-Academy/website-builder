@@ -365,6 +365,265 @@ export const GUIDES: Guide[] = [
       "how-to-build-a-website-without-coding",
       "coaching-website-pages-and-how-to-build-it"
     ]
+  },
+  {
+    "slug": "how-to-make-a-portfolio-website-without-coding",
+    "title": "How to Make a Portfolio Website Without Coding",
+    "metaTitle": "How to Make a Portfolio Website Without Coding: 6 Steps",
+    "description": "Choose your best work, structure the pages, build on a visual canvas from a portfolio template, check mobile and publish. A no-code guide for freelancers.",
+    "keyword": "how to make a portfolio website without coding",
+    "date": "2026-12-08",
+    "readTime": "6 min read",
+    "category": "Templates",
+    "image": "/images/guides/ws-templates-library.webp",
+    "imageAlt": "Web Studio templates page showing the library of ready-made layouts, including a portfolio template",
+    "intro": [
+      "A portfolio website does one job: it shows the right people your best work and makes it easy for them to get in touch. You don't need to write code to build one. You need a clear selection of work, a simple structure and a builder that lets you arrange it visually. Here's how to do it in six steps, using Athena Web Studio as the worked example."
+    ],
+    "sections": [
+      {
+        "heading": "1. Choose your best work, not all of it",
+        "paragraphs": [
+          "Pick the projects that match the work you want more of. For most portfolios, six to ten strong pieces are plenty. For each one, note:",
+          "A few well-explained projects tell a visitor more than a wall of thumbnails."
+        ],
+        "bullets": [
+          "What the project was and who it was for (only name clients if you have permission)",
+          "Your role, if others were involved",
+          "The problem, your approach and what you delivered",
+          "Two to five images or a short video"
+        ]
+      },
+      {
+        "heading": "2. Plan a simple structure",
+        "paragraphs": [
+          "Most portfolios need four pages:",
+          "Add Services or Pricing only if visitors regularly ask."
+        ],
+        "bullets": [
+          "Home: who you are, what you do and a selection of your work",
+          "Work (or Projects): the full gallery, with a page or section for each project",
+          "About: your background, how you work and a photo",
+          "Contact: a short form and how soon you reply"
+        ]
+      },
+      {
+        "heading": "3. Start from a portfolio template",
+        "paragraphs": [
+          "In Web Studio, create a project, then choose a template instead of a blank canvas. The Creative Portfolio template is built for this: it includes gallery layouts, project showcases, an about section and a contact section. Replace the sample content with your own and delete any sections you don't need.",
+          "If you'd rather design from scratch, start with a blank canvas and add sections from the Elements rail."
+        ]
+      },
+      {
+        "heading": "4. Build each project showcase on the canvas",
+        "paragraphs": [
+          "Work section by section on the visual canvas:",
+          "Keep the text short: one line on the brief, two or three on what you did."
+        ],
+        "bullets": [
+          "Drop in a media grid or gallery for each project's images",
+          "Type the project description directly onto the page",
+          "Use the Layers panel to reorder sections, and the Design panel for colours and fonts",
+          "Upload images through Assets, sized for the web so pages load quickly"
+        ]
+      },
+      {
+        "heading": "5. Check tablet and mobile views",
+        "paragraphs": [
+          "Many visitors will see your portfolio on a phone first. Switch between desktop, tablet and mobile views and check that galleries stack neatly, text stays readable and the contact button is easy to tap."
+        ]
+      },
+      {
+        "heading": "6. Publish and share it",
+        "paragraphs": [
+          "Publish the site to its live address, then open it in a browser as a visitor would. If you have your own domain, follow our guide to connect a custom domain. Then add the link to your email signature, social profiles and job or freelance applications."
+        ]
+      },
+      {
+        "heading": "Build your portfolio with Web Studio",
+        "paragraphs": [
+          "Browse the templates and start from Creative Portfolio, see what else is in Web Studio's features, or read the full walkthrough: How to build a website without coding. Questions about your site? Contact our team."
+        ]
+      }
+    ],
+    "checklistHeading": "Checklist",
+    "checklist": [
+      "Six to ten projects chosen, each with a short explanation",
+      "Permission to show any client work",
+      "Home, Work, About and Contact pages",
+      "Images resized for the web, with alt text",
+      "Checked on mobile and tablet",
+      "Contact form tested",
+      "Custom domain connected (optional)"
+    ],
+    "faq": [
+      {
+        "question": "What should a portfolio website include?",
+        "answer": "Your best work with a short explanation of each project, an About page, and a clear way to contact you."
+      },
+      {
+        "question": "How many projects should I show?",
+        "answer": "Usually six to ten strong pieces that match the work you want more of."
+      },
+      {
+        "question": "Can I build a portfolio website without coding?",
+        "answer": "Yes. A no-code builder lets you start from a portfolio template, arrange galleries on a visual canvas and publish without writing code."
+      },
+      {
+        "question": "Do I need my own domain?",
+        "answer": "It's optional, but a custom domain looks more professional and is easier to share."
+      },
+      {
+        "question": "Can I show client work?",
+        "answer": "Only with the client's permission. If you can't name them, describe the project without identifying details."
+      }
+    ],
+    "cta": {
+      "text": "Start from the Creative Portfolio template, or talk to us about your site.",
+      "href": "/templates/",
+      "label": "Browse templates"
+    },
+    "related": [
+      "/templates/",
+      "/features/",
+      "how-to-build-a-website-without-coding",
+      "connect-custom-domain-to-website",
+      "/contact/"
+    ]
+  },
+  {
+    "slug": "consultant-website-pages-and-how-to-build-it",
+    "title": "Consultant Website: The Pages You Need and How to Build Them",
+    "metaTitle": "Consultant Website: Pages to Include and How to Build Them",
+    "description": "What a consultant website needs: a clear offer, services, proof of expertise, booking and contact. Then build it without code from a consultant template.",
+    "keyword": "consultant website",
+    "date": "2026-12-15",
+    "readTime": "6 min read",
+    "category": "Templates",
+    "image": "/images/guides/ws-templates-library.webp",
+    "imageAlt": "Web Studio templates page showing the library of ready-made layouts, including a consultant template",
+    "intro": [
+      "Potential clients usually check a consultant's website before they book a call. In a few seconds they want to know what you help with, whether you understand their situation and how to talk to you. This guide covers the pages that answer those questions and how to build them without code in Athena Web Studio."
+    ],
+    "sections": [
+      {
+        "heading": "Start with a one-line offer",
+        "paragraphs": [
+          "Before you open any tool, finish this sentence: \"I help [type of client] with [problem] through [how you work].\" Be specific about who you serve. \"Operations consulting for small manufacturers\" is clearer than \"business consulting\". That line becomes your home page headline."
+        ]
+      },
+      {
+        "heading": "The pages a consultant website needs"
+      },
+      {
+        "heading": "Home",
+        "paragraphs": [
+          "Your one-line offer, a short paragraph on the problems you solve, a summary of services and one clear button: Book a call or Get in touch."
+        ]
+      },
+      {
+        "heading": "Services",
+        "paragraphs": [
+          "One section per service. For each, explain who it's for, what's included, how it works (steps or phases) and what the client gets at the end. If you publish prices or starting fees, keep them current; if you don't, explain how pricing is agreed."
+        ]
+      },
+      {
+        "heading": "About",
+        "paragraphs": [
+          "Your background, the experience relevant to your clients and how you like to work. Add a professional photo. People hire people."
+        ]
+      },
+      {
+        "heading": "Proof of expertise",
+        "paragraphs": [
+          "Short case studies (problem, approach, result in plain words), articles you've written, talks or qualifications. Use client quotes only if they're real and the client has agreed to be quoted. Never invent testimonials or results."
+        ]
+      },
+      {
+        "heading": "Contact or booking",
+        "paragraphs": [
+          "A short form, or a booking form for an introductory call, plus how quickly you respond. Ask only for what you need: name, email, company and a line about the problem."
+        ]
+      },
+      {
+        "heading": "Legal pages",
+        "paragraphs": [
+          "A privacy policy, and terms if you sell anything online."
+        ]
+      },
+      {
+        "heading": "Build it with the Expert Consultant template",
+        "numbered": [
+          "Create a project in Web Studio and choose the Expert Consultant template. It includes a services section, a testimonials section, booking forms and an expert profile.",
+          "Replace the sample text with your offer, services and bio by typing directly on the canvas.",
+          "Remove what you don't need. If you don't have permitted client quotes yet, delete the testimonials section rather than leaving placeholders.",
+          "Set your colours and fonts in the Design panel and upload your photo and logo through Assets.",
+          "Check tablet and mobile views, especially the booking form.",
+          "Publish, then connect your own domain."
+        ]
+      },
+      {
+        "heading": "Common mistakes to avoid",
+        "bullets": [
+          "Listing every service you could offer instead of the few you want to sell",
+          "Writing about yourself before the client's problem",
+          "Hiding the contact button at the bottom of long pages",
+          "Placeholder testimonials or stock \"client logos\"",
+          "A booking form that asks too many questions"
+        ]
+      },
+      {
+        "heading": "Build your consultant website with Web Studio",
+        "paragraphs": [
+          "Browse templates and start from Expert Consultant, see Web Studio's features, or read the pages a coaching website needs if you also coach. Need a hand? Contact our team."
+        ]
+      }
+    ],
+    "checklistHeading": "Checklist",
+    "checklist": [
+      "One-line offer as the home page headline",
+      "A section for each core service",
+      "About page with photo and relevant experience",
+      "Real, permitted proof (or none yet)",
+      "Short contact or booking form, tested",
+      "Privacy policy",
+      "Checked on mobile, published, domain connected"
+    ],
+    "faq": [
+      {
+        "question": "What should a consultant website include?",
+        "answer": "A clear one-line offer, a services page, an About page, proof of expertise, a contact or booking form and a privacy policy."
+      },
+      {
+        "question": "Should I put prices on my consulting website?",
+        "answer": "It depends on how you sell. Some consultants publish starting prices; others explain how pricing is agreed after a first call. Either way, be clear."
+      },
+      {
+        "question": "Do I need testimonials?",
+        "answer": "They help, but only if they're real and the client agreed. Case studies, articles and qualifications are good proof too."
+      },
+      {
+        "question": "Can I build a consulting website without coding?",
+        "answer": "Yes. Start from a consultant template in a no-code builder, edit the text on the canvas and publish."
+      },
+      {
+        "question": "How many pages does a consultant website need?",
+        "answer": "Most can launch with five or six: Home, Services, About, proof (case studies), Contact and a privacy page."
+      }
+    ],
+    "cta": {
+      "text": "Start from the Expert Consultant template, or talk to us about your site.",
+      "href": "/templates/",
+      "label": "Browse templates"
+    },
+    "related": [
+      "/templates/",
+      "/features/",
+      "coaching-website-pages-and-how-to-build-it",
+      "how-to-build-a-website-without-coding",
+      "connect-custom-domain-to-website",
+      "/contact/"
+    ]
   }
 ];
 

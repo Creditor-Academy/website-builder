@@ -137,9 +137,9 @@ describe("Google Tag Manager snippet", () => {
 describe("Web Studio guides", () => {
   const guidePages = SEO_PAGES.filter((entry) => entry.path.startsWith("/guides/"));
 
-  it("has an index and three articles with canonical trailing-slash URLs", () => {
+  it("has an index and five articles with canonical trailing-slash URLs", () => {
     expect(SEO_PAGES.some((entry) => entry.path === "/guides")).toBe(true);
-    expect(guidePages).toHaveLength(3);
+    expect(guidePages).toHaveLength(5);
     expect(internalPath("/guides")).toBe("/guides/");
     for (const entry of guidePages) {
       expect(internalPath(entry.path)).toBe(`${entry.path}/`);
