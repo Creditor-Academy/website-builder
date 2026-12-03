@@ -4,7 +4,6 @@ import { Palette, Check, Sparkles, Type } from 'lucide-react';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import {
@@ -54,18 +53,18 @@ export function DesignSystemPanel() {
   };
 
   return (
-    <div className="h-full flex flex-col bg-white">
-      <div className="h-12 px-4 border-b border-slate-100 flex items-center justify-between shrink-0">
-        <h2 className="text-sm font-semibold text-slate-900">Design System</h2>
+    <div className="h-full w-full min-w-0 flex flex-col overflow-hidden bg-white">
+      <div className="h-12 px-4 border-b border-slate-100 flex items-center justify-between gap-2 shrink-0 min-w-0">
+        <h2 className="text-sm font-semibold text-slate-900 truncate">Design System</h2>
         {globalStyles.selectedPalette && (
-          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-600">
+          <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-600">
             {String(globalStyles.selectedPalette)}
           </span>
         )}
       </div>
 
-      <ScrollArea className="flex-1">
-        <div className="p-3 space-y-6">
+      <div className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto">
+        <div className="w-full min-w-0 p-3 space-y-6">
           {/* Color Palettes */}
           <div>
             <h3 className="px-2 pb-1.5 text-[11px] font-semibold text-slate-800 uppercase tracking-wider">
@@ -123,20 +122,20 @@ export function DesignSystemPanel() {
               ].map((token) => {
                 const value = String((globalStyles as Record<string, unknown>)[token.key] || token.fallback);
                 return (
-                  <div key={token.key} className="flex items-center justify-between gap-2">
-                    <Label className="text-xs font-medium text-slate-700 truncate">{token.label}</Label>
-                    <div className="flex items-center gap-1.5 shrink-0">
+                    <div key={token.key} className="flex items-center justify-between gap-1.5 min-w-0">
+                    <Label className="text-xs font-medium text-slate-700 truncate min-w-0">{token.label}</Label>
+                    <div className="flex items-center gap-1 shrink-0">
                       <Input
                         type="color"
                         aria-label={token.label}
                         value={value}
                         onChange={(e) => handleCustomColorChange(token.key, e.target.value)}
-                        className="h-7 w-8 p-0.5 cursor-pointer rounded border border-slate-200"
+                        className="h-7 w-7 p-0.5 cursor-pointer rounded border border-slate-200 shrink-0"
                       />
                       <Input
                         value={value}
                         onChange={(e) => handleCustomColorChange(token.key, e.target.value)}
-                        className="h-7 w-20 px-1.5 text-[11px] font-mono"
+                        className="h-7 w-[4.25rem] px-1.5 text-[10px] font-mono"
                       />
                     </div>
                   </div>
@@ -332,9 +331,9 @@ export function DesignSystemPanel() {
             </div>
           </div>
         </div>
-      </ScrollArea>
+      </div>
 
-      <div className="px-3 py-3 border-t border-slate-100">
+      <div className="px-3 py-3 border-t border-slate-100 shrink-0">
         <Button
           type="button"
           onClick={() => applyGlobalDesignToAllPages(globalStyles)}

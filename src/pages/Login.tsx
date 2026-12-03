@@ -68,14 +68,22 @@ const LoginForm = ({
         <p className="text-slate-500 text-sm font-medium">Log in to start creating stunning websites with ease.</p>
       </div>
 
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          handleLogin();
+        }}
+      >
       <div className="space-y-5 mb-8">
         <div className="relative group">
-          <label className="text-xs font-bold text-slate-800 mb-2 block">Email</label>
+          <label htmlFor="login-email" className="text-xs font-bold text-slate-800 mb-2 block">Email</label>
           <input
+            id="login-email"
+            name="email"
+            autoComplete="email"
             type="email"
             placeholder="Input your email"
             value={loginData.email}
-            onKeyDown={handleKey}
             onChange={(e) => {
               setLoginData({ ...loginData, email: e.target.value });
               if (loginError) setLoginError("");
@@ -85,13 +93,15 @@ const LoginForm = ({
         </div>
 
         <div className="relative group">
-          <label className="text-xs font-bold text-slate-800 mb-2 block">Password</label>
+          <label htmlFor="login-password" className="text-xs font-bold text-slate-800 mb-2 block">Password</label>
           <div className="relative">
             <input
+              id="login-password"
+              name="password"
+              autoComplete="current-password"
               type={showPassword ? "text" : "password"}
               placeholder="Input your password"
               value={loginData.password}
-              onKeyDown={handleKey}
               onChange={(e) => {
                 setLoginData({ ...loginData, password: e.target.value });
                 if (loginError) setLoginError("");
@@ -140,12 +150,13 @@ const LoginForm = ({
       </div>
 
       <button
-        onClick={handleLogin}
+        type="submit"
         disabled={isLoadingLogin}
         className="w-full bg-slate-950 hover:bg-slate-800 text-white font-medium py-4 rounded-xl transition-all active:scale-[0.98] mb-8 disabled:opacity-50 disabled:cursor-not-allowed"
       >
         {isLoadingLogin ? "Logging in..." : "Login"}
       </button>
+      </form>
 
       <div className="relative flex items-center justify-center mb-8">
         <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-slate-100"></div></div>

@@ -140,10 +140,33 @@ describe('prebuilt to canvas', () => {
     // Adding a wide element inside a column clamps it cleanly within the column bounds
     const added = addElementToPage({ id: 'page-1', sections: [section] }, leftCol.id, 'text', 'text');
     const updatedLeftCol = added.sections[0].children[0];
+    const updatedRightCol = added.sections[0].children[1];
     const newEl = updatedLeftCol.children.find((el) => el.id === added.selectId);
     expect(newEl).toBeDefined();
     const elLeft = parseFloat(String(newEl!.styles.left || 0));
     const elWidth = parseFloat(String(newEl!.styles.width || 0));
     expect(elLeft + elWidth).toBeLessThanOrEqual(leftW);
+
+    // Stacked mobile columns never overlap after adding child elements
+    const leftMobileTop = parseFloat(String(updatedLeftCol.responsiveStyles?.mobile?.top || 0));
+    const leftMobileH = parseFloat(String(updatedLeftCol.styles.height || updatedLeftCol.styles.minHeight || 0));
+    const rightMobileTop = parseFloat(String(updatedRightCol.responsiveStyles?.mobile?.top || 0));
+    expect(rightMobileTop).toBeGreaterThanOrEqual(leftMobileTop + leftMobileH);
+  });
+
+  it('prevents About value icons from overlapping headings on tablet and mobile', () => {
+    const about = explodePrebuiltSection(createDefaultAboutSection(), 'page-1', 0);
+    const items = about.children[0].children;
+    const missionIcon = items.find((el) => el.type === 'icon' && el.content.icon === 'Target');
+    const missionHeading = items.find((el) => el.content.text === 'Our Mission');
+    expect(missionIcon).toBeDefined();
+    expect(missionHeading).toBeDefined();
+
+    for (const bp of ['tablet', 'mobile'] as const) {
+      const iconLeft = parseFloat(String(missionIcon!.responsiveStyles?.[bp]?.left || 0));
+      const iconW = parseFloat(String(missionIcon!.responsiveStyles?.[bp]?.width || 32));
+      const headLeft = parseFloat(String(missionHeading!.responsiveStyles?.[bp]?.left || 0));
+      expect(headLeft).toBeGreaterThanOrEqual(iconLeft + iconW + 8);
+    }
   });
 });
