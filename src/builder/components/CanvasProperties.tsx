@@ -156,22 +156,96 @@ export function CanvasProperties() {
   }
 
   if (!location) {
+    const meta = page.meta || { title: '', description: '' };
+    const titleLength = (meta.title || '').length;
+    const descriptionLength = (meta.description || '').length;
+    const slugPath = page.slug === '/' || !page.slug ? '/' : page.slug.startsWith('/') ? page.slug : `/${page.slug}`;
+
     return (
       <div className="h-full overflow-y-auto bg-white text-[#0F172A]">
         <div className="flex items-center gap-2 border-b border-[#0F172A] px-4 py-3">
           <Settings2 className="h-4 w-4 text-[#0F172A]" />
           <div>
-            <p className="text-sm font-semibold text-[#0F172A]">Page</p>
+            <p className="text-sm font-semibold text-[#0F172A]">Page & SEO</p>
             <p className="text-[11px] text-[#0F172A]/60">{page.name}</p>
           </div>
         </div>
-        <div className="space-y-3 p-4">
-          <Field label="Page title">
-            <Input value={page.meta?.title || ''} onChange={(event) => updatePageSEO(page.id, { title: event.target.value })} />
-          </Field>
-          <Field label="Meta description">
-            <Textarea value={page.meta?.description || ''} onChange={(event) => updatePageSEO(page.id, { description: event.target.value })} />
-          </Field>
+        <div className="space-y-4 p-4">
+          <Group title="Search Appearance">
+            <Field label={`Page title (${titleLength}/60)`}>
+              <Input
+                value={meta.title || ''}
+                placeholder={page.name}
+                onChange={(event) => updatePageSEO(page.id, { title: event.target.value })}
+              />
+            </Field>
+            <Field label={`Meta description (${descriptionLength}/160)`}>
+              <Textarea
+                value={meta.description || ''}
+                placeholder="Concise summary for search engines and social shares"
+                onChange={(event) => updatePageSEO(page.id, { description: event.target.value })}
+              />
+            </Field>
+          </Group>
+
+          <Group title="Social & Indexing">
+            <Field label="Open Graph image URL">
+              <Input
+                value={meta.ogImage || ''}
+                placeholder="https://example.com/og-image.jpg"
+                onChange={(event) => updatePageSEO(page.id, { ogImage: event.target.value })}
+              />
+            </Field>
+            {meta.ogImage ? (
+              <div className="overflow-hidden rounded-lg border border-slate-200 bg-slate-50">
+                <img
+                  src={meta.ogImage}
+                  alt="OG preview"
+                  className="h-24 w-full object-cover"
+                  onError={(event) => {
+                    (event.currentTarget as HTMLImageElement).style.display = 'none';
+                  }}
+                />
+              </div>
+            ) : null}
+            <Field label="Canonical URL">
+              <Input
+                value={meta.canonicalUrl || ''}
+                placeholder={`https://yourdomain.com${slugPath}`}
+                onChange={(event) => updatePageSEO(page.id, { canonicalUrl: event.target.value })}
+              />
+            </Field>
+            <Field label="Robots directive">
+              <Select
+                value={meta.robots || 'index, follow'}
+                onValueChange={(value) =>
+                  updatePageSEO(page.id, {
+                    robots: value as 'index, follow' | 'noindex, nofollow' | 'index, nofollow' | 'noindex, follow',
+                  })
+                }
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="index, follow">index, follow (Allow search & links)</SelectItem>
+                  <SelectItem value="noindex, follow">noindex, follow (Hide page)</SelectItem>
+                  <SelectItem value="index, nofollow">index, nofollow</SelectItem>
+                  <SelectItem value="noindex, nofollow">noindex, nofollow (Hide all)</SelectItem>
+                </SelectContent>
+              </Select>
+            </Field>
+            <div className="flex items-center justify-between gap-2 pt-1">
+              <div>
+                <p className="text-[11px] font-medium text-[#0F172A]">Include in sitemap.xml</p>
+                <p className="text-[10px] text-[#0F172A]/60">Expose {slugPath} in generated sitemap</p>
+              </div>
+              <Switch
+                checked={meta.includeInSitemap !== false}
+                onCheckedChange={(checked) => updatePageSEO(page.id, { includeInSitemap: checked })}
+              />
+            </div>
+          </Group>
         </div>
       </div>
     );
@@ -200,7 +274,8 @@ export function CanvasProperties() {
       });
     }
   };
-  const patchContent = (patch: Record<string, unknown>) => updateCanvasNode(node.id, { content: { ...node.content, ...patch } });
+  const patchContent = (patch: Record<string, unknown>) =>
+    updateCanvasNode(node.id, { content: { ...node.content, ...patch } }, { historyGroup: `inspector-content:${node.id}` });
 
   return (
     <div className="flex h-full flex-col bg-white text-[#0F172A]">

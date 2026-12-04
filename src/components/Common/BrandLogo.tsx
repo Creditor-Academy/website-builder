@@ -24,8 +24,10 @@ export function BrandLogo({
     >
       {showIcon && (
         <img
-          src="/assets/logo.png"
+          src="/assets/logo-mark.png"
           alt={showWordmark ? "Athena Web Studio logo" : alt}
+          width={56}
+          height={56}
           className={cn('h-10 w-10 shrink-0 object-contain', imgClassName)}
         />
       )}

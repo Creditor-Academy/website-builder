@@ -103,23 +103,68 @@ export function mapWebsiteFromApi(raw: any, existing?: WebsiteRecord | null): We
   };
 }
 
+export function extractWebsiteFromResponse(payload: unknown): Record<string, any> | null {
+  if (!payload || typeof payload !== 'object') return null;
+  const root = payload as Record<string, any>;
+  const nestedData = root.data && typeof root.data === 'object' ? (root.data as Record<string, any>) : null;
+  if (nestedData?.website && typeof nestedData.website === 'object') {
+    return nestedData.website as Record<string, any>;
+  }
+  if (root.website && typeof root.website === 'object') {
+    return root.website as Record<string, any>;
+  }
+  if (nestedData && ('id' in nestedData || 'revision' in nestedData || 'content' in nestedData)) {
+    return nestedData;
+  }
+  if ('id' in root || 'revision' in root || 'content' in root) {
+    return root;
+  }
+  return null;
+}
+
+export function extractRevisionFromConflictError(error: unknown): number | undefined {
+  if (!error || typeof error !== 'object' || !('response' in error)) return undefined;
+  const data = (error as { response?: { data?: Record<string, unknown> } }).response?.data;
+  const text = String(data?.message || data?.error || '');
+  const match = text.match(/current revision is (\d+)/i);
+  if (!match) return undefined;
+  const parsed = Number(match[1]);
+  return Number.isInteger(parsed) && parsed >= 1 ? parsed : undefined;
+}
+
 export function revisionFromSaveResponse(response: any, fallback?: number): number | undefined {
-  const website = response?.data?.website || response?.data;
+  const website = extractWebsiteFromResponse(response?.data);
   if (typeof website?.revision === 'number') return website.revision;
   if (typeof fallback === 'number') return fallback + 1;
   return undefined;
 }
 
 export async function patchWebsiteDocument(id: string, payload: Record<string, unknown>) {
-  try {
-    return await websiteApi.updateWebsite(id, payload);
-  } catch (error) {
-    if (!isRevisionConflict(error)) throw error;
-    const latest = await websiteApi.getWebsiteById(id);
-    const website = latest.data?.website || latest.data;
-    return websiteApi.updateWebsite(id, {
-      ...payload,
-      revision: website?.revision,
-    });
+  let nextPayload = { ...payload };
+  const maxRetries = 3;
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    try {
+      return await websiteApi.updateWebsite(id, nextPayload);
+    } catch (error) {
+      if (!isRevisionConflict(error) || attempt === maxRetries) throw error;
+      let freshRevision: number | undefined;
+      try {
+        const latest = await websiteApi.getWebsiteById(id);
+        const website = extractWebsiteFromResponse(latest?.data);
+        if (typeof website?.revision === 'number') {
+          freshRevision = website.revision;
+        }
+      } catch {
+        // Fall back to parsing revision from the 409 error message if GET fails
+      }
+      if (typeof freshRevision !== 'number') {
+        freshRevision = extractRevisionFromConflictError(error);
+      }
+      if (typeof freshRevision === 'number') {
+        nextPayload = { ...nextPayload, revision: freshRevision };
+      } else {
+        delete nextPayload.revision;
+      }
+    }
   }
 }

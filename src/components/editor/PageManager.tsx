@@ -38,6 +38,8 @@ export function PageManager() {
     const { state, pages, setActivePage, addPage, duplicatePage, deletePage } = useBuilder();
     const renamePage = useBuilderStore((store) => store.renamePage);
     const setHomePage = useBuilderStore((store) => store.setHomePage);
+    const selectNode = useBuilderStore((store) => store.selectNode);
+    const setEditorState = useBuilderStore((store) => store.setEditorState);
     const { page: activePage } = state;
     const [search, setSearch] = useState('');
     const [isAddOpen, setIsAddOpen] = useState(false);
@@ -140,7 +142,12 @@ export function PageManager() {
                                             <Copy className="w-4 h-4" /> Duplicate
                                         </DropdownMenuItem>
                                         <DropdownMenuSeparator className="bg-slate-50" />
-                                        <DropdownMenuItem className="gap-2 rounded-lg" onClick={(e) => { e.stopPropagation(); }}>
+                                        <DropdownMenuItem className="gap-2 rounded-lg" onClick={(e) => {
+                                            e.stopPropagation();
+                                            setActivePage(p.id);
+                                            selectNode(null);
+                                            setEditorState({ showRightPanel: true });
+                                        }}>
                                             <Settings className="w-4 h-4" /> SEO Settings
                                         </DropdownMenuItem>
                                         <DropdownMenuSeparator className="bg-slate-50" />
@@ -173,6 +180,12 @@ export function PageManager() {
                                 placeholder="e.g., Services, Our Story"
                                 value={newPageName}
                                 onChange={(e) => setNewPageName(e.target.value)}
+                                onKeyDown={(e) => {
+                                    if (e.key === 'Enter') {
+                                        e.preventDefault();
+                                        handleCreatePage();
+                                    }
+                                }}
                                 className="h-11 rounded-lg border-slate-200 bg-slate-50"
                                 autoFocus
                             />
@@ -201,6 +214,13 @@ export function PageManager() {
                     <Input
                         value={renameValue}
                         onChange={(e) => setRenameValue(e.target.value)}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' && renameId) {
+                                e.preventDefault();
+                                renamePage(renameId, renameValue);
+                                setRenameId(null);
+                            }
+                        }}
                         className="h-11 rounded-lg border-slate-200 bg-slate-50"
                         autoFocus
                     />
