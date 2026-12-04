@@ -3,9 +3,9 @@ pipeline {
     agent any
 
     options {
-        timeout(time: 30, unit: 'MINUTES')
         timestamps()
         disableConcurrentBuilds()
+        timeout(time: 30, unit: 'MINUTES')
     }
 
     environment {
@@ -17,22 +17,33 @@ pipeline {
 
         stage('Checkout') {
             steps {
-                git branch: 'main',
-                    url: 'https://github.com/Creditor-Academy/website-builder.git'
+                deleteDir()
+                checkout scm
+                echo 'Checkout completed.'
             }
         }
 
         stage('Verify Server Requirements') {
             steps {
                 sh '''
-                    set -e
+                    set -eu
 
+                    echo "Checking Node.js..."
                     node --version
+
+                    echo "Checking npm..."
                     npm --version
+
+                    echo "Checking Chrome..."
+                    test -x "$PUPPETEER_EXECUTABLE_PATH"
                     "$PUPPETEER_EXECUTABLE_PATH" --version
 
+                    echo "Checking application directory..."
                     test -d "$APP_PATH"
-                    test -f .env.production
+
+                    echo "Checking environment file..."
+                    test -f "$APP_PATH/.env"
+                    test -r "$APP_PATH/.env"
 
                     echo "Server requirements verified."
                 '''
@@ -42,8 +53,13 @@ pipeline {
         stage('Install Dependencies') {
             steps {
                 sh '''
-                    set -e
+                    set -eu
+
+                    echo "Installing dependencies..."
+
                     npm install --no-audit --no-fund
+
+                    echo "Dependencies installed successfully."
                 '''
             }
         }
@@ -51,8 +67,16 @@ pipeline {
         stage('Verify Puppeteer') {
             steps {
                 sh '''
-                    set -e
+                    set -eu
+
+                    echo "Verifying Puppeteer..."
+
                     npm ls puppeteer puppeteer-core
+
+                    echo "Checking Chrome executable..."
+                    test -x "$PUPPETEER_EXECUTABLE_PATH"
+
+                    echo "Puppeteer verification successful."
                 '''
             }
         }
@@ -60,10 +84,23 @@ pipeline {
         stage('Production Build') {
             steps {
                 sh '''
-                    set -e
+                    set -eu
+
+                    echo "Preparing production environment..."
+
+                    cp "$APP_PATH/.env" .env
+                    chmod 600 .env
+
+                    echo "Environment file copied successfully."
+
+                    echo "Starting production build..."
+
                     npm run build
 
-                    test -s dist/index.html
+                    if [ ! -s dist/index.html ]; then
+                        echo "ERROR: Build output missing."
+                        exit 1
+                    fi
 
                     echo "Production build successful."
                     du -sh dist
@@ -74,8 +111,13 @@ pipeline {
         stage('Validate Nginx') {
             steps {
                 sh '''
-                    set -e
-                    sudo nginx -t
+                    set -eu
+
+                    echo "Validating Nginx configuration..."
+
+                    sudo -n nginx -t
+
+                    echo "Nginx validation successful."
                 '''
             }
         }
@@ -88,44 +130,78 @@ pipeline {
                     TARGET="$APP_PATH/dist"
                     BACKUP="$APP_PATH/dist-backup-$(date +%Y%m%d-%H%M%S)-$BUILD_NUMBER"
 
+                    echo "Checking build output..."
+                    test -s dist/index.html
+
+                    echo "Checking existing production dist..."
                     if [ ! -d "$TARGET" ]; then
-                        echo "ERROR: Existing production dist not found."
+                        echo "ERROR: Production dist directory not found."
                         exit 1
                     fi
 
                     echo "Creating production backup..."
-                    sudo cp -a "$TARGET" "$BACKUP"
+                    sudo -n cp -a "$TARGET" "$BACKUP"
+
+                    echo "Backup created: $BACKUP"
 
                     rollback() {
-                        echo "Deployment failed. Restoring previous dist..."
-                        sudo rm -rf "$TARGET"
-                        sudo cp -a "$BACKUP" "$TARGET"
-                        sudo nginx -t
-                        sudo systemctl reload nginx
+                        echo "Deployment failed. Attempting rollback..."
+
+                        if sudo -n rsync -a --delete "$BACKUP/" "$TARGET/" &&
+                           sudo -n chown -R www-data:www-data "$TARGET" &&
+                           sudo -n nginx -t &&
+                           sudo -n systemctl reload nginx; then
+
+                            echo "Rollback completed successfully."
+                        else
+                            echo "CRITICAL: Automatic rollback failed."
+                            echo "Manual recovery may be required."
+                            echo "Backup location: $BACKUP"
+                        fi
                     }
 
-                    if ! sudo rsync -a --delete dist/ "$TARGET/"; then
+                    echo "Deploying frontend files..."
+
+                    if ! sudo -n rsync -a --delete dist/ "$TARGET/"; then
                         rollback
                         exit 1
                     fi
 
-                    if ! sudo chown -R www-data:www-data "$TARGET"; then
+                    echo "Updating file ownership..."
+
+                    if ! sudo -n chown -R www-data:www-data "$TARGET"; then
                         rollback
                         exit 1
                     fi
 
-                    if ! sudo nginx -t; then
+                    echo "Validating Nginx..."
+
+                    if ! sudo -n nginx -t; then
                         rollback
                         exit 1
                     fi
 
-                    if ! sudo systemctl reload nginx; then
+                    echo "Reloading Nginx..."
+
+                    if ! sudo -n systemctl reload nginx; then
+                        rollback
+                        exit 1
+                    fi
+
+                    echo "Checking Nginx status..."
+
+                    if ! sudo -n systemctl is-active --quiet nginx; then
+                        rollback
+                        exit 1
+                    fi
+
+                    if [ ! -s "$TARGET/index.html" ]; then
                         rollback
                         exit 1
                     fi
 
                     echo "Production deployment successful."
-                    echo "Backup location: $BACKUP"
+                    echo "Backup retained at: $BACKUP"
                 '''
             }
         }
@@ -133,12 +209,15 @@ pipeline {
         stage('Post Deployment Verification') {
             steps {
                 sh '''
-                    set -e
+                    set -eu
 
-                    sudo systemctl is-active nginx
+                    echo "Verifying production deployment..."
+
                     test -s "$APP_PATH/dist/index.html"
 
-                    echo "Production verification passed."
+                    sudo -n systemctl is-active nginx
+
+                    echo "Post deployment verification successful."
                 '''
             }
         }
@@ -146,14 +225,18 @@ pipeline {
 
     post {
         success {
-            echo 'SUCCESS: Frontend production deployment completed.'
+            echo 'SUCCESS: Frontend pipeline completed successfully.'
         }
 
         failure {
-            echo 'FAILED: Check Jenkins Console Output.'
+            echo 'FAILURE: Pipeline failed. Check Jenkins Console Output.'
         }
 
         always {
+            sh '''
+                rm -f .env
+                echo "Workspace environment cleanup completed."
+            '''
             cleanWs()
         }
     }
