@@ -76,6 +76,7 @@ import {
 export { USE_WEBSITE_API };
 
 let _saveTimer: ReturnType<typeof setTimeout> | null = null;
+let _lastHistoryGroup: string | null = null;
 const SAVE_DEBOUNCE_MS = 800;
 const MAX_HISTORY = 50;
 
@@ -325,9 +326,9 @@ export interface BuilderStore {
     saveActiveWebsite: () => Promise<void>;
     ensureWebsiteNavPages: () => void;
     updatePageSEO: (pageId: string, seoUpdates: Partial<PageMeta>) => void;
-    updateWebsitePages: (newPages: Page[]) => void;
+    updateWebsitePages: (newPages: Page[], options?: { recordHistory?: boolean; historyGroup?: string }) => void;
     addSection: (section: any, index?: number) => void;
-    updateSection: (sectionId: string, updates: any) => void;
+    updateSection: (sectionId: string, updates: any, options?: { recordHistory?: boolean; historyGroup?: string }) => void;
     deleteSection: (sectionId: string) => void;
     reorderSections: (ids: string[]) => void;
     addComponent: (sectionId: string, component: any) => string | null;
@@ -342,7 +343,7 @@ export interface BuilderStore {
     getScopedAssets: (websiteId?: string) => Asset[];
     getActiveWebsite: () => Website | undefined;
     getActivePage: () => Page | null;
-    updateCurrentPage: (updates: Partial<Page>) => void;
+    updateCurrentPage: (updates: Partial<Page>, options?: { recordHistory?: boolean; historyGroup?: string }) => void;
     updateAllPagesGlobalStyles: (globalStyles: Record<string, any>) => void;
     applyPaletteToAllPages: (palette: DesignPalette | { primary: string; secondary: string; accent: string; background: string; text: string; alternate: string; alternateText: string; name: string; mutedText?: string; surface?: string; border?: string }) => void;
     applyTypographyToAllPages: (typography: { headingFont?: string; bodyFont?: string; fontPairId?: string }) => void;
@@ -363,7 +364,7 @@ export interface BuilderStore {
     addCanvasElement: (type: ElementType, catalogId?: string) => string | null;
     addCanvasContainer: () => string | null;
     addCanvasSection: (section?: Record<string, unknown>) => string | null;
-    updateCanvasNode: (id: string, patch: Record<string, unknown>) => void;
+    updateCanvasNode: (id: string, patch: Record<string, unknown>, options?: { recordHistory?: boolean; historyGroup?: string }) => void;
     updateCanvasStyles: (id: string, patch: Record<string, unknown>) => void;
     resizeCanvasNode: (id: string, patch: Record<string, unknown>) => void;
     updateFreePosition: (id: string, position: FreePosition) => void;
@@ -1003,7 +1004,7 @@ const useBuilderStore = create<BuilderStore>()(
                 get().saveActiveWebsite();
             },
 
-            updateWebsitePages: (newPages) => {
+            updateWebsitePages: (newPages, options) => {
                 const { activeWebsiteId, history, historyIndex } = get();
                 if (!activeWebsiteId) return;
 
@@ -1012,10 +1013,27 @@ const useBuilderStore = create<BuilderStore>()(
                     schemaVersion: page.schemaVersion || SCHEMA_VERSION,
                 }));
 
-                let newHistory = history.slice(0, historyIndex + 1);
-                newHistory.push(stamped);
-                if (newHistory.length > MAX_HISTORY) {
-                    newHistory = newHistory.slice(newHistory.length - MAX_HISTORY);
+                if (options?.recordHistory === false) {
+                    set((state) => ({
+                        websites: state.websites.map(w =>
+                            w.id === activeWebsiteId ? { ...w, pages: stamped, lastEdited: new Date().toISOString() } : w
+                        ),
+                    }));
+                    return;
+                }
+
+                const group = options?.historyGroup ?? null;
+                let newHistory: Page[][];
+                if (group && group === _lastHistoryGroup && historyIndex >= 0 && historyIndex < history.length) {
+                    newHistory = history.slice(0, historyIndex + 1);
+                    newHistory[historyIndex] = stamped;
+                } else {
+                    newHistory = history.slice(0, historyIndex + 1);
+                    newHistory.push(stamped);
+                    if (newHistory.length > MAX_HISTORY) {
+                        newHistory = newHistory.slice(newHistory.length - MAX_HISTORY);
+                    }
+                    _lastHistoryGroup = group;
                 }
 
                 set((state) => ({
@@ -1039,7 +1057,7 @@ const useBuilderStore = create<BuilderStore>()(
                 get().saveActiveWebsite();
             },
 
-            updateSection: (sectionId, updates) => {
+            updateSection: (sectionId, updates, options) => {
                 const page = get().getActivePage();
                 if (!page) return;
 
@@ -1047,7 +1065,7 @@ const useBuilderStore = create<BuilderStore>()(
                     s.id === sectionId ? { ...s, ...updates } : s
                 );
 
-                get().updateCurrentPage({ sections: newSections });
+                get().updateCurrentPage({ sections: newSections }, options);
                 get().saveActiveWebsite();
             },
 
@@ -1353,7 +1371,7 @@ const useBuilderStore = create<BuilderStore>()(
                 return website.pages.find(p => p.id === get().activePageId) || website.pages[0];
             },
 
-            updateCurrentPage: (updates) => {
+            updateCurrentPage: (updates, options) => {
                 const website = get().getActiveWebsite();
                 const activePageId = get().activePageId;
                 if (!website || !activePageId) return;
@@ -1362,7 +1380,7 @@ const useBuilderStore = create<BuilderStore>()(
                     p.id === activePageId ? { ...p, ...updates } : p
                 );
 
-                get().updateWebsitePages(newPages);
+                get().updateWebsitePages(newPages, options);
             },
 
             updateAllPagesGlobalStyles: (globalStyles) => {
@@ -1654,12 +1672,12 @@ const useBuilderStore = create<BuilderStore>()(
                 return result.selectId;
             },
 
-            updateCanvasNode: (id, patch) => {
+            updateCanvasNode: (id, patch, options) => {
                 const page = get().getActivePage();
                 if (!page) return;
                 const found = findNode(normalizeActiveSections(page), id);
                 if (found?.node.locked && !('locked' in patch) && !('visible' in patch) && !('visibility' in patch)) return;
-                get().updateCurrentPage({ sections: applyNodePatch(page, id, patch) });
+                get().updateCurrentPage({ sections: applyNodePatch(page, id, patch) }, options);
                 get().saveActiveWebsite();
             },
 
@@ -1885,6 +1903,7 @@ const useBuilderStore = create<BuilderStore>()(
                 const { history, historyIndex, activeWebsiteId } = get();
                 if (historyIndex <= 0) return;
 
+                _lastHistoryGroup = null;
                 const prevPages = history[historyIndex - 1];
                 set((state) => ({
                     historyIndex: historyIndex - 1,
@@ -1899,6 +1918,7 @@ const useBuilderStore = create<BuilderStore>()(
                 const { history, historyIndex, activeWebsiteId } = get();
                 if (historyIndex >= history.length - 1) return;
 
+                _lastHistoryGroup = null;
                 const nextPages = history[historyIndex + 1];
                 set((state) => ({
                     historyIndex: historyIndex + 1,
