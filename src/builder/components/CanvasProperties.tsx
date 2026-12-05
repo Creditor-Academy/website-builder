@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { AlignCenter, AlignLeft, AlignRight, ArrowLeftRight, Columns, Copy, Download, Lock, Plus, Settings2, Trash2, Unlock } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -48,6 +48,58 @@ function Group({ title, children, defaultOpen = true }: { title: string; childre
       </CollapsibleTrigger>
       <CollapsibleContent className="space-y-3 px-3 pb-4">{children}</CollapsibleContent>
     </Collapsible>
+  );
+}
+
+function validateHttpsUrl(raw: string): string | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== 'https:') return 'URL must start with https://';
+    return null;
+  } catch {
+    return 'Enter a valid https:// URL';
+  }
+}
+
+function HttpsSeoUrlField({
+  label,
+  value,
+  placeholder,
+  onCommit,
+}: {
+  label: string;
+  value: string;
+  placeholder: string;
+  onCommit: (next: string) => void;
+}) {
+  const [draft, setDraft] = useState(value);
+  useEffect(() => {
+    setDraft(value);
+  }, [value]);
+  const error = validateHttpsUrl(draft);
+
+  return (
+    <Field label={label}>
+      <Input
+        value={draft}
+        placeholder={placeholder}
+        aria-invalid={Boolean(error)}
+        onChange={(event) => {
+          const next = event.target.value;
+          setDraft(next);
+          if (!next.trim()) {
+            onCommit('');
+            return;
+          }
+          if (!validateHttpsUrl(next)) {
+            onCommit(next.trim());
+          }
+        }}
+      />
+      {error && <p className="text-[11px] text-rose-600">{error}</p>}
+    </Field>
   );
 }
 
@@ -156,22 +208,94 @@ export function CanvasProperties() {
   }
 
   if (!location) {
+    const meta = page.meta || { title: '', description: '' };
+    const titleLength = (meta.title || '').length;
+    const descriptionLength = (meta.description || '').length;
+    const slugPath = page.slug === '/' || !page.slug ? '/' : page.slug.startsWith('/') ? page.slug : `/${page.slug}`;
+
     return (
       <div className="h-full overflow-y-auto bg-white text-[#0F172A]">
         <div className="flex items-center gap-2 border-b border-[#0F172A] px-4 py-3">
           <Settings2 className="h-4 w-4 text-[#0F172A]" />
           <div>
-            <p className="text-sm font-semibold text-[#0F172A]">Page</p>
+            <p className="text-sm font-semibold text-[#0F172A]">Page & SEO</p>
             <p className="text-[11px] text-[#0F172A]/60">{page.name}</p>
           </div>
         </div>
-        <div className="space-y-3 p-4">
-          <Field label="Page title">
-            <Input value={page.meta?.title || ''} onChange={(event) => updatePageSEO(page.id, { title: event.target.value })} />
-          </Field>
-          <Field label="Meta description">
-            <Textarea value={page.meta?.description || ''} onChange={(event) => updatePageSEO(page.id, { description: event.target.value })} />
-          </Field>
+        <div className="space-y-4 p-4">
+          <Group title="Search Appearance">
+            <Field label={`Page title (${titleLength}/60)`}>
+              <Input
+                value={meta.title || ''}
+                placeholder={page.name}
+                onChange={(event) => updatePageSEO(page.id, { title: event.target.value })}
+              />
+            </Field>
+            <Field label={`Meta description (${descriptionLength}/160)`}>
+              <Textarea
+                value={meta.description || ''}
+                placeholder="Concise summary for search engines and social shares"
+                onChange={(event) => updatePageSEO(page.id, { description: event.target.value })}
+              />
+            </Field>
+          </Group>
+
+          <Group title="Social & Indexing">
+            <HttpsSeoUrlField
+              label="Open Graph image URL"
+              value={meta.ogImage || ''}
+              placeholder="https://example.com/og-image.jpg"
+              onCommit={(next) => updatePageSEO(page.id, { ogImage: next })}
+            />
+            {meta.ogImage && !validateHttpsUrl(meta.ogImage) ? (
+              <div className="overflow-hidden rounded-lg border border-slate-200 bg-slate-50">
+                <img
+                  src={meta.ogImage}
+                  alt="OG preview"
+                  className="h-24 w-full object-cover"
+                  onError={(event) => {
+                    (event.currentTarget as HTMLImageElement).style.display = 'none';
+                  }}
+                />
+              </div>
+            ) : null}
+            <HttpsSeoUrlField
+              label="Canonical URL"
+              value={meta.canonicalUrl || ''}
+              placeholder={`https://yourdomain.com${slugPath}`}
+              onCommit={(next) => updatePageSEO(page.id, { canonicalUrl: next })}
+            />
+            <Field label="Robots directive">
+              <Select
+                value={meta.robots || 'index, follow'}
+                onValueChange={(value) =>
+                  updatePageSEO(page.id, {
+                    robots: value as 'index, follow' | 'noindex, nofollow' | 'index, nofollow' | 'noindex, follow',
+                  })
+                }
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="index, follow">index, follow (Allow search & links)</SelectItem>
+                  <SelectItem value="noindex, follow">noindex, follow (Hide page)</SelectItem>
+                  <SelectItem value="index, nofollow">index, nofollow</SelectItem>
+                  <SelectItem value="noindex, nofollow">noindex, nofollow (Hide all)</SelectItem>
+                </SelectContent>
+              </Select>
+            </Field>
+            <div className="flex items-center justify-between gap-2 pt-1">
+              <div>
+                <p className="text-[11px] font-medium text-[#0F172A]">Include in sitemap.xml</p>
+                <p className="text-[10px] text-[#0F172A]/60">Expose {slugPath} in generated sitemap</p>
+              </div>
+              <Switch
+                checked={meta.includeInSitemap !== false}
+                onCheckedChange={(checked) => updatePageSEO(page.id, { includeInSitemap: checked })}
+              />
+            </div>
+          </Group>
         </div>
       </div>
     );
@@ -200,7 +324,8 @@ export function CanvasProperties() {
       });
     }
   };
-  const patchContent = (patch: Record<string, unknown>) => updateCanvasNode(node.id, { content: { ...node.content, ...patch } });
+  const patchContent = (patch: Record<string, unknown>) =>
+    updateCanvasNode(node.id, { content: { ...node.content, ...patch } });
 
   return (
     <div className="flex h-full flex-col bg-white text-[#0F172A]">
