@@ -224,46 +224,8 @@ export function nextFreeOrigin(
   return { x: baseOrigin.x, y: Math.round(bottom) };
 }
 
-export function resolveNonOverlappingOrigin(
-  candidate: { x: number; y: number; width: number; height: number },
-  siblings: Array<{
-    type?: string;
-    styles?: { left?: string; top?: string; width?: string; height?: string; minHeight?: string; fontSize?: string; lineHeight?: string; position?: string };
-    content?: Record<string, unknown>;
-    properties?: Record<string, unknown>;
-  }>,
-  gap = 20
-): { x: number; y: number } {
-  let y = Math.round(candidate.y);
-  const x = Math.round(candidate.x);
-  const width = Math.max(32, candidate.width);
-  const height = Math.max(32, candidate.height);
-
-  const boxes = siblings
-    .filter((s) => isFreePositioned(s))
-    .map((s) => {
-      const pos = getFreePosition(s);
-      const w = pos.width || px(s.styles?.width) || 320;
-      const h = estimatedElementHeight(s);
-      return { x: pos.x, y: pos.y, right: pos.x + w, bottom: pos.y + h };
-    });
-
-  let shifted = true;
-  let guard = 0;
-  while (shifted && guard < 30) {
-    shifted = false;
-    guard++;
-    for (const box of boxes) {
-      const horizOverlap = x < box.right - 2 && box.x < x + width - 2;
-      const vertOverlap = y < box.bottom - 2 && box.y < y + height - 2;
-      if (horizOverlap && vertOverlap) {
-        y = Math.round(box.bottom + gap);
-        shifted = true;
-        break;
-      }
-    }
-  }
-  return { x, y };
+export function computeCanvasSectionMinHeight(baseMinH: number, requiredMinH: number): number {
+  return Math.max(baseMinH || 0, requiredMinH || 0, MIN_SECTION_HEIGHT);
 }
 
 export function withFreePlacement(element: CanvasElement, at?: { x: number; y: number }): CanvasElement {
@@ -473,7 +435,8 @@ export function resolveResponsiveContainerLayout(
     const desktopTop = px(element.styles?.top) || freePos.y || 0;
     const desktopLeft = px(element.styles?.left) || freePos.x || gutter;
 
-    let width = px(resolved.width) || (device === 'mobile' ? maxFitW : Math.min(maxFitW, freePos.width || 480));
+    const fallbackW = Math.round(DEVICE_WIDTHS.desktop * 0.375);
+    let width = px(resolved.width) || (device === 'mobile' ? maxFitW : Math.min(maxFitW, freePos.width || fallbackW));
     width = Math.min(maxFitW, Math.max(element.type === 'icon' ? 32 : 80, width));
 
     let left = px(resolved.left);
@@ -529,14 +492,15 @@ export function resolveResponsiveContainerLayout(
   // When desktop has a 2-column split (stacked left column + right sidebar/media), keep left column items together before right column items.
   const freeDrafts = drafts.filter((d) => d.free && d.element.visibility?.[device] !== false);
   const unoverridden = freeDrafts.filter((d) => !d.hasResponsiveTop);
-  const leftColItems = unoverridden.filter((d) => d.desktopLeft < 480);
-  const rightColItems = unoverridden.filter((d) => d.desktopLeft >= 520);
+  const colSplitX = Math.round(DEVICE_WIDTHS.desktop * 0.4);
+  const leftColItems = unoverridden.filter((d) => d.desktopLeft < colSplitX);
+  const rightColItems = unoverridden.filter((d) => d.desktopLeft >= colSplitX);
   const isSplitColumns = leftColItems.length >= 2 && rightColItems.length >= 1;
 
   freeDrafts.sort((a, b) => {
     if (isSplitColumns && !a.hasResponsiveTop && !b.hasResponsiveTop) {
-      const aRight = a.desktopLeft >= 520 ? 1 : 0;
-      const bRight = b.desktopLeft >= 520 ? 1 : 0;
+      const aRight = a.desktopLeft >= colSplitX ? 1 : 0;
+      const bRight = b.desktopLeft >= colSplitX ? 1 : 0;
       if (aRight !== bRight) return aRight - bRight;
     }
     const topA = a.hasResponsiveTop ? a.top : a.desktopTop;
