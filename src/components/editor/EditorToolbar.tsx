@@ -12,6 +12,7 @@ import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from '@/comp
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { PublishDialog } from './PublishDialog';
 import { cn } from '@/lib/utils';
+import logoMark from '@/assets/logo-mark.png';
 
 const iconBtnClass =
   'h-8 w-8 shrink-0 rounded-lg text-white/70 hover:bg-white/10 hover:text-white sm:h-9 sm:w-9';
@@ -63,8 +64,10 @@ export function EditorToolbar({ websiteId = '', onTabChange = (_tab: string) => 
         <div className="flex min-w-0 flex-1 items-center gap-1 sm:gap-2">
           <div id="tour-logo" className="flex min-w-0 items-center gap-2">
             <img
-              src="/assets/logo.png"
+              src={logoMark}
               alt=""
+              width={36}
+              height={36}
               className="h-8 w-8 shrink-0 rounded-lg object-contain sm:h-9 sm:w-9"
             />
             <div className="hidden min-w-0 flex-col sm:flex">

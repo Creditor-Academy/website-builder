@@ -171,7 +171,7 @@ function ReadyToLiveCard() {
               <h2 className="text-xl font-extrabold tracking-tight text-white transition-colors duration-500 group-hover:text-blue-200 sm:text-3xl">
                 Ready to see your site live?
               </h2>
-              <p className="text-sm leading-relaxed text-white/70 sm:text-base">
+              <p className="text-sm leading-relaxed text-white/85 sm:text-base">
                 Start building in your browser and publish to a live address.
               </p>
             </div>
@@ -188,7 +188,7 @@ function ReadyToLiveCard() {
               </Link>
             </div>
           </div>
-          <div className="relative z-10 mt-5 flex flex-wrap items-center gap-2 border-t border-white/10 pt-4 text-xs text-white/70 sm:mt-6 sm:pt-5">
+          <div className="relative z-10 mt-5 flex flex-wrap items-center gap-2 border-t border-white/10 pt-4 text-xs text-white/85 sm:mt-6 sm:pt-5">
             <span>Start building in browser</span>
           </div>
         </article>
@@ -377,7 +377,7 @@ export default function FeaturesShowcase({ isDark = false }: { isDark?: boolean 
                 badgeBgTextBorder:
                   "bg-purple-500/20 text-purple-200 border-purple-400/30",
                 titleHover: "group-hover:text-purple-200",
-                footerText: "text-purple-300/80",
+                footerText: "text-purple-200",
               }}
             />
 
@@ -404,9 +404,9 @@ export default function FeaturesShowcase({ isDark = false }: { isDark?: boolean 
                 boxShadow: "0 20px 45px -15px rgba(245, 158, 11, 0.22)",
                 iconBgBorder: "group-hover:opacity-90",
                 badgeBgTextBorder:
-                  "bg-amber-500/20 text-amber-200 border-amber-400/30",
+                  "bg-amber-500/20 text-amber-100 border-amber-400/30",
                 titleHover: "group-hover:text-amber-200",
-                footerText: "text-amber-200/70",
+                footerText: "text-amber-100",
               }}
             />
 
@@ -441,7 +441,7 @@ export default function FeaturesShowcase({ isDark = false }: { isDark?: boolean 
                 badgeBgTextBorder:
                   "bg-blue-500/20 text-blue-200 border-blue-400/30",
                 titleHover: "group-hover:text-blue-200",
-                footerText: "text-blue-200/70",
+                footerText: "text-blue-100",
               }}
             />
 
@@ -476,7 +476,7 @@ export default function FeaturesShowcase({ isDark = false }: { isDark?: boolean 
                 badgeBgTextBorder:
                   "bg-rose-500/20 text-rose-200 border-rose-400/30",
                 titleHover: "group-hover:text-rose-200",
-                footerText: "text-rose-200/70",
+                footerText: "text-rose-100",
               }}
             />
 

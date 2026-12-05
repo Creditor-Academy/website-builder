@@ -4,10 +4,10 @@ import { ChevronUp, Lock } from 'lucide-react';
 import { RiDragMove2Fill } from 'react-icons/ri';
 import useBuilderStore from '@/store/useBuilderStore';
 import { cn } from '@/lib/utils';
-import type { CanvasContainer, CanvasElement, CanvasSection, DeviceId, NodeKind } from '@/builder/types';
+import type { CanvasContainer, CanvasElement, CanvasSection, CanvasStyles, DeviceId, NodeKind } from '@/builder/types';
 import { resolveStyles, stylesToCss } from '@/builder/styles';
 import { sortByOrder, isFreePositioned } from '@/builder/tree';
-import { isLayoutSurface } from '@/builder/freeMove';
+import { computeCanvasSectionMinHeight, isLayoutSurface, resolveResponsiveContainerLayout } from '@/builder/freeMove';
 import { DRAG_THRESHOLD } from '@/builder/selection';
 import { canvasDragId, ELEMENT_ACCEPTS, type CanvasDragData } from '@/builder/dnd';
 import { DropZone } from '@/builder/components/DropZone';
@@ -263,6 +263,26 @@ export const CanvasNodeFrame = memo(function CanvasNodeFrame({
   );
 });
 
+function pickFrameLayoutStyle(css: CSSProperties): CSSProperties {
+  return {
+    position: 'absolute',
+    left: css.left,
+    top: css.top,
+    right: css.right,
+    bottom: css.bottom,
+    width: css.width,
+    height: css.height,
+    minWidth: css.minWidth,
+    minHeight: css.minHeight,
+    maxWidth: css.maxWidth,
+    maxHeight: css.maxHeight,
+    zIndex: css.zIndex,
+    transform: css.transform,
+    opacity: css.opacity,
+    boxSizing: 'border-box',
+  };
+}
+
 export const CanvasElementNode = memo(function CanvasElementNode({
   element,
   device,
@@ -270,6 +290,7 @@ export const CanvasElementNode = memo(function CanvasElementNode({
   onSelectParent,
   parentId,
   index,
+  responsiveStylesOverride,
 }: {
   element: CanvasElement;
   device: DeviceId;
@@ -277,14 +298,17 @@ export const CanvasElementNode = memo(function CanvasElementNode({
   onSelectParent: () => void;
   parentId: string;
   index: number;
+  responsiveStylesOverride?: CanvasStyles;
 }) {
   const { editingNodeId, setEditingNodeId } = useCanvasEngine();
   const updateCanvasNode = useBuilderStore((state) => state.updateCanvasNode);
   const visible = element.visibility?.[device] !== false;
   if (!visible && previewMode) return null;
   const editing = editingNodeId === element.id;
-  const css = stylesToCss(resolveStyles(element.styles, element.responsiveStyles, device));
+  const effectiveStyles = responsiveStylesOverride || resolveStyles(element.styles, element.responsiveStyles, device);
+  const css = stylesToCss(effectiveStyles);
   const free = Boolean(element.properties?.placement === 'absolute' || element.styles?.position === 'absolute');
+  const allowVerticalGrowth = element.type === 'text' || element.type === 'button';
   return (
     <CanvasNodeFrame
       id={element.id}
@@ -300,12 +324,20 @@ export const CanvasElementNode = memo(function CanvasElementNode({
       index={index}
       childCount={0}
       dragDisabled={editing}
-      style={free ? { ...css, position: 'absolute' } : undefined}
+      style={free ? pickFrameLayoutStyle(css) : undefined}
     >
       <div
         data-canvas-content
-        className={free ? 'h-full w-full overflow-hidden' : undefined}
-        style={free ? { width: '100%', height: '100%', boxSizing: 'border-box' } : css}
+        className={free ? cn('w-full', allowVerticalGrowth ? 'overflow-visible' : 'h-full overflow-hidden') : undefined}
+        style={
+          free
+            ? {
+                width: '100%',
+                height: css.height === 'auto' ? 'auto' : '100%',
+                boxSizing: 'border-box',
+              }
+            : undefined
+        }
         onDoubleClick={(event) => {
           if (previewMode || element.locked || element.type !== 'text') return;
           event.stopPropagation();
@@ -319,7 +351,15 @@ export const CanvasElementNode = memo(function CanvasElementNode({
             position: 'relative',
             left: undefined,
             top: undefined,
-            ...(free ? { width: '100%', height: '100%', maxWidth: '100%', maxHeight: '100%', boxSizing: 'border-box' } : {}),
+            ...(free
+              ? {
+                  width: '100%',
+                  height: css.height === 'auto' ? 'auto' : '100%',
+                  maxWidth: '100%',
+                  ...(allowVerticalGrowth ? {} : { maxHeight: '100%' }),
+                  boxSizing: 'border-box',
+                }
+              : {}),
           }}
           editing={editing}
           editingCanvas={!previewMode}
@@ -340,6 +380,8 @@ export const CanvasContainerNode = memo(function CanvasContainerNode({
   onSelectParent,
   parentId,
   index,
+  responsiveTopOverride,
+  responsiveHeightOverride,
 }: {
   container: CanvasContainer;
   device: DeviceId;
@@ -347,6 +389,8 @@ export const CanvasContainerNode = memo(function CanvasContainerNode({
   onSelectParent: () => void;
   parentId: string;
   index: number;
+  responsiveTopOverride?: number;
+  responsiveHeightOverride?: number;
 }) {
   const visible = container.visibility?.[device] !== false;
   if (!visible && previewMode) return null;
@@ -354,6 +398,20 @@ export const CanvasContainerNode = memo(function CanvasContainerNode({
   const children = sortByOrder(container.children || []);
   const free = Boolean(container.properties?.placement === 'absolute' || container.styles?.position === 'absolute');
   const surface = isLayoutSurface(container) || !isFreePositioned(container);
+  const responsiveLayout = resolveResponsiveContainerLayout(children, device);
+  const effectiveMinHeight = Math.max(
+    parseFloat(String(css.minHeight || css.height || 0)) || 0,
+    responsiveLayout.requiredHeight || 0,
+    responsiveHeightOverride || 0
+  );
+  const containerCss: CSSProperties = {
+    ...css,
+    ...(responsiveTopOverride !== undefined ? { top: `${responsiveTopOverride}px` } : {}),
+    ...(effectiveMinHeight > 0 ? { minHeight: `${effectiveMinHeight}px` } : {}),
+    ...(responsiveLayout.requiredHeight > 0 && css.height && effectiveMinHeight > (parseFloat(String(css.height)) || 0)
+      ? { height: `${effectiveMinHeight}px` }
+      : {}),
+  };
 
   if (surface) {
     return (
@@ -365,7 +423,7 @@ export const CanvasContainerNode = memo(function CanvasContainerNode({
         data-canvas-index={index}
         data-canvas-children={children.length}
         className={cn('relative w-full overflow-visible', !visible && 'opacity-40')}
-        style={{ ...css, position: 'relative', width: css.width || '100%' }}
+        style={{ ...containerCss, position: 'relative', width: containerCss.width || '100%' }}
       >
         {!previewMode && children.length === 0 && (
           <DropZone parentId={container.id} parentKind="container" index={0} edge="inside" accepts={ELEMENT_ACCEPTS} empty />
@@ -379,6 +437,7 @@ export const CanvasContainerNode = memo(function CanvasContainerNode({
             parentId={container.id}
             index={elementIndex}
             onSelectParent={onSelectParent}
+            responsiveStylesOverride={responsiveLayout.byId[element.id]?.styles}
           />
         ))}
       </div>
@@ -399,7 +458,11 @@ export const CanvasContainerNode = memo(function CanvasContainerNode({
       parentKind="section"
       index={index}
       childCount={children.length}
-      style={free ? { ...css, position: 'absolute' } : { ...css, position: 'relative', width: css.width || '100%' }}
+      style={
+        free
+          ? { ...containerCss, position: 'absolute' }
+          : { ...containerCss, position: 'relative', width: containerCss.width || '100%' }
+      }
     >
       {!previewMode && children.length === 0 && (
         <DropZone parentId={container.id} parentKind="container" index={0} edge="inside" accepts={ELEMENT_ACCEPTS} empty />
@@ -413,6 +476,7 @@ export const CanvasContainerNode = memo(function CanvasContainerNode({
           parentId={container.id}
           index={elementIndex}
           onSelectParent={() => useBuilderStore.getState().selectNode(container.id, 'container')}
+          responsiveStylesOverride={responsiveLayout.byId[element.id]?.styles}
         />
       ))}
     </CanvasNodeFrame>
@@ -442,6 +506,37 @@ export const CanvasSectionNode = memo(function CanvasSectionNode({
   const isCanvas = section.kind === 'canvas' && (section.children || []).length > 0;
   const containers = sortByOrder(section.children || []);
 
+  // Compute non-overlapping stacked heights when multiple absolute containers (e.g. 2-column layout) render on mobile/tablet
+  const containerPlacement: Array<{ top?: number; height?: number }> = [];
+  let sectionRequiredMinHeight = 0;
+  if (isCanvas && device !== 'desktop') {
+    const hasAbsoluteContainers = containers.some((c) => !isLayoutSurface(c) && isFreePositioned(c));
+    if (hasAbsoluteContainers) {
+      let cursorY = device === 'mobile' ? 24 : 32;
+      containers.forEach((container) => {
+        const cCss = resolveStyles(container.styles, container.responsiveStyles, device);
+        const childLayout = resolveResponsiveContainerLayout(sortByOrder(container.children || []), device);
+        const cHeight = Math.max(
+          parseFloat(String(cCss.height || cCss.minHeight || 0)) || 0,
+          childLayout.requiredHeight || 0,
+          240
+        );
+        containerPlacement.push({ top: cursorY, height: cHeight });
+        cursorY += cHeight + 24;
+      });
+      sectionRequiredMinHeight = cursorY + 12;
+    } else {
+      containers.forEach((container) => {
+        const childLayout = resolveResponsiveContainerLayout(sortByOrder(container.children || []), device);
+        sectionRequiredMinHeight = Math.max(sectionRequiredMinHeight, childLayout.requiredHeight);
+        containerPlacement.push({});
+      });
+    }
+  }
+
+  const baseMinH = parseFloat(String(css.minHeight || 0)) || 0;
+  const finalMinH = computeCanvasSectionMinHeight(baseMinH, sectionRequiredMinHeight);
+
   return (
     <CanvasNodeFrame
       id={section.id}
@@ -459,7 +554,7 @@ export const CanvasSectionNode = memo(function CanvasSectionNode({
       style={{
         ...css,
         position: 'relative',
-        minHeight: css.minHeight || '800px',
+        minHeight: `${finalMinH}px`,
         ...(isCanvas ? { padding: 0 } : {}),
       }}
     >
@@ -473,19 +568,23 @@ export const CanvasSectionNode = memo(function CanvasSectionNode({
             parentId={section.id}
             index={containerIndex}
             onSelectParent={() => selectNode(section.id, 'section')}
+            responsiveTopOverride={containerPlacement[containerIndex]?.top}
+            responsiveHeightOverride={containerPlacement[containerIndex]?.height}
           />
         ))
       ) : (
-        <SectionRenderer
-          section={section}
-          idx={index}
-          isAlternate={isAlternate}
-          isSelected={false}
-          isEditing={!previewMode}
-          onContentChange={(field, value) => {
-            updateSection(section.id, { content: { ...section.content, [field]: value } });
-          }}
-        />
+        <div data-prebuilt-section="true">
+          <SectionRenderer
+            section={section}
+            idx={index}
+            isAlternate={isAlternate}
+            isSelected={false}
+            isEditing={!previewMode}
+            onContentChange={(field, value) => {
+              updateSection(section.id, { content: { ...section.content, [field]: value } });
+            }}
+          />
+        </div>
       )}
     </CanvasNodeFrame>
   );

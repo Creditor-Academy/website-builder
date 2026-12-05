@@ -9,8 +9,9 @@ import { sortByOrder, stripLeadingEmptySections, stripPlaceholderSections, findN
 import { collectFlowElements, flattenImplicitContainerBoxes, growSurfacesToFit, MIN_CANVAS_HEIGHT } from '@/builder/freeMove';
 import { applyManyFreePositions } from '@/builder/documentOps';
 import { explodePrebuiltSections } from '@/builder/prebuiltToCanvas';
-import { canvasDragId, type CanvasDragData } from '@/builder/dnd';
+import { canvasDragId, ELEMENT_ACCEPTS, type CanvasDragData } from '@/builder/dnd';
 import { DEVICE_WIDTHS, type CanvasSection } from '@/builder/types';
+import { DropZone } from '@/builder/components/DropZone';
 import { useCanvasEngine } from './CanvasEngineContext';
 import { CanvasSectionNode } from './CanvasNode';
 import { useCanvasDndState } from '@/builder/components/CanvasDndContext';
@@ -30,6 +31,8 @@ export const CanvasRenderer = memo(function CanvasRenderer({
   globalStyles: Record<string, unknown>;
 }) {
   const { previewMode, device, zoom, frameRef, setHoveredNodeId } = useCanvasEngine();
+  const isReadOnlyTemplatePreview =
+    typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('preview') === '1';
   const { isDragging } = useCanvasDndState();
   const promotedPageRef = useRef<string | null>(null);
   const grownPageRef = useRef<string | null>(null);
@@ -126,6 +129,9 @@ export const CanvasRenderer = memo(function CanvasRenderer({
   }, [pageId, sections, previewMode, device, zoom]);
   const updateFooter = useBuilderStore((state) => state.updateFooter);
   const selectNode = useBuilderStore((state) => state.selectNode);
+  const setEditorState = useBuilderStore((state) => state.setEditorState);
+  const addCanvasSection = useBuilderStore((state) => state.addCanvasSection);
+  const addCanvasElement = useBuilderStore((state) => state.addCanvasElement);
   const { setNodeRef } = useDroppable({
     id: canvasDragId('page', pageId),
     data: {
@@ -153,7 +159,7 @@ export const CanvasRenderer = memo(function CanvasRenderer({
       id="canvas-root"
       ref={setFrameRef}
       className={cn(
-        'canvas-edit light-canvas absolute left-0 top-0 overflow-visible rounded-xl bg-white shadow-elevated transition-all duration-200',
+        'canvas-edit light-canvas absolute left-0 top-0 flex flex-col overflow-visible rounded-xl bg-white shadow-elevated transition-all duration-200',
         !previewMode && 'select-none',
         previewMode && 'is-preview',
         device !== 'desktop' && 'border border-slate-300/80 shadow-2xl ring-1 ring-slate-900/10'
@@ -316,32 +322,32 @@ export const CanvasRenderer = memo(function CanvasRenderer({
         }
 
         /* Flex row to column stacking on mobile */
-        #canvas-root[data-device="mobile"] .md\:flex-row,
-        #canvas-root[data-device="mobile"] .lg\:flex-row,
-        #canvas-root[data-device="mobile"] .sm\:flex-row {
+        #canvas-root[data-device="mobile"] .md\\:flex-row,
+        #canvas-root[data-device="mobile"] .lg\\:flex-row,
+        #canvas-root[data-device="mobile"] .sm\\:flex-row {
           flex-direction: column !important;
         }
 
-        /* Fluid typography for simulated mobile view to prevent overflowing large headers */
-        #canvas-root[data-device="mobile"] h1,
-        #canvas-root[data-device="mobile"] [class*="text-5xl"],
-        #canvas-root[data-device="mobile"] [class*="text-6xl"],
-        #canvas-root[data-device="mobile"] [class*="text-7xl"] {
-          font-size: clamp(1.85rem, 6.5vw, 2.35rem) !important;
-          line-height: 1.15 !important;
+        /* Fluid typography for legacy prebuilt sections in simulated mobile view (canvas nodes manage explicit responsiveStyles) */
+        #canvas-root[data-device="mobile"] [data-prebuilt-section] h1,
+        #canvas-root[data-device="mobile"] [data-prebuilt-section] [class*="text-5xl"],
+        #canvas-root[data-device="mobile"] [data-prebuilt-section] [class*="text-6xl"],
+        #canvas-root[data-device="mobile"] [data-prebuilt-section] [class*="text-7xl"] {
+          font-size: clamp(1.65rem, 4vw, 2rem) !important;
+          line-height: 1.18 !important;
           letter-spacing: -0.02em !important;
         }
 
-        #canvas-root[data-device="mobile"] h2,
-        #canvas-root[data-device="mobile"] [class*="text-4xl"] {
-          font-size: clamp(1.45rem, 5vw, 1.85rem) !important;
+        #canvas-root[data-device="mobile"] [data-prebuilt-section] h2,
+        #canvas-root[data-device="mobile"] [data-prebuilt-section] [class*="text-4xl"] {
+          font-size: clamp(1.35rem, 3.2vw, 1.65rem) !important;
           line-height: 1.2 !important;
         }
 
-        #canvas-root[data-device="mobile"] p,
-        #canvas-root[data-device="mobile"] [class*="text-xl"],
-        #canvas-root[data-device="mobile"] [class*="text-2xl"] {
-          font-size: clamp(0.925rem, 3.5vw, 1.05rem) !important;
+        #canvas-root[data-device="mobile"] [data-prebuilt-section] p,
+        #canvas-root[data-device="mobile"] [data-prebuilt-section] [class*="text-xl"],
+        #canvas-root[data-device="mobile"] [data-prebuilt-section] [class*="text-2xl"] {
+          font-size: clamp(0.925rem, 2.5vw, 1rem) !important;
           line-height: 1.5 !important;
         }
 
@@ -350,6 +356,11 @@ export const CanvasRenderer = memo(function CanvasRenderer({
         #canvas-root[data-device="mobile"] .cta-buttons {
           flex-direction: column !important;
           width: 100% !important;
+        }
+
+        #canvas-root[data-device="mobile"] [data-canvas-content] a,
+        #canvas-root[data-device="mobile"] [data-canvas-content] button {
+          white-space: nowrap;
         }
 
         #canvas-root[data-device="mobile"] img {
@@ -362,17 +373,124 @@ export const CanvasRenderer = memo(function CanvasRenderer({
 
       <CanvasNavbar navbar={navbar} previewMode={previewMode} />
 
-      {sortByOrder(sections).map((section, index) => (
-        <CanvasSectionNode
-          key={section.id}
-          section={section}
-          index={index}
-          pageId={pageId}
-          device={device}
-          previewMode={previewMode}
-          isAlternate={index % 2 === 0}
-        />
-      ))}
+      <div className="flex-1 flex flex-col w-full">
+        {sections.length === 0 ? (
+          <div data-canvas-empty-page="true" className="flex-1 min-h-[560px] flex flex-col justify-center px-6 py-10">
+            {!previewMode ? (
+              <div className="mx-auto w-full max-w-2xl space-y-5">
+                <DropZone
+                  parentId={pageId}
+                  parentKind="page"
+                  index={0}
+                  edge="inside"
+                  accepts={['section', 'container', ...ELEMENT_ACCEPTS]}
+                  label="Drag sections or elements here, or use quick actions below to start building"
+                  empty
+                />
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  <button
+                    type="button"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      addCanvasSection();
+                    }}
+                    className="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm hover:border-slate-300 hover:bg-slate-50"
+                  >
+                    + Add Section
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      addCanvasElement('text', 'heading');
+                    }}
+                    className="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm hover:border-slate-300 hover:bg-slate-50"
+                  >
+                    + Heading
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      addCanvasElement('text', 'paragraph');
+                    }}
+                    className="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm hover:border-slate-300 hover:bg-slate-50"
+                  >
+                    + Paragraph
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      addCanvasElement('form', 'form');
+                    }}
+                    className="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm hover:border-slate-300 hover:bg-slate-50"
+                  >
+                    + Form
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="mx-auto flex max-w-md flex-col items-center gap-4 rounded-xl border border-dashed border-slate-200 bg-slate-50/70 px-6 py-8 text-center">
+                <div className="space-y-1">
+                  <p className="text-sm font-semibold text-slate-800">No sections on this page yet</p>
+                  <p className="text-xs text-slate-500">
+                    Return to the editor to build your layout or add a starter section now.
+                  </p>
+                </div>
+                {!isReadOnlyTemplatePreview && (
+                  <div className="flex flex-wrap items-center justify-center gap-2">
+                    <button
+                      type="button"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        setEditorState({ previewMode: false });
+                      }}
+                      className="rounded-lg bg-[#0F172A] px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-slate-800"
+                    >
+                      Back to Editor
+                    </button>
+                    <button
+                      type="button"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        setEditorState({ previewMode: false });
+                        addCanvasSection();
+                      }}
+                      className="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm hover:border-slate-300 hover:bg-slate-50"
+                    >
+                      + Add Section
+                    </button>
+                    <button
+                      type="button"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        setEditorState({ previewMode: false });
+                        addCanvasElement('text', 'heading');
+                      }}
+                      className="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm hover:border-slate-300 hover:bg-slate-50"
+                    >
+                      + Heading
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        ) : (
+          sortByOrder(sections).map((section, index) => (
+            <CanvasSectionNode
+              key={section.id}
+              section={section}
+              index={index}
+              pageId={pageId}
+              device={device}
+              previewMode={previewMode}
+              isAlternate={index % 2 === 0}
+            />
+          ))
+        )}
+      </div>
 
       {footer ? (
         <div

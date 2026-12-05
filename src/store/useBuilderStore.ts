@@ -11,6 +11,8 @@ import {
     getCoachPage,
     getRestaurantPage,
     getBlogPage,
+    ensureNavLinkedPages,
+    normalizeInternalSlug,
 } from '@/lib/defaultPageData';
 import { builderWebsiteToTemplatePayload, templateToBuilderWebsite } from '@/lib/templateBuilder';
 import type { DeviceId, DropTarget, ElementType, FreePosition, NodeKind, SaveStatus } from '@/builder/types';
@@ -184,12 +186,21 @@ function attachCurrentOwner(asset: Asset): Asset {
     return asset;
 }
 
+export interface PageMeta {
+    title: string;
+    description: string;
+    ogImage?: string;
+    canonicalUrl?: string;
+    robots?: string;
+    includeInSitemap?: boolean;
+}
+
 export interface Page {
     id: string;
     name: string;
     slug: string;
     sections: any[];
-    meta: { title: string; description: string };
+    meta: PageMeta;
     navbar: any;
     footer: any;
     globalStyles: any;
@@ -313,7 +324,8 @@ export interface BuilderStore {
     duplicatePage: (pageId: string) => void;
     deletePage: (pageId: string) => void;
     saveActiveWebsite: () => Promise<void>;
-    updatePageSEO: (pageId: string, seoUpdates: Partial<{ title: string; description: string }>) => void;
+    ensureWebsiteNavPages: () => void;
+    updatePageSEO: (pageId: string, seoUpdates: Partial<PageMeta>) => void;
     updateWebsitePages: (newPages: Page[], options?: { recordHistory?: boolean; historyGroup?: string }) => void;
     addSection: (section: any, index?: number) => void;
     updateSection: (sectionId: string, updates: any, options?: { recordHistory?: boolean; historyGroup?: string }) => void;
@@ -708,6 +720,15 @@ const useBuilderStore = create<BuilderStore>()(
                 }, SAVE_DEBOUNCE_MS);
             },
 
+            ensureWebsiteNavPages: () => {
+                const website = get().getActiveWebsite();
+                if (!website) return;
+                const nextPages = ensureNavLinkedPages(website.pages);
+                if (nextPages.length !== website.pages.length) {
+                    get().updateWebsitePages(nextPages);
+                }
+            },
+
             selectWebsite: async (id) => {
                 let website = get().websites.find(w => w.id === id);
 
@@ -865,7 +886,10 @@ const useBuilderStore = create<BuilderStore>()(
                 }
 
                 get().updateWebsitePages(updatedPages);
-                set({ activePageId: newPage.id });
+                set((state) => ({
+                    activePageId: newPage.id,
+                    editor: { ...state.editor, previewMode: false },
+                }));
                 get().saveActiveWebsite();
             },
 
@@ -925,13 +949,46 @@ const useBuilderStore = create<BuilderStore>()(
                 const website = get().getActiveWebsite();
                 if (!website || website.pages.length <= 1) return;
 
-                const newPages = website.pages.filter(p => p.id !== pageId);
-                const nextActiveId = website.activePageId === pageId ? newPages[0].id : website.activePageId;
+                const deleted = website.pages.find((p) => p.id === pageId);
+                const deletedSlug = deleted ? normalizeInternalSlug(deleted.slug) : null;
+                const newPages = website.pages
+                    .filter((p) => p.id !== pageId)
+                    .map((p) => {
+                        if (!deletedSlug) return p;
+                        const nextNavbar = Array.isArray(p.navbar?.links)
+                            ? {
+                                ...p.navbar,
+                                links: p.navbar.links.filter(
+                                    (l: any) => normalizeInternalSlug(l?.href || l?.url) !== deletedSlug
+                                ),
+                            }
+                            : p.navbar;
+                        const nextFooter = Array.isArray(p.footer?.columns)
+                            ? {
+                                ...p.footer,
+                                columns: p.footer.columns.map((col: any) => ({
+                                    ...col,
+                                    links: Array.isArray(col.links)
+                                        ? col.links.filter((l: any) => normalizeInternalSlug(l?.href || l?.url) !== deletedSlug)
+                                        : col.links,
+                                })),
+                            }
+                            : p.footer;
+                        return {
+                            ...p,
+                            navbar: nextNavbar,
+                            footer: nextFooter,
+                        };
+                    });
+                const nextActiveId = get().activePageId === pageId || website.activePageId === pageId
+                    ? newPages[0].id
+                    : (get().activePageId || website.activePageId);
 
+                get().updateWebsitePages(newPages);
                 set((state) => ({
                     activePageId: nextActiveId,
                     websites: state.websites.map(w =>
-                        w.id === state.activeWebsiteId ? { ...w, pages: newPages, activePageId: nextActiveId } : w
+                        w.id === state.activeWebsiteId ? { ...w, activePageId: nextActiveId } : w
                     )
                 }));
                 get().saveActiveWebsite();

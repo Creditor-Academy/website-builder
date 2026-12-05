@@ -1,8 +1,18 @@
-import React from "react";
+import React, { useState } from "react";
 import { useNavigate } from 'react-router-dom';
 import { useBuilder } from '@/contexts/BuilderContext';
 import useBuilderStore from '@/store/useBuilderStore';
-import { createDefaultHeroSection, createDefaultCTASection, createDefaultFooter, createDefaultNavbar, createFeaturesPage, createServicesPage, createPricingPage, createContactPage, createStartPage, createTemplatesPage, createAboutPage, createBlogPage, createCareersPage, createHelpPage, createStatusPage, createPrivacyPolicyPage, createTermsOfServicePage, createMarketingPage, createDesignPage, createDevPage, createExecutiveStrategyPage, createRevenueGrowthPage, createMarketExpansionPage } from '@/lib/defaultPageData';
+import { createPrivacyPolicyPage, createTermsOfServicePage } from '@/lib/defaultPageData';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import {
   Facebook, Twitter, Instagram, Linkedin, Youtube,
   Github, Mail, Phone, MapPin, Globe, MessageCircle,
@@ -40,17 +50,17 @@ const STYLES = `
   }
 
   .ft-link {
-    opacity: 0.45;
+    opacity: 0.85;
     transition: opacity 0.18s ease, padding-left 0.18s ease;
     display: inline-block;
   }
   .ft-link:hover { opacity: 1; padding-left: 4px; }
 
   .ft-bottom-link {
-    opacity: 0.38;
+    opacity: 0.82;
     transition: opacity 0.18s ease;
   }
-  .ft-bottom-link:hover { opacity: 0.75; }
+  .ft-bottom-link:hover { opacity: 1; }
   .ft-grid {
     display: grid;
     grid-template-columns: 2fr repeat(3, 1fr);
@@ -82,7 +92,7 @@ const STYLES = `
   .ft-ink {
     color: inherit;
     text-decoration: none;
-    opacity: 0.72;
+    opacity: 0.88;
   }
   .ft-ink:hover { opacity: 1; }
   .ft-hit {
@@ -215,6 +225,7 @@ export function FooterPreview({ config: rawConfig, isEditing, onUpdate }) {
   const navigate = useNavigate();
   const { updatePageName, pages, setActivePage, createPage, state } = useBuilder();
   const { editor } = state;
+  const [pendingFooterLink, setPendingFooterLink] = useState<{ label?: string; href?: string } | null>(null);
 
   if (!rawConfig) return null;
   const config = {
@@ -243,6 +254,15 @@ export function FooterPreview({ config: rawConfig, isEditing, onUpdate }) {
     // Scroll to top on any footer link click
     window.scrollTo({ top: 0, behavior: 'smooth' });
     
+    const openOrCreateSlug = (slug: string, label?: string) => {
+      const target = pages.find(p => p.slug === slug);
+      if (target) {
+        setActivePage(target.id);
+        return;
+      }
+      setPendingFooterLink({ href: slug, label });
+    };
+
     // If in preview mode, handle navigation differently
     if (editor.previewMode) {
       const target = pages.find(p => p.slug === link.href);
@@ -254,33 +274,7 @@ export function FooterPreview({ config: rawConfig, isEditing, onUpdate }) {
       // If page doesn't exist, create it in preview mode
       if (link.href && link.href.startsWith('/')) {
         e.preventDefault();
-        const slug = link.href;
-        let newPage = null;
-        switch (slug) {
-          case '/features':  newPage = createFeaturesPage();      break;
-          case '/services':  newPage = createServicesPage();      break;
-          case '/pricing':   newPage = createPricingPage();       break;
-          case '/contact':   newPage = createContactPage();       break;
-          case '/start':     newPage = createStartPage();         break;
-          case '/templates': newPage = createTemplatesPage();     break;
-          case '/about':     newPage = createAboutPage();         break;
-          case '/blog':      newPage = createBlogPage();          break;
-          case '/careers':   newPage = createCareersPage();       break;
-          case '/help':      newPage = createHelpPage();          break;
-          case '/status':    newPage = createStatusPage();        break;
-          case '/privacy':   newPage = createPrivacyPolicyPage(); break;
-          case '/terms':     newPage = createTermsOfServicePage();break;
-          default:
-            newPage = {
-              id: (Math.random()+1).toString(36).substring(7),
-              name: link.label || slug.replace('/', '') || 'New Page',
-              slug,
-              navbar: createDefaultNavbar(),
-              sections: [createDefaultHeroSection(), createDefaultCTASection()],
-              footer: createDefaultFooter(),
-            };
-        }
-        createPage(newPage);
+        openOrCreateSlug(link.href, link.label);
         return;
       }
       // For external links, allow default behavior
@@ -295,33 +289,7 @@ export function FooterPreview({ config: rawConfig, isEditing, onUpdate }) {
         setActivePage(target.id);
       } else if (link.href && link.href.startsWith('/')) {
         e.preventDefault();
-        const slug = link.href;
-        let newPage = null;
-        switch (slug) {
-          case '/features':  newPage = createFeaturesPage();      break;
-          case '/services':  newPage = createServicesPage();      break;
-          case '/pricing':   newPage = createPricingPage();       break;
-          case '/contact':   newPage = createContactPage();       break;
-          case '/start':     newPage = createStartPage();         break;
-          case '/templates': newPage = createTemplatesPage();     break;
-          case '/about':     newPage = createAboutPage();         break;
-          case '/blog':      newPage = createBlogPage();          break;
-          case '/careers':   newPage = createCareersPage();       break;
-          case '/help':      newPage = createHelpPage();          break;
-          case '/status':    newPage = createStatusPage();        break;
-          case '/privacy':   newPage = createPrivacyPolicyPage(); break;
-          case '/terms':     newPage = createTermsOfServicePage();break;
-          default:
-            newPage = {
-              id: (Math.random()+1).toString(36).substring(7),
-              name: link.label || slug.replace('/', '') || 'New Page',
-              slug,
-              navbar: createDefaultNavbar(),
-              sections: [createDefaultHeroSection(), createDefaultCTASection()],
-              footer: createDefaultFooter(),
-            };
-        }
-        createPage(newPage);
+        openOrCreateSlug(link.href, link.label);
       }
       return;
     }
@@ -367,10 +335,54 @@ export function FooterPreview({ config: rawConfig, isEditing, onUpdate }) {
     }
   };
 
+  const confirmCreateFooterPage = () => {
+    if (!pendingFooterLink?.href) return;
+    const slug = pendingFooterLink.href;
+    const name = String(pendingFooterLink.label || slug.replace(/^\//, '') || 'New Page').trim();
+    const existing = pages.find((p) => p.slug === slug);
+    if (existing) {
+      setActivePage(existing.id);
+      setPendingFooterLink(null);
+      return;
+    }
+    const activePage = useBuilderStore.getState().getActivePage();
+    createPage({
+      name,
+      slug,
+      sections: [],
+      navbar: activePage?.navbar ?? null,
+      footer: activePage?.footer ?? config ?? null,
+      globalStyles: activePage?.globalStyles,
+    });
+    setPendingFooterLink(null);
+  };
+
+  const pendingFooterDialog = (
+    <AlertDialog open={Boolean(pendingFooterLink)} onOpenChange={(open) => { if (!open) setPendingFooterLink(null); }}>
+      <AlertDialogContent className="max-w-md rounded-2xl">
+        <AlertDialogHeader>
+          <AlertDialogTitle>Create this page?</AlertDialogTitle>
+          <AlertDialogDescription>
+            {pendingFooterLink
+              ? `"${pendingFooterLink.label || pendingFooterLink.href}" is not in this site yet. Create an empty page and open it?`
+              : 'This page is not in this site yet. Create an empty page and open it?'}
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogAction onClick={confirmCreateFooterPage}>
+            Create page
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+
   const variant = String(config.style || 'columns');
   const variantLayouts = new Set(['minimal', 'centered', 'newsletter', 'contact', 'mega', 'band']);
   if (variantLayouts.has(variant)) {
     return (
+      <>
       <FooterEditRoot isEditing={Boolean(isEditing)} onUpdate={onUpdate} placements={config.placements}>
       <footer
         data-footer-root=""
@@ -394,10 +406,13 @@ export function FooterPreview({ config: rawConfig, isEditing, onUpdate }) {
         />
       </footer>
       </FooterEditRoot>
+      {pendingFooterDialog}
+      </>
     );
   }
 
   return (
+    <>
     <FooterEditRoot isEditing={Boolean(isEditing)} onUpdate={onUpdate} placements={config.placements}>
     <footer
       data-footer-root=""
@@ -463,7 +478,7 @@ export function FooterPreview({ config: rawConfig, isEditing, onUpdate }) {
               style={{
                 fontFamily: "'Geist', sans-serif",
                 fontSize: 14, lineHeight: 1.75,
-                color: tc, opacity: 0.52, maxWidth: 280, marginBottom: 32,
+                color: tc, opacity: 0.85, maxWidth: 280, marginBottom: 32,
               }}
               contentEditable={isEditing}
               suppressContentEditableWarning
@@ -510,7 +525,7 @@ export function FooterPreview({ config: rawConfig, isEditing, onUpdate }) {
                 );
               })}
               {config.socialLinks.length === 0 && (
-                <div style={{ fontFamily: "'Geist', sans-serif", fontSize: 11, opacity: 0.3, fontStyle: 'italic' }}>
+                <div style={{ fontFamily: "'Geist', sans-serif", fontSize: 11, opacity: 0.65, fontStyle: 'italic' }}>
                   No social links yet
                 </div>
               )}
@@ -529,7 +544,7 @@ export function FooterPreview({ config: rawConfig, isEditing, onUpdate }) {
                   fontFamily: "'Geist', sans-serif",
                   fontSize: 10, fontWeight: 600,
                   letterSpacing: '0.18em', textTransform: 'uppercase',
-                  color: tc, opacity: 0.38,
+                  color: tc, opacity: 0.82,
                   marginBottom: 20,
                 }}
                 contentEditable={isEditing}
@@ -591,7 +606,7 @@ export function FooterPreview({ config: rawConfig, isEditing, onUpdate }) {
       fontFamily: "'Geist', sans-serif",
       fontSize: 12,
       color: tc,
-      opacity: 0.35,
+      opacity: 0.78,
       margin: 0,
       textAlign: 'center', // ✅ optional (safe)
            // ✅ ensures proper centering
@@ -609,6 +624,8 @@ export function FooterPreview({ config: rawConfig, isEditing, onUpdate }) {
       </div>
     </footer>
     </FooterEditRoot>
+    {pendingFooterDialog}
+    </>
   );
 }
 
