@@ -73,6 +73,7 @@ export interface CanvasStyles {
   lineHeight?: string;
   letterSpacing?: string;
   textAlign?: string;
+  whiteSpace?: 'normal' | 'nowrap' | 'pre' | 'pre-wrap' | 'pre-line';
   borderWidth?: string;
   borderStyle?: string;
   borderColor?: string;
