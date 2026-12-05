@@ -29,7 +29,7 @@ const fieldClass =
   'h-11 border border-slate-200 bg-white text-sm text-[#0F172A] shadow-none hover:border-slate-300 hover:shadow-none focus:border-[#0F172A] focus:shadow-none focus-visible:border-[#0F172A] focus-visible:ring-2 focus-visible:ring-[#0F172A]/15';
 
 export function PublishDialog({ open, onOpenChange, websiteId }) {
-  const { websites, updateWebsite, setSaveStatus } = useBuilderStore();
+  const { websites, updateWebsite, setSaveStatus, flushSaveActiveWebsite } = useBuilderStore();
   const website = websites.find(w => w.id === websiteId);
   const [isPublishing, setIsPublishing] = useState(false);
   const [publishStatus, setPublishStatus] = useState('idle');
@@ -109,6 +109,7 @@ export function PublishDialog({ open, onOpenChange, websiteId }) {
     setErrorMessage('');
 
     try {
+      await flushSaveActiveWebsite?.();
       const response = await publishService.publishWebsite({
         websiteId,
         subdomain: subdomain || undefined,
