@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { Helmet } from "react-helmet-async";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Check,
@@ -20,7 +19,7 @@ import Footer from "./Footer";
 import { useTheme } from "@/hooks/useTheme";
 import { pageFrameClass } from "@/components/landing/pageFrame";
 import MarketingNav from "@/components/landing/MarketingNav";
-import { RouteHeading } from "@/seo/RouteHeading";
+import { internalPath } from "@/seo/metadata";
 
 interface PricingPlan {
   id: string;
@@ -214,15 +213,6 @@ export default function Pricing() {
         isDark ? "bg-slate-950 text-slate-100" : "bg-[#f8fafc] text-slate-900",
       )}
     >
-      <RouteHeading path="/pricing" />
-      <Helmet>
-        <title>Pricing Plans & Subscriptions | Athena Web Studio</title>
-        <meta
-          name="description"
-          content="Choose the perfect plan to build, publish, and scale professional websites without code. Start free or upgrade for custom domains and team collaboration."
-        />
-      </Helmet>
-
       {/* Global Marketing Navigation */}
       <MarketingNav isDark={isDark} setTheme={setTheme} activeItem="Pricing" />
 
@@ -624,7 +614,7 @@ export default function Pricing() {
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
-                to="/templates"
+                to={internalPath("/templates")}
                 className={cn(
                   "w-full sm:w-auto inline-flex items-center justify-center rounded-xl font-semibold text-sm px-6 py-3.5 transition-all duration-200 border",
                   isDark

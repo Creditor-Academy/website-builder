@@ -1,7 +1,18 @@
+import { GUIDES } from "../content/guides";
+import { HOME_FAQ } from "./homeFaq";
+
 export const SITE_ORIGIN = "https://webstudio.lmsathena.com";
 export const ORGANIZATION_URL = "https://lmsathena.com";
 export const ORGANIZATION_ID = `${ORGANIZATION_URL}/#organization`;
 export const SOFTWARE_ID = `${SITE_ORIGIN}/#software`;
+export const WEBSITE_ID = `${SITE_ORIGIN}/#website`;
+
+/** Social preview image: a real Web Studio screenshot (1200x630) kept in public/og. */
+export const OG_IMAGE_PATH = "/og/web-studio-home.jpg";
+export const OG_IMAGE_URL = `${SITE_ORIGIN}${OG_IMAGE_PATH}`;
+export const OG_IMAGE_WIDTH = 1200;
+export const OG_IMAGE_HEIGHT = 630;
+export const OG_IMAGE_ALT = "Athena Web Studio visual canvas with a sample website and its template gallery";
 
 /** Authenticated app routes stay on the SPA shell and are not indexable. */
 export const APP_PREFIXES = [
@@ -32,6 +43,10 @@ export type SeoPage = {
   capture: CaptureMode;
   /** File written under dist/ at build time. */
   file: string;
+  /** Guide articles: adds BlogPosting + FAQPage JSON-LD and a three-level breadcrumb. */
+  article?: { datePublished: string; image: string; keyword: string; faq: { question: string; answer: string }[] };
+  /** Parent page for the breadcrumb, for example the guides index. */
+  parent?: { name: string; path: string };
 };
 
 type PageInput = {
@@ -42,6 +57,8 @@ type PageInput = {
   breadcrumb: string;
   robots?: RobotsDirective;
   capture?: CaptureMode;
+  article?: SeoPage["article"];
+  parent?: SeoPage["parent"];
 };
 
 function page(input: PageInput): SeoPage {
@@ -113,12 +130,12 @@ export const SEO_PAGES: SeoPage[] = [
     heading: "Get in touch",
     breadcrumb: "Contact",
   }),
-  shellPage({
+  page({
     path: "/pricing",
-    title: "Pricing - Web Studio",
+    title: "Pricing Plans and Subscriptions | Athena Web Studio",
     description:
-      "See a pricing-page layout in Athena Web Studio, the no-code builder for designing and publishing a website.",
-    heading: "Pricing",
+      "Choose a plan to build, publish, and scale professional websites without code. Start free or upgrade for custom domains and team collaboration.",
+    heading: "Build without limits. Pay as you grow.",
     breadcrumb: "Pricing",
   }),
   shellPage({
@@ -176,6 +193,30 @@ export const SEO_PAGES: SeoPage[] = [
     heading: "Get started",
     breadcrumb: "Get Started",
   }),
+  page({
+    path: "/guides",
+    title: "Website Building Guides | Athena Web Studio",
+    description:
+      "Step-by-step guides for building and publishing a website without code: choose a template, edit on the canvas, check mobile and connect your own domain.",
+    heading: "Web Studio guides",
+    breadcrumb: "Guides",
+  }),
+  ...GUIDES.map((guide) =>
+    page({
+      path: `/guides/${guide.slug}`,
+      title: guide.metaTitle,
+      description: guide.description,
+      heading: guide.title,
+      breadcrumb: guide.title,
+      parent: { name: "Guides", path: "/guides" },
+      article: {
+        datePublished: guide.date,
+        image: guide.image,
+        keyword: guide.keyword,
+        faq: guide.faq,
+      },
+    }),
+  ),
   page({
     path: "/login",
     title: "Sign in — Athena Web Studio",
@@ -256,19 +297,40 @@ export function headingFor(pathname: string): string {
   return resolveSeo(pathname).page.heading;
 }
 
-/** Matches canonical trailing slashes already used on main for these marketing routes. */
-const TRAILING_SLASH_CANONICAL = new Set([
+/**
+ * Every indexable marketing page uses a trailing slash in its canonical URL and
+ * the sitemap (the form Google already indexed for the first six). nginx.conf
+ * 301s the no-slash form to it. Auth pages (/login etc.) keep no slash.
+ */
+export const TRAILING_SLASH_CANONICAL = new Set([
   "/contact",
   "/features",
   "/privacy-policy",
   "/resources",
   "/templates",
   "/terms-of-service",
+  "/pricing",
+  "/services",
+  "/about",
+  "/blog",
+  "/careers",
+  "/help",
+  "/status",
+  "/start",
 ]);
+
+function usesTrailingSlash(pathname: string): boolean {
+  return TRAILING_SLASH_CANONICAL.has(pathname) || pathname === "/guides" || pathname.startsWith("/guides/");
+}
+
+/** Internal link target: the canonical form of a route (trailing slash for public pages). */
+export function internalPath(pathname: string): string {
+  return usesTrailingSlash(pathname) ? `${pathname}/` : pathname;
+}
 
 export function absoluteUrl(pathname: string): string {
   if (pathname === "/") return `${SITE_ORIGIN}/`;
-  if (TRAILING_SLASH_CANONICAL.has(pathname)) return `${SITE_ORIGIN}${pathname}/`;
+  if (usesTrailingSlash(pathname)) return `${SITE_ORIGIN}${pathname}/`;
   return `${SITE_ORIGIN}${pathname}`;
 }
 
@@ -289,10 +351,19 @@ export function buildJsonLd(page: SeoPage, canonicalPath: string | null): JsonLd
     },
   ];
 
+  if (page.parent) {
+    crumbs.push({
+      "@type": "ListItem",
+      position: 2,
+      name: page.parent.name,
+      item: absoluteUrl(page.parent.path),
+    });
+  }
+
   if (page.path !== "/") {
     const crumb: JsonLdNode = {
       "@type": "ListItem",
-      position: 2,
+      position: crumbs.length + 1,
       name: page.breadcrumb,
     };
     if (canonicalPath) crumb.item = absoluteUrl(canonicalPath);
@@ -313,6 +384,15 @@ export function buildJsonLd(page: SeoPage, canonicalPath: string | null): JsonLd
         "@id": ORGANIZATION_ID,
         name: "Athena LMS",
         url: ORGANIZATION_URL,
+        logo: `${SITE_ORIGIN}/assets/logo.png`,
+      },
+      {
+        "@type": "WebSite",
+        "@id": WEBSITE_ID,
+        name: "Athena Web Studio",
+        url: home,
+        inLanguage: "en",
+        publisher: { "@id": ORGANIZATION_ID },
       },
       {
         "@type": "SoftwareApplication",
@@ -324,6 +404,43 @@ export function buildJsonLd(page: SeoPage, canonicalPath: string | null): JsonLd
         image: `${SITE_ORIGIN}/assets/logo.png`,
         description: "No-code website builder for designing pages and publishing them to a live address.",
         publisher: { "@id": ORGANIZATION_ID },
+      },
+    );
+  }
+
+  if (page.path === "/") {
+    graph.push({
+      "@type": "FAQPage",
+      mainEntity: HOME_FAQ.map((item) => ({
+        "@type": "Question",
+        name: item.question,
+        acceptedAnswer: { "@type": "Answer", text: item.answer },
+      })),
+    });
+  }
+
+  if (page.article) {
+    const url = absoluteUrl(page.path);
+    graph.push(
+      {
+        "@type": "BlogPosting",
+        "@id": `${url}#article`,
+        headline: page.heading,
+        description: page.description,
+        datePublished: page.article.datePublished,
+        dateModified: page.article.datePublished,
+        image: `${SITE_ORIGIN}${page.article.image}`,
+        mainEntityOfPage: url,
+        author: { "@type": "Organization", name: "Athena Editorial Team", url: ORGANIZATION_URL },
+        publisher: { "@type": "Organization", name: "Athena LMS", url: ORGANIZATION_URL },
+      },
+      {
+        "@type": "FAQPage",
+        mainEntity: page.article.faq.map((item) => ({
+          "@type": "Question",
+          name: item.question,
+          acceptedAnswer: { "@type": "Answer", text: item.answer },
+        })),
       },
     );
   }
@@ -351,7 +468,7 @@ export function renderFallbackBody(page: SeoPage): string {
 export function renderHead(page: SeoPage, canonicalPath: string | null, preloadHero = false): string {
   const canonical = canonicalPath ? absoluteUrl(canonicalPath) : null;
   const json = JSON.stringify(buildJsonLd(page, canonicalPath)).replace(/</g, "\\u003c");
-  const image = `${SITE_ORIGIN}/assets/logo.png`;
+  const image = OG_IMAGE_URL;
   const lines = [
     `<title data-rh="true">${escapeHtml(page.title)}</title>`,
     `<meta name="description" data-rh="true" content="${escapeHtml(page.description)}" />`,
@@ -370,10 +487,15 @@ export function renderHead(page: SeoPage, canonicalPath: string | null, preloadH
   }
   lines.push(
     `<meta property="og:image" data-rh="true" content="${image}" />`,
+    `<meta property="og:image:width" data-rh="true" content="${OG_IMAGE_WIDTH}" />`,
+    `<meta property="og:image:height" data-rh="true" content="${OG_IMAGE_HEIGHT}" />`,
+    `<meta property="og:image:alt" data-rh="true" content="${escapeHtml(OG_IMAGE_ALT)}" />`,
+    `<meta property="og:site_name" data-rh="true" content="Athena Web Studio" />`,
     `<meta name="twitter:card" data-rh="true" content="summary_large_image" />`,
     `<meta name="twitter:title" data-rh="true" content="${escapeHtml(page.title)}" />`,
     `<meta name="twitter:description" data-rh="true" content="${escapeHtml(page.description)}" />`,
     `<meta name="twitter:image" data-rh="true" content="${image}" />`,
+    `<meta name="twitter:image:alt" data-rh="true" content="${escapeHtml(OG_IMAGE_ALT)}" />`,
   );
   if (preloadHero) {
     lines.push(

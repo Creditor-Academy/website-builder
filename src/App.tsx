@@ -37,6 +37,8 @@ const Status = React.lazy(() => import("./pages/Status"));
 const PrivacyPolicy = React.lazy(() => import("./pages/PrivacyPolicy"));
 const TermsOfService = React.lazy(() => import("./pages/TermsOfService"));
 const NotFound = React.lazy(() => import("./pages/NotFound"));
+const Guides = React.lazy(() => import("./pages/Guides"));
+const GuideArticle = React.lazy(() => import("./pages/GuideArticle"));
 const GoogleCallback = React.lazy(() => import("./pages/GoogleCallback"));
 const DashboardMessages = React.lazy(() => import("./pages/DashboardMessages"));
 const DashboardAuditLogs = React.lazy(() => import("./pages/DashboardAuditLogs"));
@@ -116,6 +118,8 @@ const App = () => (
             <Route path="/careers" element={<Careers />} />
             <Route path="/help" element={<Help />} />
             <Route path="/status" element={<Status />} />
+            <Route path="/guides" element={<Guides />} />
+            <Route path="/guides/:slug" element={<GuideArticle />} />
             <Route path="/privacy-policy" element={<PrivacyPolicy />} />
             <Route path="/terms-of-service" element={<TermsOfService />} />
             <Route path="*" element={<NotFound />} />

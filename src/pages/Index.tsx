@@ -11,6 +11,7 @@ import FeaturesCards from "@/components/ui/feature-shader-cards";
 import ProductVideo from "@/components/ui/productvideo";
 import TemplatesScroll from "@/components/landing/TemplatesScroll";
 import LandingCta from "@/components/landing/LandingCta";
+import HomeBuildFaq from "@/components/landing/HomeBuildFaq";
 import { pageFrameClass } from "@/components/landing/pageFrame";
 import { useTheme } from "@/hooks/useTheme";
 
@@ -19,6 +20,7 @@ import thumbBusiness from "../assets/thumb-business.webp";
 import thumbEcommerce from "../assets/thumb-ecomm.webp";
 import thumbPortfolio from "../assets/thumb-portfolio.webp";
 import thumbSchool from "../assets/thumb-school.webp";
+import { internalPath } from "@/seo/metadata";
 
 function HeroProductMockup({ isDark }: { isDark: boolean }) {
   const thumbs = [
@@ -253,7 +255,7 @@ export default function LandingPage() {
 
           <div className="hidden lg:flex items-center gap-5 text-sm font-medium xl:gap-8">
             {["Features", "Templates", "Pricing", "Resources"].map((item) => (
-              <Link key={item} to={`/${item.toLowerCase()}`} className={cn(
+              <Link key={item} to={internalPath(`/${item.toLowerCase()}`)} className={cn(
                 "relative group transition-colors",
                 isDark ? "text-slate-300 hover:text-white" : "text-slate-600 hover:text-slate-900"
               )}>
@@ -324,7 +326,7 @@ export default function LandingPage() {
                 {["Features", "Templates", "Pricing", "Resources"].map((item) => (
                   <Link
                     key={item}
-                    to={`/${item.toLowerCase()}`}
+                    to={internalPath(`/${item.toLowerCase()}`)}
                     onClick={() => setIsMenuOpen(false)}
                     className={cn(
                       "rounded-xl p-3 text-base font-semibold transition-colors sm:text-lg",
@@ -416,7 +418,7 @@ export default function LandingPage() {
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
-                to="/features"
+                to={internalPath("/features")}
                 className={cn(
                   "inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border px-6 text-sm font-semibold transition-colors sm:w-auto",
                   isDark
@@ -456,6 +458,8 @@ export default function LandingPage() {
       <TemplatesScroll isDark={isDark} />
 
       <LandingCta />
+
+      <HomeBuildFaq isDark={isDark} />
 
       <Footer isDark={isDark} />
     </main>

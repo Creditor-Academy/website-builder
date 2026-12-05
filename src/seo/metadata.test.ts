@@ -4,7 +4,9 @@ import {
   APP_SHELL,
   NOT_FOUND_PAGE,
   SEO_PAGES,
+  OG_IMAGE_URL,
   indexablePages,
+  internalPath,
   renderHead,
   renderSitemap,
   resolveSeo,
@@ -84,6 +86,41 @@ describe("route SEO metadata", () => {
   });
 });
 
+describe("canonical URLs, links and social image", () => {
+  it("uses one trailing-slash URL per indexable page in the sitemap", () => {
+    const xml = renderSitemap();
+    const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]!);
+    expect(locs.length).toBe(indexablePages().length);
+    for (const loc of locs) {
+      expect(loc.startsWith("https://webstudio.lmsathena.com/")).toBe(true);
+      expect(loc.endsWith("/")).toBe(true);
+    }
+  });
+
+  it("links internally to the canonical form of each route", () => {
+    expect(internalPath("/pricing")).toBe("/pricing/");
+    expect(internalPath("/features")).toBe("/features/");
+    expect(internalPath("/")).toBe("/");
+    expect(internalPath("/login")).toBe("/login");
+  });
+
+  it("uses a real product screenshot with size and alt text for social previews", () => {
+    const head = renderHead(SEO_PAGES[0]!, "/");
+    expect(head).toContain(`property="og:image" data-rh="true" content="${OG_IMAGE_URL}"`);
+    expect(head).toContain('property="og:image:width"');
+    expect(head).toContain('property="og:image:alt"');
+    expect(head).toContain('name="twitter:image:alt"');
+    expect(head).toContain('"@type":"WebSite"');
+  });
+
+  it("keeps the pricing page as a real content page with its own title", () => {
+    const pricing = SEO_PAGES.find((entry) => entry.path === "/pricing")!;
+    expect(pricing.capture).toBe("content");
+    expect(pricing.title).toContain("Pricing");
+    expect(pricing.title.length).toBeLessThan(60);
+  });
+});
+
 describe("Google Tag Manager snippet", () => {
   it("reads the container id from the argument and does not load gtag.js", () => {
     const head = renderGtmHead("GTM-TEST123");
@@ -95,5 +132,38 @@ describe("Google Tag Manager snippet", () => {
     expect(renderGtmHead("")).toBe("");
     expect(renderGtmHead("G-ABCDEF")).toBe("");
     expect(renderGtmBody("not-a-container")).toBe("");
+  });
+});
+describe("Web Studio guides", () => {
+  const guidePages = SEO_PAGES.filter((entry) => entry.path.startsWith("/guides/"));
+
+  it("has an index and five articles with canonical trailing-slash URLs", () => {
+    expect(SEO_PAGES.some((entry) => entry.path === "/guides")).toBe(true);
+    expect(guidePages).toHaveLength(5);
+    expect(internalPath("/guides")).toBe("/guides/");
+    for (const entry of guidePages) {
+      expect(internalPath(entry.path)).toBe(`${entry.path}/`);
+      expect(entry.title.length).toBeLessThan(60);
+      expect(entry.description.length).toBeLessThan(155);
+    }
+  });
+
+  it("adds BlogPosting, FAQPage and a three-level breadcrumb to each article", () => {
+    for (const entry of guidePages) {
+      const head = renderHead(entry, entry.path);
+      expect(head).toContain('"@type":"BlogPosting"');
+      expect(head).toContain('"@type":"FAQPage"');
+      expect(head).toContain('"position":3');
+    }
+  });
+
+  it("lists the guides in the sitemap", () => {
+    const xml = renderSitemap();
+    expect(xml).toContain("https://webstudio.lmsathena.com/guides/");
+    for (const entry of guidePages) expect(xml).toContain(`https://webstudio.lmsathena.com${entry.path}/`);
+  });
+
+  it("puts the FAQ on the home page JSON-LD", () => {
+    expect(renderHead(SEO_PAGES[0]!, "/")).toContain('"@type":"FAQPage"');
   });
 });

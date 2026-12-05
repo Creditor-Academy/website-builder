@@ -29,35 +29,59 @@
     <changefreq>monthly</changefreq>
   </url>
   <url>
-    <loc>https://webstudio.lmsathena.com/pricing</loc>
+    <loc>https://webstudio.lmsathena.com/pricing/</loc>
     <changefreq>monthly</changefreq>
   </url>
   <url>
-    <loc>https://webstudio.lmsathena.com/services</loc>
+    <loc>https://webstudio.lmsathena.com/services/</loc>
     <changefreq>monthly</changefreq>
   </url>
   <url>
-    <loc>https://webstudio.lmsathena.com/about</loc>
+    <loc>https://webstudio.lmsathena.com/about/</loc>
     <changefreq>monthly</changefreq>
   </url>
   <url>
-    <loc>https://webstudio.lmsathena.com/blog</loc>
+    <loc>https://webstudio.lmsathena.com/blog/</loc>
     <changefreq>monthly</changefreq>
   </url>
   <url>
-    <loc>https://webstudio.lmsathena.com/careers</loc>
+    <loc>https://webstudio.lmsathena.com/careers/</loc>
     <changefreq>monthly</changefreq>
   </url>
   <url>
-    <loc>https://webstudio.lmsathena.com/help</loc>
+    <loc>https://webstudio.lmsathena.com/help/</loc>
     <changefreq>monthly</changefreq>
   </url>
   <url>
-    <loc>https://webstudio.lmsathena.com/status</loc>
+    <loc>https://webstudio.lmsathena.com/status/</loc>
     <changefreq>monthly</changefreq>
   </url>
   <url>
-    <loc>https://webstudio.lmsathena.com/start</loc>
+    <loc>https://webstudio.lmsathena.com/start/</loc>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://webstudio.lmsathena.com/guides/</loc>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://webstudio.lmsathena.com/guides/how-to-build-a-website-without-coding/</loc>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://webstudio.lmsathena.com/guides/coaching-website-pages-and-how-to-build-it/</loc>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://webstudio.lmsathena.com/guides/connect-custom-domain-to-website/</loc>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://webstudio.lmsathena.com/guides/how-to-make-a-portfolio-website-without-coding/</loc>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://webstudio.lmsathena.com/guides/consultant-website-pages-and-how-to-build-it/</loc>
     <changefreq>monthly</changefreq>
   </url>
 </urlset>

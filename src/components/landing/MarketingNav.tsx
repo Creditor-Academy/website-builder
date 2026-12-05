@@ -5,6 +5,7 @@ import { ArrowRight, Menu, Moon, Sun, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { BrandLogo } from "@/components/Common/BrandLogo";
 import { pageFrameClass } from "@/components/landing/pageFrame";
+import { internalPath } from "@/seo/metadata";
 
 const NAV_ITEMS = ["Features", "Templates", "Pricing", "Resources"] as const;
 
@@ -45,7 +46,7 @@ export default function MarketingNav({
             {NAV_ITEMS.map((item) => (
               <Link
                 key={item}
-                to={`/${item.toLowerCase()}`}
+                to={internalPath(`/${item.toLowerCase()}`)}
                 className={cn(
                   "relative group inline-flex min-h-11 items-center transition-colors",
                   isDark ? "text-slate-300 hover:text-white" : "text-slate-600 hover:text-slate-900",
@@ -147,7 +148,7 @@ export default function MarketingNav({
                 {NAV_ITEMS.map((item) => (
                   <Link
                     key={item}
-                    to={`/${item.toLowerCase()}`}
+                    to={internalPath(`/${item.toLowerCase()}`)}
                     onClick={() => setIsMenuOpen(false)}
                     className={cn(
                       "rounded-xl px-4 py-3 text-sm font-semibold transition-colors",
