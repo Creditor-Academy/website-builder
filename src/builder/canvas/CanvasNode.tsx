@@ -323,8 +323,8 @@ export const CanvasElementNode = memo(function CanvasElementNode({
           }}
           editing={editing}
           editingCanvas={!previewMode}
-          onSaveText={(html) => {
-            updateCanvasNode(element.id, { content: { ...element.content, text: html } });
+          onSaveText={(html, historyGroup) => {
+            updateCanvasNode(element.id, { content: { ...element.content, text: html } }, historyGroup ? { historyGroup } : undefined);
           }}
           onCancelEdit={() => setEditingNodeId(null)}
         />
