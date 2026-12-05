@@ -1,9 +1,11 @@
 import { getFreePosition, isFreePositioned } from './tree';
-import type { CanvasContainer, CanvasElement, CanvasSection, CanvasStyles, FreePosition } from './types';
+import { resolveStyles } from './styles';
+import { DEVICE_WIDTHS, type CanvasContainer, type CanvasElement, type CanvasSection, type CanvasStyles, type DeviceId, type FreePosition } from './types';
 
 const DEFAULT_ORIGIN = { x: 64, y: 64 };
-export const SURFACE_GROW_PADDING = 80;
+export const SURFACE_GROW_PADDING = 64;
 export const MIN_CANVAS_HEIGHT = 800;
+export const MIN_SECTION_HEIGHT = 240;
 export const MAX_CANVAS_HEIGHT = 20000;
 export const CANVAS_HEIGHT_HANDLE = 36;
 
@@ -17,11 +19,57 @@ function px(value?: string | number): number {
   return Number.isFinite(parsed) ? parsed : 0;
 }
 
-export function freeBottom(node: { styles?: { height?: string; minHeight?: string; position?: string }; properties?: Record<string, unknown> }): number {
+export function estimatedElementHeight(node: {
+  type?: string;
+  styles?: { height?: string; minHeight?: string; width?: string; fontSize?: string; lineHeight?: string };
+  content?: Record<string, unknown>;
+  properties?: Record<string, unknown>;
+}): number {
+  const pos = getFreePosition(node);
+  const explicit = Math.max(pos.height || 0, px(node.styles?.height), px(node.styles?.minHeight));
+  if (explicit > 0) return explicit;
+  switch (node.type) {
+    case 'form':
+      return 440;
+    case 'image':
+      return 300;
+    case 'video':
+      return 260;
+    case 'gallery':
+      return 220;
+    case 'pdf':
+      return 120;
+    case 'button':
+      return 44;
+    case 'icon':
+      return 40;
+    case 'divider':
+      return 24;
+    case 'social':
+      return 48;
+    case 'text': {
+      const rawText = String(node.content?.text || '').replace(/<[^>]+>/g, '');
+      const width = pos.width || px(node.styles?.width) || 520;
+      const fontSize = px(node.styles?.fontSize) || 18;
+      const lineHeight = px(node.styles?.lineHeight) || 1.5;
+      const charsPerLine = Math.max(8, Math.floor(width / (fontSize * 0.56)));
+      const lines = Math.max(1, Math.ceil((rawText.length || 1) / charsPerLine));
+      return Math.max(40, Math.ceil(lines * fontSize * lineHeight + 16));
+    }
+    default:
+      return 80;
+  }
+}
+
+export function freeBottom(node: {
+  type?: string;
+  styles?: { height?: string; minHeight?: string; width?: string; fontSize?: string; lineHeight?: string; position?: string };
+  content?: Record<string, unknown>;
+  properties?: Record<string, unknown>;
+}): number {
   if (!isFreePositioned(node)) return 0;
   const pos = getFreePosition(node);
-  const height = Math.max(pos.height || 0, px(node.styles?.height), px(node.styles?.minHeight)) || 64;
-  return pos.y + height;
+  return pos.y + estimatedElementHeight(node);
 }
 
 export function childrenBottom(nodes: Array<{ styles?: { height?: string; minHeight?: string; position?: string }; properties?: Record<string, unknown> }> = []): number {
@@ -91,10 +139,12 @@ export function growSurfacesToFit(sections: CanvasSection[]): CanvasSection[] {
         return Math.max(px(container.styles.minHeight), px(container.styles.height));
       })
     );
-    const grownSection = withGrownHeight({ ...section, children }, needed, { pad: 32, min: MIN_CANVAS_HEIGHT });
+    const hasContent = children.some((container) => (container.children || []).length > 0 || isFreePositioned(container));
+    const sectionMin = hasContent ? MIN_SECTION_HEIGHT : MIN_CANVAS_HEIGHT;
+    const grownSection = withGrownHeight({ ...section, children }, needed, { pad: 40, min: sectionMin });
     if (mobileNeeded > 0) {
       const currentMobileMin = px(grownSection.responsiveStyles?.mobile?.minHeight);
-      const nextMobileMin = Math.max(currentMobileMin, MIN_CANVAS_HEIGHT, Math.round(mobileNeeded));
+      const nextMobileMin = Math.max(currentMobileMin, MIN_SECTION_HEIGHT, Math.round(mobileNeeded));
       return {
         ...grownSection,
         responsiveStyles: {
@@ -156,17 +206,26 @@ export function defaultFreeSize(element: CanvasElement): { width?: string; heigh
 }
 
 export function nextFreeOrigin(
-  siblings: Array<{ styles?: { height?: string }; properties?: Record<string, unknown> }>,
+  siblings: Array<{
+    type?: string;
+    styles?: { height?: string; minHeight?: string; width?: string; fontSize?: string; lineHeight?: string };
+    content?: Record<string, unknown>;
+    properties?: Record<string, unknown>;
+  }>,
   baseOrigin: { x: number; y: number } = DEFAULT_ORIGIN
 ): { x: number; y: number } {
   if (!siblings.length) return { ...baseOrigin };
   let bottom = baseOrigin.y;
   for (const sibling of siblings) {
     const pos = getFreePosition(sibling);
-    const height = pos.height || parseFloat(String(sibling.styles?.height || '')) || 72;
+    const height = estimatedElementHeight(sibling);
     bottom = Math.max(bottom, pos.y + height + 24);
   }
-  return { x: baseOrigin.x, y: Math.min(bottom, 2400) };
+  return { x: baseOrigin.x, y: Math.round(bottom) };
+}
+
+export function computeCanvasSectionMinHeight(baseMinH: number, requiredMinH: number): number {
+  return Math.max(baseMinH || 0, requiredMinH || 0, MIN_SECTION_HEIGHT);
 }
 
 export function withFreePlacement(element: CanvasElement, at?: { x: number; y: number }): CanvasElement {
@@ -268,6 +327,261 @@ export function asLayoutSurface(container: CanvasContainer, children: CanvasElem
     },
     children,
   };
+}
+
+export function estimateResponsiveElementHeight(
+  element: Pick<CanvasElement, 'type' | 'content' | 'properties' | 'styles'>,
+  resolvedStyles: CanvasStyles,
+  widthPx: number
+): number {
+  const safeWidth = Math.max(120, widthPx);
+  switch (element.type) {
+    case 'text': {
+      const rawHtml = String(element.content?.text || '');
+      const paragraphs = rawHtml
+        .replace(/<br\s*\/?>/gi, '\n')
+        .replace(/<\/(p|div|li|h[1-6])>/gi, '\n')
+        .replace(/<[^>]+>/g, '')
+        .split('\n');
+      const tag = String(element.content?.tag || 'p').toLowerCase();
+      const isHeading = tag.startsWith('h') || px(resolvedStyles.fontWeight) >= 600 || String(resolvedStyles.fontWeight) === 'bold';
+      const fontSize = px(resolvedStyles.fontSize) || (tag === 'h1' ? 32 : tag === 'h2' ? 26 : 16);
+      const rawLineHeight = px(resolvedStyles.lineHeight);
+      const lineHeight = rawLineHeight > 0 && rawLineHeight < 4 ? rawLineHeight : rawLineHeight >= 8 ? rawLineHeight / fontSize : isHeading ? 1.25 : 1.55;
+      // Headings render wider glyphs & bold tracking; conservative 0.62 factor prevents overlapping wrapped text
+      const glyphFactor = isHeading ? 0.62 : 0.56;
+      const charsPerLine = Math.max(6, Math.floor(safeWidth / (fontSize * glyphFactor)));
+      let totalLines = 0;
+      for (const line of paragraphs) {
+        const trimmed = line.trim();
+        totalLines += Math.max(1, Math.ceil((trimmed.length || 1) / charsPerLine));
+      }
+      totalLines = Math.max(1, totalLines);
+      const explicitMin = px(resolvedStyles.minHeight);
+      return Math.max(explicitMin, Math.ceil(totalLines * fontSize * lineHeight + 12));
+    }
+    case 'button':
+      return Math.max(44, px(resolvedStyles.height), px(resolvedStyles.minHeight));
+    case 'icon':
+      return Math.max(36, px(resolvedStyles.height), px(resolvedStyles.minHeight));
+    case 'form':
+      return Math.max(420, px(resolvedStyles.height), px(resolvedStyles.minHeight));
+    case 'image':
+      return Math.max(180, px(resolvedStyles.height), px(resolvedStyles.minHeight) || 220);
+    case 'video':
+      return Math.max(200, px(resolvedStyles.height), px(resolvedStyles.minHeight) || 220);
+    case 'divider':
+      return Math.max(8, px(resolvedStyles.height) || 2);
+    case 'pdf':
+      return Math.max(100, px(resolvedStyles.height), px(resolvedStyles.minHeight));
+    case 'gallery':
+      return Math.max(200, px(resolvedStyles.height), px(resolvedStyles.minHeight));
+    case 'social':
+      return Math.max(44, px(resolvedStyles.height), px(resolvedStyles.minHeight));
+    default:
+      return Math.max(48, px(resolvedStyles.height), px(resolvedStyles.minHeight));
+  }
+}
+
+export interface ResponsiveChildLayout {
+  styles: CanvasStyles;
+  top: number;
+  left: number;
+  width: number;
+  height: number;
+}
+
+/**
+ * Resolves per-element responsive styles inside a container on mobile/tablet so:
+ * 1) Buttons never squash to narrow widths or stack letters vertically.
+ * 2) Un-overridden desktop elements (e.g. Blank Canvas or side-by-side cards) reflow top-to-bottom.
+ * 3) Any colliding/wrapped headings push lower elements down so text never overlaps.
+ */
+export function resolveResponsiveContainerLayout(
+  children: CanvasElement[],
+  device: DeviceId
+): { byId: Record<string, ResponsiveChildLayout>; requiredHeight: number } {
+  const byId: Record<string, ResponsiveChildLayout> = {};
+  if (device === 'desktop' || !children.length) {
+    return { byId, requiredHeight: 0 };
+  }
+
+  const targetWidth = DEVICE_WIDTHS[device] || DEVICE_WIDTHS.mobile;
+  const gutter = device === 'mobile' ? 20 : 32;
+  const maxFitW = Math.max(120, targetWidth - gutter * 2);
+  const stackGap = device === 'mobile' ? 16 : 20;
+
+  type DraftBox = {
+    element: CanvasElement;
+    styles: CanvasStyles;
+    free: boolean;
+    hasResponsiveTop: boolean;
+    hasResponsiveLeft: boolean;
+    desktopTop: number;
+    desktopLeft: number;
+    left: number;
+    top: number;
+    width: number;
+    height: number;
+  };
+
+  const drafts: DraftBox[] = children.map((element) => {
+    const resolved = resolveStyles(element.styles, element.responsiveStyles, device);
+    const free = Boolean(element.properties?.placement === 'absolute' || element.styles?.position === 'absolute');
+    const override = element.responsiveStyles?.[device];
+    const hasResponsiveTop = override?.top !== undefined && override?.top !== null && override?.top !== '';
+    const hasResponsiveLeft = override?.left !== undefined && override?.left !== null && override?.left !== '';
+    const freePos = getFreePosition(element);
+    const desktopTop = px(element.styles?.top) || freePos.y || 0;
+    const desktopLeft = px(element.styles?.left) || freePos.x || gutter;
+
+    const fallbackW = Math.round(DEVICE_WIDTHS.desktop * 0.375);
+    let width = px(resolved.width) || (device === 'mobile' ? maxFitW : Math.min(maxFitW, freePos.width || fallbackW));
+    width = Math.min(maxFitW, Math.max(element.type === 'icon' ? 32 : 80, width));
+
+    let left = px(resolved.left);
+    if (!Number.isFinite(left) || resolved.left === undefined) left = gutter;
+
+    const styles: CanvasStyles = { ...resolved };
+
+    if (element.type === 'button') {
+      const label = String(element.content?.label || 'Button').trim();
+      const fontSize = px(resolved.fontSize) || 15;
+      const minReadableW = Math.min(maxFitW, Math.max(128, Math.ceil(label.length * fontSize * 0.65 + 48)));
+      if (width < minReadableW) {
+        width = minReadableW;
+      }
+      styles.width = `${Math.round(width)}px`;
+      styles.whiteSpace = label.length * fontSize * 0.6 + 48 <= maxFitW ? 'nowrap' : 'normal';
+      styles.minHeight = styles.height || '44px';
+    } else if (element.type === 'text') {
+      const wrappedH = estimateResponsiveElementHeight(element, styles, width);
+      styles.minHeight = `${wrappedH}px`;
+      styles.height = 'auto';
+      styles.width = `${Math.round(width)}px`;
+    } else if (free) {
+      styles.width = `${Math.round(width)}px`;
+    }
+
+    if (left + width > targetWidth - gutter) {
+      left = Math.max(gutter, targetWidth - gutter - width);
+    }
+    if (left < gutter) left = gutter;
+    if (free) {
+      styles.left = `${Math.round(left)}px`;
+    }
+
+    const height = estimateResponsiveElementHeight(element, styles, width);
+
+    return {
+      element,
+      styles,
+      free,
+      hasResponsiveTop,
+      hasResponsiveLeft,
+      desktopTop,
+      desktopLeft,
+      left: Math.round(left),
+      top: Math.round(px(resolved.top) || desktopTop),
+      width: Math.round(width),
+      height: Math.round(height),
+    };
+  });
+
+  // Sort free positioned elements in natural reading order.
+  // When desktop has a 2-column split (stacked left column + right sidebar/media), keep left column items together before right column items.
+  const freeDrafts = drafts.filter((d) => d.free && d.element.visibility?.[device] !== false);
+  const unoverridden = freeDrafts.filter((d) => !d.hasResponsiveTop);
+  const colSplitX = Math.round(DEVICE_WIDTHS.desktop * 0.4);
+  const leftColItems = unoverridden.filter((d) => d.desktopLeft < colSplitX);
+  const rightColItems = unoverridden.filter((d) => d.desktopLeft >= colSplitX);
+  const isSplitColumns = leftColItems.length >= 2 && rightColItems.length >= 1;
+
+  freeDrafts.sort((a, b) => {
+    if (isSplitColumns && !a.hasResponsiveTop && !b.hasResponsiveTop) {
+      const aRight = a.desktopLeft >= colSplitX ? 1 : 0;
+      const bRight = b.desktopLeft >= colSplitX ? 1 : 0;
+      if (aRight !== bRight) return aRight - bRight;
+    }
+    const topA = a.hasResponsiveTop ? a.top : a.desktopTop;
+    const topB = b.hasResponsiveTop ? b.top : b.desktopTop;
+    if (Math.abs(topA - topB) > 40) return topA - topB;
+    const leftA = a.hasResponsiveLeft ? a.left : a.desktopLeft;
+    const leftB = b.hasResponsiveLeft ? b.left : b.desktopLeft;
+    return leftA - leftB;
+  });
+
+  const placed: Array<{ left: number; right: number; top: number; bottom: number }> = [];
+  let flowCursorY = device === 'mobile' ? 28 : 32;
+
+  for (const item of freeDrafts) {
+    if (!item.hasResponsiveTop) {
+      // Un-overridden element (e.g. Blank Canvas or desktop-only layout): reflow sequentially inside viewport
+      const sameRowPrev = placed.find(
+        (prev) =>
+          Math.abs(item.desktopTop - (prev.top - 0)) < 24 &&
+          prev.right + 12 + item.width <= targetWidth - gutter
+      );
+      if (sameRowPrev && !item.hasResponsiveLeft && item.element.type === 'button') {
+        item.left = sameRowPrev.right + 12;
+        item.top = sameRowPrev.top;
+      } else {
+        // Keep side-by-side mobile stat/grid cards if BOTH items explicitly sit on same desktop row AND fit in maxFitW without overlapping
+        const lastSameRow = freeDrafts.find(
+          (other) =>
+            other !== item &&
+            other.top === item.top &&
+            placed.some((p) => p.top === other.top && p.left === other.left)
+        );
+        if (lastSameRow && item.hasResponsiveLeft && item.left >= lastSameRow.left + lastSameRow.width + 8 && item.left + item.width <= targetWidth - gutter) {
+          item.top = lastSameRow.top;
+        } else {
+          if (!item.hasResponsiveLeft || item.left + item.width > targetWidth - gutter) {
+            item.left = gutter;
+          }
+          // Check if any already-placed sibling overlaps this horizontal column at item.top
+          const minAllowedTop = placed.reduce((acc, prev) => {
+            const hOverlap = Math.min(prev.right, item.left + item.width) - Math.max(prev.left, item.left) > 4;
+            return hOverlap ? Math.max(acc, prev.bottom + stackGap) : acc;
+          }, flowCursorY);
+          item.top = Math.max(minAllowedTop, item.top > flowCursorY && placed.length === 0 ? item.top : minAllowedTop);
+        }
+      }
+      item.styles.left = `${Math.round(item.left)}px`;
+      item.styles.top = `${Math.round(item.top)}px`;
+    } else {
+      // Explicit mobile/tablet coordinates exist: preserve layout unless a sibling above expanded & now collides vertically
+      let adjustedTop = item.top;
+      for (const prev of placed) {
+        const horizOverlap = Math.min(prev.right, item.left + item.width) - Math.max(prev.left, item.left) > 4;
+        if (horizOverlap && adjustedTop < prev.bottom + 12) {
+          adjustedTop = prev.bottom + 12;
+        }
+      }
+      item.top = adjustedTop;
+      item.styles.top = `${Math.round(item.top)}px`;
+    }
+
+    const bottom = item.top + item.height;
+    placed.push({ left: item.left, right: item.left + item.width, top: item.top, bottom });
+    flowCursorY = Math.max(flowCursorY, bottom + stackGap);
+  }
+
+  let requiredHeight = 0;
+  for (const item of drafts) {
+    if (item.free && item.element.visibility?.[device] !== false) {
+      requiredHeight = Math.max(requiredHeight, item.top + item.height + 32);
+    }
+    byId[item.element.id] = {
+      styles: item.styles,
+      top: item.top,
+      left: item.left,
+      width: item.width,
+      height: item.height,
+    };
+  }
+
+  return { byId, requiredHeight: Math.round(requiredHeight) };
 }
 
 export function flattenImplicitContainerBoxes(sections: CanvasSection[]): CanvasSection[] {

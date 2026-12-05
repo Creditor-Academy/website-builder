@@ -25,6 +25,7 @@ export const fetchCsrfToken = async () => {
       })
       .catch(err => {
         console.error('Failed to fetch CSRF token', err);
+        csrfTokenPromise = null;
         return null;
       });
   }
@@ -34,6 +35,19 @@ export const fetchCsrfToken = async () => {
 export const clearCsrfToken = () => {
   csrfToken = null;
   csrfTokenPromise = null;
+};
+
+const removeCsrfHeader = (headers) => {
+  if (!headers) return;
+  if (typeof headers.delete === 'function') {
+    headers.delete('x-csrf-token');
+    return;
+  }
+  for (const key of Object.keys(headers)) {
+    if (key.toLowerCase() === 'x-csrf-token') {
+      delete headers[key];
+    }
+  }
 };
 
 const markSessionExpired = () => {
@@ -121,14 +135,20 @@ apiClient.interceptors.response.use(
       if (isRefreshing) {
         return new Promise((resolve, reject) => {
           failedQueue.push({ resolve, reject });
-        }).then(() => apiClient(originalRequest));
+        }).then(() => {
+          originalRequest._retry = true;
+          removeCsrfHeader(originalRequest.headers);
+          return apiClient(originalRequest);
+        });
       }
 
       originalRequest._retry = true;
       isRefreshing = true;
 
       try {
-        await apiClient.post('/auth/refresh-token');
+        await axios.post(`${API_BASE_URL}/auth/refresh-token`, {}, { withCredentials: true });
+        clearCsrfToken();
+        removeCsrfHeader(originalRequest.headers);
         processQueue(null);
         return apiClient(originalRequest);
       } catch (refreshError) {

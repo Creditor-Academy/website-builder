@@ -140,7 +140,7 @@ export default function HeroCTASection({ isDark: propIsDark }: { isDark?: boolea
                       <path d="M12 2L13.8 8.2L20 10L13.8 11.8L12 18L10.2 11.8L4 10L10.2 8.2L12 2Z" />
                       <path d="M19 16L19.9 19.1L23 20L19.9 20.9L19 24L18.1 20.9L15 20L18.1 19.1L19 16Z" opacity="0.6" />
                     </svg>
-                    <span className="text-xs font-bold tracking-widest uppercase bg-gradient-to-r from-sky-600 via-indigo-600 to-violet-600 bg-clip-text text-transparent">
+                    <span className="text-xs font-bold tracking-widest uppercase bg-gradient-to-r from-sky-700 via-indigo-700 to-violet-700 dark:from-sky-400 dark:via-indigo-400 dark:to-violet-400 bg-clip-text text-transparent">
                       Zero to Live
                     </span>
                   </div>
@@ -204,7 +204,7 @@ export default function HeroCTASection({ isDark: propIsDark }: { isDark?: boolea
                 </div>
 
                 {/* Platform highlights */}
-                <div className="pt-4 sm:pt-5 border-t border-slate-200/60 dark:border-slate-800/80 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs font-medium text-slate-500 dark:text-slate-400">
+                <div className="pt-4 sm:pt-5 border-t border-slate-200/60 dark:border-slate-800/80 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs font-medium text-slate-600 dark:text-slate-300">
                   <span>Visual Canvas</span>
                   <span aria-hidden className="text-slate-300 dark:text-slate-700">·</span>
                   <span>Responsive Breakpoints</span>

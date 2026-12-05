@@ -80,7 +80,7 @@ export function HeroSection({ section, isSelected, isEditing, onContentChange, i
           background: 'radial-gradient(ellipse 70% 50% at 50% 0%, #f1f5f9 0%, transparent 80%)',
         }} />
 
-        <div className="container mx-auto px-4 sm:px-6 relative z-10 flex flex-col items-center justify-center min-h-[60vh] md:min-h-[75vh] text-center pt-24 pb-16 md:py-0">
+        <div className="container mx-auto px-4 sm:px-6 relative z-10 flex flex-col items-center justify-center min-h-[420px] md:min-h-[520px] text-center pt-16 pb-12 md:py-16">
           {/* Eyebrow tag */}
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-slate-200 bg-slate-50 mb-8 shadow-sm">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 flex-shrink-0" />
@@ -181,7 +181,7 @@ export function HeroSection({ section, isSelected, isEditing, onContentChange, i
           opacity: 0.35,
         }} />
 
-        <div className="container mx-auto px-4 sm:px-6 relative z-10 flex flex-col lg:flex-row items-center justify-between gap-10 lg:gap-12 min-h-[60vh] md:min-h-[70vh] py-16 md:py-20">
+        <div className="container mx-auto px-4 sm:px-6 relative z-10 flex flex-col lg:flex-row items-center justify-between gap-10 lg:gap-12 min-h-[420px] md:min-h-[520px] py-14 md:py-16">
           {/* Left: Text */}
           <div className="max-w-xl space-y-6 flex-1">
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-slate-100 border border-slate-200">
@@ -363,7 +363,7 @@ export function HeroSection({ section, isSelected, isEditing, onContentChange, i
           opacity: 0.4,
         }} />
 
-        <div className="container mx-auto px-4 sm:px-6 relative z-10 flex flex-col items-center justify-center min-h-[70vh] md:min-h-[80vh] text-center py-16 md:py-24">
+        <div className="container mx-auto px-4 sm:px-6 relative z-10 flex flex-col items-center justify-center min-h-[440px] md:min-h-[540px] text-center py-14 md:py-20">
           <div className="max-w-5xl space-y-8">
             {/* Pill badge */}
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-100 border border-slate-200 shadow-sm">
@@ -476,7 +476,7 @@ export function HeroSection({ section, isSelected, isEditing, onContentChange, i
       </div>
 
       <div className="container mx-auto px-4 sm:px-6 relative z-10">
-        <div className="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center min-h-[60vh] md:min-h-[75vh] py-12 md:py-16">
+        <div className="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center min-h-[420px] md:min-h-[520px] py-12 md:py-16">
           {/* ── Left: Text content ── */}
           <div className="space-y-8">
             {/* Eyebrow */}

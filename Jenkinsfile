@@ -1,72 +1,144 @@
+
 pipeline {
     agent any
 
     options {
-        timeout(time: 15, unit: 'MINUTES')
-        disableConcurrentBuilds()
+        timeout(time: 30, unit: 'MINUTES')
         timestamps()
+        disableConcurrentBuilds()
+    }
+
+    environment {
+        APP_PATH = '/var/www/frontend/website-builder'
+        PUPPETEER_EXECUTABLE_PATH = '/usr/bin/google-chrome'
     }
 
     stages {
 
-        stage('Prepare Environment') {
+        stage('Checkout') {
+            steps {
+                git branch: 'main',
+                    url: 'https://github.com/Creditor-Academy/website-builder.git'
+            }
+        }
+
+        stage('Verify Server Requirements') {
             steps {
                 sh '''
                     set -e
 
-                    # Prepare only required public frontend variables
-                    # from the server-side .env file.
-                    # PEXELS_API_KEY is intentionally excluded because
-                    # Pexels is handled by the backend in production.
+                    node --version
+                    npm --version
+                    "$PUPPETEER_EXECUTABLE_PATH" --version
 
-                    awk -F= '
-                        /^VITE_API_BASE_URL=/ { print }
-                        /^VITE_SITE_HOST=/ { print }
-                        /^VITE_GOOGLE_CLIENT_ID=/ { print }
-                        /^VITE_GTM_ID=/ { print }
-                    ' /var/www/frontend/website-builder/.env > .env
+                    test -d "$APP_PATH"
+                    test -f .env.production
 
-                    chmod 600 .env
-
-                    echo "Frontend build environment prepared."
+                    echo "Server requirements verified."
                 '''
             }
         }
 
-        stage('Install') {
+        stage('Install Dependencies') {
             steps {
-                sh 'npm install'
+                sh '''
+                    set -e
+                    npm install --no-audit --no-fund
+                '''
             }
         }
 
-        stage('Build') {
+        stage('Verify Puppeteer') {
             steps {
-                sh 'npm run build'
+                sh '''
+                    set -e
+                    npm ls puppeteer puppeteer-core
+                '''
             }
         }
 
-        stage('Deploy') {
+        stage('Production Build') {
+            steps {
+                sh '''
+                    set -e
+                    npm run build
+
+                    test -s dist/index.html
+
+                    echo "Production build successful."
+                    du -sh dist
+                '''
+            }
+        }
+
+        stage('Validate Nginx') {
+            steps {
+                sh '''
+                    set -e
+                    sudo nginx -t
+                '''
+            }
+        }
+
+        stage('Deploy to Production') {
+            steps {
+                sh '''
+                    set -eu
+
+                    TARGET="$APP_PATH/dist"
+                    BACKUP="$APP_PATH/dist-backup-$(date +%Y%m%d-%H%M%S)-$BUILD_NUMBER"
+
+                    if [ ! -d "$TARGET" ]; then
+                        echo "ERROR: Existing production dist not found."
+                        exit 1
+                    fi
+
+                    echo "Creating production backup..."
+                    sudo cp -a "$TARGET" "$BACKUP"
+
+                    rollback() {
+                        echo "Deployment failed. Restoring previous dist..."
+                        sudo rm -rf "$TARGET"
+                        sudo cp -a "$BACKUP" "$TARGET"
+                        sudo nginx -t
+                        sudo systemctl reload nginx
+                    }
+
+                    if ! sudo rsync -a --delete dist/ "$TARGET/"; then
+                        rollback
+                        exit 1
+                    fi
+
+                    if ! sudo chown -R www-data:www-data "$TARGET"; then
+                        rollback
+                        exit 1
+                    fi
+
+                    if ! sudo nginx -t; then
+                        rollback
+                        exit 1
+                    fi
+
+                    if ! sudo systemctl reload nginx; then
+                        rollback
+                        exit 1
+                    fi
+
+                    echo "Production deployment successful."
+                    echo "Backup location: $BACKUP"
+                '''
+            }
+        }
+
+        stage('Post Deployment Verification') {
             steps {
                 sh '''
                     set -e
 
-                    # Make sure build output exists before touching the live site
-                    if [ ! -d dist ] || [ -z "$(ls -A dist)" ]; then
-                        echo "dist/ is missing or empty. Aborting deploy."
-                        exit 1
-                    fi
+                    sudo systemctl is-active nginx
+                    test -s "$APP_PATH/dist/index.html"
 
-                    # Sync new build to live site
-                    sudo rsync -a --delete dist/ /var/www/frontend/website-builder/dist/
-
-                    # Set ownership
-                    sudo chown -R www-data:www-data /var/www/frontend/website-builder/dist
-
-                    # Test Nginx configuration
-                    sudo nginx -t
-
-                    # Reload Nginx
-                    sudo systemctl reload nginx
+                    echo "Production verification passed."
                 '''
             }
         }
@@ -74,11 +146,11 @@ pipeline {
 
     post {
         success {
-            echo 'Deployment Successful'
+            echo 'SUCCESS: Frontend production deployment completed.'
         }
 
         failure {
-            echo 'Deployment Failed. Check the stage logs above.'
+            echo 'FAILED: Check Jenkins Console Output.'
         }
 
         always {
