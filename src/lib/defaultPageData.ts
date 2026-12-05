@@ -1108,6 +1108,26 @@ export const createPageForSlug = (
   };
 };
 
+export const getMissingNavLinkedSlugs = (
+  pages: Array<{ slug: string; navbar?: { links?: Array<{ href?: string }> } | null }>
+): string[] => {
+  if (!Array.isArray(pages) || pages.length === 0) return [];
+  const existingSlugs = new Set(
+    pages.map((p) => normalizeInternalSlug(p.slug)).filter((s): s is string => Boolean(s))
+  );
+  const missing: string[] = [];
+  for (const page of pages) {
+    const links = Array.isArray(page.navbar?.links) ? page.navbar.links : [];
+    for (const link of links) {
+      const slug = normalizeInternalSlug(link?.href);
+      if (!slug || slug === '/' || existingSlugs.has(slug)) continue;
+      existingSlugs.add(slug);
+      missing.push(slug);
+    }
+  }
+  return missing;
+};
+
 export const ensureNavLinkedPages = <T extends { id: string; slug: string; navbar?: any; footer?: any; globalStyles?: any }>(
   pages: T[]
 ): T[] => {

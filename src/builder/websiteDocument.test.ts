@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
-  extractRevisionFromConflictError,
   extractWebsiteFromResponse,
   isRevisionConflict,
   mapWebsiteFromApi,
   mapWebsiteStatus,
+  RevisionConflictError,
   toWebsiteSavePayload,
 } from './websiteDocument';
 
@@ -46,6 +46,7 @@ describe('website document contract', () => {
 
   it('detects 409 revision conflicts', () => {
     expect(isRevisionConflict({ response: { status: 409 } })).toBe(true);
+    expect(isRevisionConflict(new RevisionConflictError())).toBe(true);
     expect(isRevisionConflict({ response: { status: 400 } })).toBe(false);
   });
 
@@ -58,10 +59,5 @@ describe('website document contract', () => {
       id: 'w2',
       revision: 3,
     });
-    expect(
-      extractRevisionFromConflictError({
-        response: { status: 409, data: { message: 'Website was modified by another save. Current revision is 12.' } },
-      }),
-    ).toBe(12);
   });
 });

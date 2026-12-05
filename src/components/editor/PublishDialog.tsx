@@ -25,6 +25,7 @@ import { publishService } from '@/services/publishService';
 import { cn } from '@/lib/utils';
 import { SITE_HOST } from '@/api/client';
 import { extractApiErrorMessage } from '@/utils/errorUtils';
+import { getMissingNavLinkedSlugs } from '@/lib/defaultPageData';
 const fieldClass =
   'h-11 border border-slate-200 bg-white text-sm text-[#0F172A] shadow-none hover:border-slate-300 hover:shadow-none focus:border-[#0F172A] focus:shadow-none focus-visible:border-[#0F172A] focus-visible:ring-2 focus-visible:ring-[#0F172A]/15';
 
@@ -109,7 +110,6 @@ export function PublishDialog({ open, onOpenChange, websiteId }) {
     setErrorMessage('');
 
     try {
-      ensureWebsiteNavPages?.();
       await flushSaveActiveWebsite?.();
       const response = await publishService.publishWebsite({
         websiteId,
@@ -155,6 +155,10 @@ export function PublishDialog({ open, onOpenChange, websiteId }) {
   const liveHost = `${savedSubdomain || subdomain || 'your-site'}.${SITE_HOST}`;
   const nextHost = `${subdomain || 'your-site'}.${SITE_HOST}`;
   const subdomainLocked = isUpdate && !editingSubdomain;
+  const missingNavSlugs = React.useMemo(
+    () => (website?.pages ? getMissingNavLinkedSlugs(website.pages) : []),
+    [website?.pages]
+  );
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -225,6 +229,23 @@ export function PublishDialog({ open, onOpenChange, websiteId }) {
               >
                 <ExternalLink className="mr-1 h-3.5 w-3.5" />
                 Visit
+              </Button>
+            </div>
+          )}
+
+          {missingNavSlugs.length > 0 && (
+            <div className="flex flex-col gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900 sm:flex-row sm:items-center sm:justify-between">
+              <span>
+                Navbar links point to uncreated pages ({missingNavSlugs.join(', ')}).
+              </span>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => ensureWebsiteNavPages?.()}
+                className="h-7 shrink-0 border-amber-300 bg-white text-xs text-amber-950 hover:bg-amber-100"
+              >
+                Create Starter Pages
               </Button>
             </div>
           )}

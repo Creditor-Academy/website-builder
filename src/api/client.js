@@ -37,6 +37,19 @@ export const clearCsrfToken = () => {
   csrfTokenPromise = null;
 };
 
+const removeCsrfHeader = (headers) => {
+  if (!headers) return;
+  if (typeof headers.delete === 'function') {
+    headers.delete('x-csrf-token');
+    return;
+  }
+  for (const key of Object.keys(headers)) {
+    if (key.toLowerCase() === 'x-csrf-token') {
+      delete headers[key];
+    }
+  }
+};
+
 const markSessionExpired = () => {
   try {
     sessionStorage.setItem('authRedirectReason', 'session-expired');
@@ -124,9 +137,7 @@ apiClient.interceptors.response.use(
           failedQueue.push({ resolve, reject });
         }).then(() => {
           originalRequest._retry = true;
-          if (originalRequest.headers) {
-            delete originalRequest.headers['x-csrf-token'];
-          }
+          removeCsrfHeader(originalRequest.headers);
           return apiClient(originalRequest);
         });
       }
@@ -137,9 +148,7 @@ apiClient.interceptors.response.use(
       try {
         await axios.post(`${API_BASE_URL}/auth/refresh-token`, {}, { withCredentials: true });
         clearCsrfToken();
-        if (originalRequest.headers) {
-          delete originalRequest.headers['x-csrf-token'];
-        }
+        removeCsrfHeader(originalRequest.headers);
         processQueue(null);
         return apiClient(originalRequest);
       } catch (refreshError) {

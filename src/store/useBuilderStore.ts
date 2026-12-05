@@ -66,6 +66,7 @@ import type { AssetVisibilityMeta } from '@/lib/assetVisibility';
 import { getAssetUploadSizeError } from '@/lib/assetUpload';
 import {
     extractWebsiteFromResponse,
+    isRevisionConflict,
     mapWebsiteFromApi,
     mapWebsiteStatus,
     patchWebsiteDocument,
@@ -73,6 +74,7 @@ import {
     toWebsiteContent,
     toWebsiteSavePayload,
 } from '@/builder/websiteDocument';
+import { toast } from '@/hooks/use-toast';
 
 export { USE_WEBSITE_API };
 
@@ -112,16 +114,12 @@ const TEMPLATE_MAP: Record<string, () => any> = {
 function createLocalWebsite(id: string, name = 'Untitled website', template = 'blank'): Website {
     const templateFn = TEMPLATE_MAP[template] || TEMPLATE_MAP.blank;
     const homePage: Page = { ...templateFn(), schemaVersion: SCHEMA_VERSION };
-    const pages = ensureNavLinkedPages([homePage]).map((p) => ({
-        ...p,
-        schemaVersion: p.schemaVersion || SCHEMA_VERSION,
-    }));
     return {
         id,
         name,
         lastEdited: new Date().toISOString(),
         status: 'Draft',
-        pages,
+        pages: [homePage],
         activePageId: homePage.id,
         templateId: template,
         owner_id: getStoredUserId() || undefined,
@@ -610,12 +608,8 @@ const useBuilderStore = create<BuilderStore>()(
                 const isLocalTemplate = Boolean(TEMPLATE_MAP[template]);
                 const templateFn = TEMPLATE_MAP[template] || TEMPLATE_MAP.blank;
                 const homePage = { ...templateFn(), schemaVersion: SCHEMA_VERSION };
-                const initialPages = ensureNavLinkedPages([homePage]).map((p) => ({
-                    ...p,
-                    schemaVersion: p.schemaVersion || SCHEMA_VERSION,
-                }));
                 const initialContent = toWebsiteContent({
-                    pages: initialPages,
+                    pages: [homePage],
                     activePageId: homePage.id,
                     templateId: template,
                 });
@@ -684,7 +678,9 @@ const useBuilderStore = create<BuilderStore>()(
                         const website = get().websites.find(w => w.id === id);
                         if (!website) return;
                         try {
-                            const response = await patchWebsiteDocument(id, toWebsiteSavePayload(website, { includeContent }));
+                            const response = await patchWebsiteDocument(id, toWebsiteSavePayload(website, { includeContent }), {
+                                expectedOwnRevision: () => get().websites.find((item) => item.id === id)?.revision,
+                            });
                             const nextRevision = revisionFromSaveResponse(response, website.revision);
                             if (typeof nextRevision === 'number') {
                                 set((state) => ({
@@ -735,7 +731,9 @@ const useBuilderStore = create<BuilderStore>()(
                             return;
                         }
 
-                        const response = await patchWebsiteDocument(activeId, toWebsiteSavePayload(website));
+                        const response = await patchWebsiteDocument(activeId, toWebsiteSavePayload(website), {
+                            expectedOwnRevision: () => get().websites.find((item) => item.id === activeId)?.revision,
+                        });
                         const nextRevision = revisionFromSaveResponse(response, website.revision);
                         set((current) => ({
                             websites: current.websites.map((item) =>
@@ -752,6 +750,13 @@ const useBuilderStore = create<BuilderStore>()(
                     } catch (error) {
                         console.error("Auto-save failed:", error);
                         set((current) => ({ editor: { ...current.editor, saveStatus: 'error' } }));
+                        if (isRevisionConflict(error)) {
+                            toast({
+                                title: 'Changed elsewhere',
+                                description: 'This site was modified in another tab or by another user. Reload before saving to avoid overwriting changes.',
+                                variant: 'destructive',
+                            });
+                        }
                     }
                 };
 

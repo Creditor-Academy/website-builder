@@ -90,7 +90,6 @@ export function ElementsPanel() {
       const page = getActivePage();
       const preset = item.createNavbar?.() || navbarFromCatalog(item.id);
       updateNavbar({ ...preset, id: page?.navbar?.id || preset.id });
-      useBuilderStore.getState().ensureWebsiteNavPages?.();
       selectNode('navbar', 'navbar');
       return;
     }

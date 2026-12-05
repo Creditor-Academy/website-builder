@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { AlignCenter, AlignLeft, AlignRight, ArrowLeftRight, Columns, Copy, Download, Lock, Plus, Settings2, Trash2, Unlock } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -48,6 +48,58 @@ function Group({ title, children, defaultOpen = true }: { title: string; childre
       </CollapsibleTrigger>
       <CollapsibleContent className="space-y-3 px-3 pb-4">{children}</CollapsibleContent>
     </Collapsible>
+  );
+}
+
+function validateHttpsUrl(raw: string): string | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== 'https:') return 'URL must start with https://';
+    return null;
+  } catch {
+    return 'Enter a valid https:// URL';
+  }
+}
+
+function HttpsSeoUrlField({
+  label,
+  value,
+  placeholder,
+  onCommit,
+}: {
+  label: string;
+  value: string;
+  placeholder: string;
+  onCommit: (next: string) => void;
+}) {
+  const [draft, setDraft] = useState(value);
+  useEffect(() => {
+    setDraft(value);
+  }, [value]);
+  const error = validateHttpsUrl(draft);
+
+  return (
+    <Field label={label}>
+      <Input
+        value={draft}
+        placeholder={placeholder}
+        aria-invalid={Boolean(error)}
+        onChange={(event) => {
+          const next = event.target.value;
+          setDraft(next);
+          if (!next.trim()) {
+            onCommit('');
+            return;
+          }
+          if (!validateHttpsUrl(next)) {
+            onCommit(next.trim());
+          }
+        }}
+      />
+      {error && <p className="text-[11px] text-rose-600">{error}</p>}
+    </Field>
   );
 }
 
@@ -189,14 +241,13 @@ export function CanvasProperties() {
           </Group>
 
           <Group title="Social & Indexing">
-            <Field label="Open Graph image URL">
-              <Input
-                value={meta.ogImage || ''}
-                placeholder="https://example.com/og-image.jpg"
-                onChange={(event) => updatePageSEO(page.id, { ogImage: event.target.value })}
-              />
-            </Field>
-            {meta.ogImage ? (
+            <HttpsSeoUrlField
+              label="Open Graph image URL"
+              value={meta.ogImage || ''}
+              placeholder="https://example.com/og-image.jpg"
+              onCommit={(next) => updatePageSEO(page.id, { ogImage: next })}
+            />
+            {meta.ogImage && !validateHttpsUrl(meta.ogImage) ? (
               <div className="overflow-hidden rounded-lg border border-slate-200 bg-slate-50">
                 <img
                   src={meta.ogImage}
@@ -208,13 +259,12 @@ export function CanvasProperties() {
                 />
               </div>
             ) : null}
-            <Field label="Canonical URL">
-              <Input
-                value={meta.canonicalUrl || ''}
-                placeholder={`https://yourdomain.com${slugPath}`}
-                onChange={(event) => updatePageSEO(page.id, { canonicalUrl: event.target.value })}
-              />
-            </Field>
+            <HttpsSeoUrlField
+              label="Canonical URL"
+              value={meta.canonicalUrl || ''}
+              placeholder={`https://yourdomain.com${slugPath}`}
+              onCommit={(next) => updatePageSEO(page.id, { canonicalUrl: next })}
+            />
             <Field label="Robots directive">
               <Select
                 value={meta.robots || 'index, follow'}

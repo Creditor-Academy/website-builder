@@ -408,7 +408,6 @@ export function CanvasDndProvider({ children }: { children: ReactNode }) {
       const catalog = [...ELEMENT_CATALOG, ...PREBUILT_CATALOG].find((item) => item.id === action.catalogId);
       const preset = catalog?.createNavbar?.() || navbarFromCatalog(action.catalogId);
       store.updateNavbar({ ...preset, id: page.navbar?.id || preset.id });
-      store.ensureWebsiteNavPages?.();
       store.selectNode('navbar', 'navbar');
       return;
     }
@@ -428,7 +427,6 @@ export function CanvasDndProvider({ children }: { children: ReactNode }) {
       if (catalog?.kind === 'navbar') {
         const preset = catalog.createNavbar?.() || navbarFromCatalog(catalog.id);
         store.updateNavbar({ ...preset, id: page.navbar?.id || preset.id });
-        store.ensureWebsiteNavPages?.();
         store.selectNode('navbar', 'navbar');
         return;
       }

@@ -419,7 +419,7 @@ describe('Web Studio reported bug fixes', () => {
     expect(navHrefs).not.toContain('/about');
   });
 
-  it('retries 409 save conflicts after fetching fresh server revision', async () => {
+  it('auto-retries 409 only for this tab’s own newer revision and throws changed-elsewhere conflict otherwise', async () => {
     const websiteApi = (await import('@/api/website')).default as unknown as {
       updateWebsite: ReturnType<typeof vi.fn>;
       getWebsiteById: ReturnType<typeof vi.fn>;
@@ -428,40 +428,24 @@ describe('Web Studio reported bug fixes', () => {
     websiteApi.updateWebsite
       .mockRejectedValueOnce({ response: { status: 409 } })
       .mockResolvedValueOnce({ data: { website: { id: 'w-1', revision: 6 } } });
-    websiteApi.getWebsiteById.mockResolvedValueOnce({ data: { website: { id: 'w-1', revision: 5 } } });
 
-    const res = await patchWebsiteDocument('w-1', { name: 'Site', revision: 3 });
-    expect(websiteApi.getWebsiteById).toHaveBeenCalledTimes(1);
+    const res = await patchWebsiteDocument(
+      'w-1',
+      { name: 'Site', revision: 3 },
+      { expectedOwnRevision: () => 5 }
+    );
+    expect(websiteApi.getWebsiteById).not.toHaveBeenCalled();
     expect(websiteApi.updateWebsite).toHaveBeenCalledTimes(2);
     expect(websiteApi.updateWebsite).toHaveBeenLastCalledWith('w-1', { name: 'Site', revision: 5 });
     expect(res.data.website.revision).toBe(6);
-  });
-
-  it('unwraps nested { data: { website } } response from GET /websites/:id on 409 retry', async () => {
-    const websiteApi = (await import('@/api/website')).default as unknown as {
-      updateWebsite: ReturnType<typeof vi.fn>;
-      getWebsiteById: ReturnType<typeof vi.fn>;
-    };
 
     websiteApi.updateWebsite.mockReset();
-    websiteApi.getWebsiteById.mockReset();
-
-    websiteApi.updateWebsite
-      .mockRejectedValueOnce({ response: { status: 409, data: { message: 'Website was modified by another save. Current revision is 9.' } } })
-      .mockResolvedValueOnce({ data: { website: { id: 'w-2', revision: 10 } } });
-    websiteApi.getWebsiteById.mockResolvedValueOnce({
-      data: {
-        data: {
-          website: { id: 'w-2', revision: 9 },
-          settings: null,
-          owner: null,
-        },
-      },
-    });
-
-    const res = await patchWebsiteDocument('w-2', { name: 'Site 2', revision: 4 });
-    expect(websiteApi.updateWebsite).toHaveBeenLastCalledWith('w-2', { name: 'Site 2', revision: 9 });
-    expect(res.data.website.revision).toBe(10);
+    websiteApi.updateWebsite.mockRejectedValueOnce({ response: { status: 409 } });
+    await expect(
+      patchWebsiteDocument('w-2', { name: 'Site 2', revision: 4 }, { expectedOwnRevision: () => 4 })
+    ).rejects.toThrow(/changed elsewhere/i);
+    expect(websiteApi.updateWebsite).toHaveBeenCalledTimes(1);
+    expect(websiteApi.getWebsiteById).not.toHaveBeenCalled();
   });
 
   it('exposes extended SEO controls (OG image, canonical URL, robots, sitemap) on Page panel', () => {
@@ -493,9 +477,15 @@ describe('Web Studio reported bug fixes', () => {
     render(<CanvasProperties />);
 
     const ogInput = screen.getByPlaceholderText('https://example.com/og-image.jpg');
+    fireEvent.change(ogInput, { target: { value: 'http://insecure.example.com/og.png' } });
+    expect(screen.getByText(/must start with https:\/\//i)).toBeInTheDocument();
+    expect(useBuilderStore.getState().getActivePage()?.meta?.ogImage).toBeUndefined();
+
     fireEvent.change(ogInput, { target: { value: 'https://cdn.example.com/og.png' } });
 
     const canonicalInput = screen.getByPlaceholderText('https://yourdomain.com/pricing');
+    fireEvent.change(canonicalInput, { target: { value: 'not-a-url' } });
+    expect(screen.getByText(/enter a valid https:\/\/ url/i)).toBeInTheDocument();
     fireEvent.change(canonicalInput, { target: { value: 'https://example.com/pricing' } });
 
     const updatedMeta = useBuilderStore.getState().getActivePage()?.meta;
