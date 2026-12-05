@@ -86,7 +86,7 @@ export function FooterVariant({
         value={config.description || 'Add a description'}
         editing={isEditing}
         onCommit={(text) => commitDescription(text === 'Add a description' ? '' : text)}
-        style={{ margin: 0, maxWidth: 360, fontSize: 14, lineHeight: 1.7, opacity: 0.72, fontFamily: "'Geist', sans-serif" }}
+        style={{ margin: 0, maxWidth: 360, fontSize: 14, lineHeight: 1.7, opacity: 0.88, fontFamily: "'Geist', sans-serif" }}
       />
     </MovablePiece>
   ) : null;
@@ -97,7 +97,7 @@ export function FooterVariant({
         value={config.copyright || ''}
         editing={isEditing}
         onCommit={commitCopyright}
-        style={{ margin: 0, fontSize: 12, opacity: 0.55, fontFamily: "'Geist', sans-serif" }}
+        style={{ margin: 0, fontSize: 12, opacity: 0.8, fontFamily: "'Geist', sans-serif" }}
       />
     </MovablePiece>
   );
@@ -216,7 +216,7 @@ export function FooterVariant({
                 <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
                   <Icon size={16} style={{ marginTop: 3, flexShrink: 0 }} />
                   <div>
-                    <div style={{ fontSize: 11, letterSpacing: '0.14em', textTransform: 'uppercase', opacity: 0.45, fontFamily: "'Geist', sans-serif" }}>
+                    <div style={{ fontSize: 11, letterSpacing: '0.14em', textTransform: 'uppercase', opacity: 0.75, fontFamily: "'Geist', sans-serif" }}>
                       {contactNames[social.platform] || social.platform}
                     </div>
                     <Editable
@@ -304,7 +304,7 @@ export function FooterVariant({
           ))}
         </div>
       </div>
-      <div style={{ maxWidth: 1120, margin: '0 auto', textAlign: 'center', padding: '16px 0 6px', color: '#64748b' }}>
+      <div style={{ maxWidth: 1120, margin: '0 auto', textAlign: 'center', padding: '16px 0 6px', color: '#334155' }}>
         {copyright}
       </div>
     </div>
@@ -409,7 +409,7 @@ function Column({
           letterSpacing: '0.16em',
           textTransform: 'uppercase',
           fontWeight: 600,
-          opacity: muted ? 0.45 : 0.55,
+          opacity: muted ? 0.78 : 0.85,
           fontFamily: "'Geist', sans-serif",
         }}
       />
