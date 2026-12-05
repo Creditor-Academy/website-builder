@@ -185,12 +185,21 @@ function attachCurrentOwner(asset: Asset): Asset {
     return asset;
 }
 
+export interface PageMeta {
+    title: string;
+    description: string;
+    ogImage?: string;
+    canonicalUrl?: string;
+    robots?: string;
+    includeInSitemap?: boolean;
+}
+
 export interface Page {
     id: string;
     name: string;
     slug: string;
     sections: any[];
-    meta: { title: string; description: string };
+    meta: PageMeta;
     navbar: any;
     footer: any;
     globalStyles: any;
@@ -315,7 +324,7 @@ export interface BuilderStore {
     deletePage: (pageId: string) => void;
     saveActiveWebsite: () => Promise<void>;
     ensureWebsiteNavPages: () => void;
-    updatePageSEO: (pageId: string, seoUpdates: Partial<{ title: string; description: string }>) => void;
+    updatePageSEO: (pageId: string, seoUpdates: Partial<PageMeta>) => void;
     updateWebsitePages: (newPages: Page[]) => void;
     addSection: (section: any, index?: number) => void;
     updateSection: (sectionId: string, updates: any) => void;

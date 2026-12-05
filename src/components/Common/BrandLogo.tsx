@@ -1,4 +1,5 @@
 import { cn } from '@/lib/utils';
+import logoMark from '@/assets/logo-mark.png';
 
 type BrandLogoProps = {
   className?: string;
@@ -24,8 +25,10 @@ export function BrandLogo({
     >
       {showIcon && (
         <img
-          src="/assets/logo.png"
+          src={logoMark}
           alt={showWordmark ? "Athena Web Studio logo" : alt}
+          width={56}
+          height={56}
           className={cn('h-10 w-10 shrink-0 object-contain', imgClassName)}
         />
       )}

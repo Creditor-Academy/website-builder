@@ -403,7 +403,7 @@ export default function LandingPage() {
               </span>
             </h1>
 
-            <p className={cn("mt-4 max-w-md text-[0.95rem] leading-relaxed sm:mt-5 sm:text-lg", isDark ? "text-slate-400" : "text-slate-500")}>
+            <p className={cn("mt-4 max-w-md text-[0.95rem] leading-relaxed sm:mt-5 sm:text-lg", isDark ? "text-slate-400" : "text-slate-600")}>
               Create a project, design pages on a visual canvas, and publish to a live address without writing code.
             </p>
 
