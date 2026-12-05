@@ -1,7 +1,17 @@
 import { v4 as uuidv4 } from 'uuid';
 import { normalizePageSections } from './adapter';
 import { createCanvasSection, createCanvasSectionWithCatalog, createContainer, createElementByCatalog } from './defaults';
-import { growSurfacesToFit, isLayoutSurface, nextFreeOrigin, withFreeContainerPlacement, withFreePlacement } from './freeMove';
+import { applyTypographyToSections, contrastTextColor, isLightHex } from './designSystem';
+import {
+  defaultFreeSize,
+  estimatedElementHeight,
+  growSurfacesToFit,
+  isLayoutSurface,
+  nextFreeOrigin,
+  resolveNonOverlappingOrigin,
+  withFreeContainerPlacement,
+  withFreePlacement,
+} from './freeMove';
 import { explodePrebuiltSection, needsPrebuiltExplode } from './prebuiltToCanvas';
 import type { PaletteDragData } from './dnd';
 import {
@@ -43,27 +53,75 @@ function dropIndex(target: DropTarget): number {
   return target.index;
 }
 
+function applyPageThemeToElement(
+  element: CanvasElement,
+  globalStyles?: Record<string, unknown>
+): CanvasElement {
+  if (!globalStyles) return element;
+  const headingFont = globalStyles.headingFont ? String(globalStyles.headingFont) : undefined;
+  const bodyFont = globalStyles.bodyFont
+    ? String(globalStyles.bodyFont)
+    : globalStyles.fontFamily
+      ? String(globalStyles.fontFamily)
+      : undefined;
+  const tag = String(element.content?.tag || '').toLowerCase();
+  const isHeading = tag === 'h1' || tag === 'h2' || tag === 'h3' || tag === 'h4' || element.name === 'Heading';
+
+  const nextStyles = { ...element.styles };
+  if (element.type === 'text') {
+    const font = isHeading ? headingFont || bodyFont : bodyFont;
+    if (font) nextStyles.fontFamily = font;
+    if (globalStyles.textColor) nextStyles.color = String(globalStyles.textColor);
+  } else if (element.type === 'button') {
+    if (bodyFont) nextStyles.fontFamily = bodyFont;
+    if (globalStyles.primaryColor) {
+      const primary = String(globalStyles.primaryColor);
+      nextStyles.backgroundColor = primary;
+      nextStyles.color = contrastTextColor(primary);
+    }
+  } else if (element.type === 'form' || element.type === 'pdf') {
+    if (bodyFont) nextStyles.fontFamily = bodyFont;
+    if (globalStyles.surfaceColor) nextStyles.backgroundColor = String(globalStyles.surfaceColor);
+    if (globalStyles.borderColor) nextStyles.borderColor = String(globalStyles.borderColor);
+    if (globalStyles.textColor && !isLightHex(String(globalStyles.backgroundColor || '#ffffff'))) {
+      nextStyles.color = String(globalStyles.textColor);
+    }
+  } else if (element.type === 'icon' && globalStyles.primaryColor) {
+    nextStyles.color = String(globalStyles.primaryColor);
+  }
+
+  return { ...element, styles: nextStyles };
+}
+
 function fitPlacementInContainer(
   container: CanvasContainer,
   element: CanvasElement,
   at?: { x: number; y: number }
 ): CanvasElement {
   const containerWidth = parseFloat(String(container.styles?.width || ''));
+  const siblings = container.children || [];
+  const defaultSize = defaultFreeSize(element);
+  const elWidth = parseFloat(String(element.styles.width && element.styles.width !== '100%' ? element.styles.width : defaultSize.width || 480)) || 480;
+  const elHeight = estimatedElementHeight({ ...element, styles: { ...element.styles, ...(defaultSize.height ? { height: defaultSize.height } : {}) } });
+
   if (isLayoutSurface(container) || !Number.isFinite(containerWidth) || containerWidth <= 0) {
-    return withFreePlacement(element, at || nextFreeOrigin(container.children || []));
+    const base = at || nextFreeOrigin(siblings);
+    const origin = resolveNonOverlappingOrigin({ x: base.x, y: base.y, width: elWidth, height: elHeight }, siblings);
+    return withFreePlacement(element, origin);
   }
   const pad = Math.min(32, Math.max(16, parseFloat(String(container.styles?.padding || '')) || 24));
-  const defaultOrigin = nextFreeOrigin(container.children || [], { x: pad, y: pad });
-  const origin = at
+  const defaultOrigin = nextFreeOrigin(siblings, { x: pad, y: pad });
+  const rawOrigin = at
     ? {
         x: Math.max(pad, Math.min(Math.round(at.x), Math.max(pad, containerWidth - pad - 120))),
         y: Math.max(pad, Math.round(at.y)),
       }
     : defaultOrigin;
-  const placed = withFreePlacement(element, origin);
-  const maxWidth = Math.max(120, Math.round(containerWidth - origin.x - pad));
-  const placedWidth = parseFloat(String(placed.styles.width || ''));
+  const maxWidth = Math.max(120, Math.round(containerWidth - rawOrigin.x - pad));
+  const placedWidth = parseFloat(String(element.styles.width && element.styles.width !== '100%' ? element.styles.width : defaultSize.width || ''));
   const clampedWidth = Number.isFinite(placedWidth) ? Math.min(placedWidth, maxWidth) : maxWidth;
+  const origin = resolveNonOverlappingOrigin({ x: rawOrigin.x, y: rawOrigin.y, width: clampedWidth, height: elHeight }, siblings);
+  const placed = withFreePlacement(element, origin);
   const freePos = (placed.properties?.freePosition || {}) as FreePosition;
   return {
     ...placed,
@@ -85,7 +143,7 @@ function fitPlacementInContainer(
 }
 
 export function addElementToPage(
-  page: { id: string; sections?: unknown[] },
+  page: { id: string; sections?: unknown[]; globalStyles?: Record<string, unknown> },
   selectedId: string | null,
   type: ElementType,
   catalogId?: string
@@ -93,7 +151,11 @@ export function addElementToPage(
   const sections = normalizeActiveSections(page);
   const found = findNode(sections, selectedId);
   const make = (container: CanvasContainer, order: number, at?: { x: number; y: number }) =>
-    fitPlacementInContainer(container, createElementByCatalog(catalogId || type, container.id, order), at);
+    fitPlacementInContainer(
+      container,
+      applyPageThemeToElement(createElementByCatalog(catalogId || type, container.id, order), page.globalStyles),
+      at
+    );
 
   if (found?.kind === 'container') {
     const container = found.node as CanvasContainer;
@@ -122,7 +184,14 @@ export function addElementToPage(
   }
 
   const index = found?.kind === 'section' ? sections.findIndex((section) => section.id === found.node.id) + 1 : sections.length;
-  const section = createCanvasSectionWithCatalog(page.id, catalogId || type, index);
+  const rawSection = createCanvasSectionWithCatalog(page.id, catalogId || type, index);
+  const section: CanvasSection = {
+    ...rawSection,
+    children: rawSection.children.map((c) => ({
+      ...c,
+      children: c.children.map((el) => applyPageThemeToElement(el, page.globalStyles)),
+    })),
+  };
   const elementId = section.children[0]?.children[0]?.id;
   return { sections: growSurfacesToFit(insertSectionReplacingEmpty(sections, section, index)), selectId: elementId || section.id, selectKind: elementId ? 'element' : 'section' };
 }
@@ -181,7 +250,7 @@ export function addContainerToPage(
 }
 
 export function addSectionToPage(
-  page: { id: string; sections?: unknown[] },
+  page: { id: string; sections?: unknown[]; globalStyles?: Record<string, unknown> },
   selectedId: string | null,
   sectionInput?: Record<string, unknown>,
   insertAt?: number
@@ -194,7 +263,7 @@ export function addSectionToPage(
       : found?.kind === 'section'
         ? sections.findIndex((section) => section.id === found.node.id) + 1
         : sections.length;
-  const section = sectionInput
+  let section = sectionInput
     ? needsPrebuiltExplode({
         kind: sectionInput.kind as CanvasSection['kind'],
         children: sectionInput.children as unknown[],
@@ -212,12 +281,18 @@ export function addSectionToPage(
           properties: sectionInput.properties || {},
         } as CanvasSection)
     : createCanvasSection(page.id, index);
+  if (page.globalStyles?.headingFont || page.globalStyles?.bodyFont) {
+    [section] = applyTypographyToSections([section], {
+      headingFont: page.globalStyles.headingFont ? String(page.globalStyles.headingFont) : undefined,
+      bodyFont: page.globalStyles.bodyFont ? String(page.globalStyles.bodyFont) : undefined,
+    });
+  }
   const firstElement = section.children?.[0]?.children?.[0]?.id;
   return { sections: growSurfacesToFit(insertSectionReplacingEmpty(sections, section, index)), selectId: firstElement || section.id, selectKind: firstElement ? 'element' : 'section' };
 }
 
 export function addItemAtDropTarget(
-  page: { id: string; sections?: unknown[] },
+  page: { id: string; sections?: unknown[]; globalStyles?: Record<string, unknown> },
   item: PaletteDragData,
   target: DropTarget | null,
   at?: { x: number; y: number }
@@ -243,40 +318,56 @@ export function addItemAtDropTarget(
 
   if (item.itemKind === 'element' && item.elementType) {
     const catalogId = item.catalogId || item.elementType;
+    const makeThemed = (parentId: string, order: number) =>
+      applyPageThemeToElement(createElementByCatalog(catalogId, parentId, order), page.globalStyles);
     if (target.parentKind === 'container') {
       const parent = findNode(sections, target.parentId);
       const container = parent?.kind === 'container' ? (parent.node as CanvasContainer) : null;
       const element = container
-        ? fitPlacementInContainer(container, createElementByCatalog(catalogId, target.parentId, index), at)
-        : withFreePlacement(createElementByCatalog(catalogId, target.parentId, index), at || nextFreeOrigin([]));
+        ? fitPlacementInContainer(container, makeThemed(target.parentId, index), at)
+        : withFreePlacement(makeThemed(target.parentId, index), at || nextFreeOrigin([]));
       return { sections: growSurfacesToFit(insertElement(sections, target.parentId, element, index)), selectId: element.id, selectKind: 'element' };
     }
     if (target.parentKind === 'section') {
       const found = findNode(sections, target.parentId);
       if (found?.section?.kind === 'prebuilt' && !(found.section.children || []).length) {
         const indexAfter = sections.findIndex((entry) => entry.id === target.parentId) + 1;
-        const section = createCanvasSectionWithCatalog(page.id, catalogId, indexAfter);
+        const rawSection = createCanvasSectionWithCatalog(page.id, catalogId, indexAfter);
+        const section: CanvasSection = {
+          ...rawSection,
+          children: rawSection.children.map((c) => ({
+            ...c,
+            children: c.children.map((el) => applyPageThemeToElement(el, page.globalStyles)),
+          })),
+        };
         const elementId = section.children[0]?.children[0]?.id;
-        return { sections: insertSectionReplacingEmpty(sections, section, indexAfter), selectId: elementId || section.id, selectKind: elementId ? 'element' : 'section' };
+        return { sections: growSurfacesToFit(insertSectionReplacingEmpty(sections, section, indexAfter)), selectId: elementId || section.id, selectKind: elementId ? 'element' : 'section' };
       }
       const existing = found?.section?.children?.[0];
       if (existing) {
         const element = fitPlacementInContainer(
           existing,
-          createElementByCatalog(catalogId, existing.id, existing.children.length),
+          makeThemed(existing.id, existing.children.length),
           at
         );
         return { sections: growSurfacesToFit(insertElement(sections, existing.id, element)), selectId: element.id, selectKind: 'element' };
       }
       const container = createContainer(target.parentId, found?.section?.children?.length || 0);
-      const element = withFreePlacement(createElementByCatalog(catalogId, container.id, 0), at || nextFreeOrigin([]));
+      const element = withFreePlacement(makeThemed(container.id, 0), at || nextFreeOrigin([]));
       container.children = [element];
-      return { sections: insertContainer(sections, target.parentId, container, index), selectId: element.id, selectKind: 'element' };
+      return { sections: growSurfacesToFit(insertContainer(sections, target.parentId, container, index)), selectId: element.id, selectKind: 'element' };
     }
     if (target.parentKind === 'page') {
-      const section = createCanvasSectionWithCatalog(page.id, catalogId, index);
+      const rawSection = createCanvasSectionWithCatalog(page.id, catalogId, index);
+      const section: CanvasSection = {
+        ...rawSection,
+        children: rawSection.children.map((c) => ({
+          ...c,
+          children: c.children.map((el) => applyPageThemeToElement(el, page.globalStyles)),
+        })),
+      };
       const elementId = section.children[0]?.children[0]?.id;
-      return { sections: insertSectionReplacingEmpty(sections, section, index), selectId: elementId || section.id, selectKind: elementId ? 'element' : 'section' };
+      return { sections: growSurfacesToFit(insertSectionReplacingEmpty(sections, section, index)), selectId: elementId || section.id, selectKind: elementId ? 'element' : 'section' };
     }
     return addElementToPage(page, null, item.elementType, catalogId);
   }

@@ -15,7 +15,7 @@ export const CanvasElementRenderer = memo(function CanvasElementRenderer({
   css: CSSProperties;
   editing?: boolean;
   editingCanvas?: boolean;
-  onSaveText?: (html: string) => void;
+  onSaveText?: (html: string, historyGroup?: string) => void;
   onCancelEdit?: () => void;
 }) {
   return (

@@ -224,6 +224,48 @@ export function nextFreeOrigin(
   return { x: baseOrigin.x, y: Math.round(bottom) };
 }
 
+export function resolveNonOverlappingOrigin(
+  candidate: { x: number; y: number; width: number; height: number },
+  siblings: Array<{
+    type?: string;
+    styles?: { left?: string; top?: string; width?: string; height?: string; minHeight?: string; fontSize?: string; lineHeight?: string; position?: string };
+    content?: Record<string, unknown>;
+    properties?: Record<string, unknown>;
+  }>,
+  gap = 20
+): { x: number; y: number } {
+  let y = Math.round(candidate.y);
+  const x = Math.round(candidate.x);
+  const width = Math.max(32, candidate.width);
+  const height = Math.max(32, candidate.height);
+
+  const boxes = siblings
+    .filter((s) => isFreePositioned(s))
+    .map((s) => {
+      const pos = getFreePosition(s);
+      const w = pos.width || px(s.styles?.width) || 320;
+      const h = estimatedElementHeight(s);
+      return { x: pos.x, y: pos.y, right: pos.x + w, bottom: pos.y + h };
+    });
+
+  let shifted = true;
+  let guard = 0;
+  while (shifted && guard < 30) {
+    shifted = false;
+    guard++;
+    for (const box of boxes) {
+      const horizOverlap = x < box.right - 2 && box.x < x + width - 2;
+      const vertOverlap = y < box.bottom - 2 && box.y < y + height - 2;
+      if (horizOverlap && vertOverlap) {
+        y = Math.round(box.bottom + gap);
+        shifted = true;
+        break;
+      }
+    }
+  }
+  return { x, y };
+}
+
 export function computeCanvasSectionMinHeight(baseMinH: number, requiredMinH: number): number {
   return Math.max(baseMinH || 0, requiredMinH || 0, MIN_SECTION_HEIGHT);
 }

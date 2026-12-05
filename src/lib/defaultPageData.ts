@@ -24,7 +24,7 @@ export const createDefaultHeroSection = (variant = 'split') => ({
     backgroundGradient: variant === 'gradient' ? 'linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%)' : null,
     useGradient: variant === 'gradient',
     padding: variant === 'minimal' ? '15px 0' : '15px 0',
-    minHeight: variant === 'minimal' ? '60vh' : '90vh',
+    minHeight: variant === 'minimal' ? '360px' : '480px',
   },
   content: {
     headline: 'Build Beautiful Websites Without Code',
@@ -525,7 +525,7 @@ export const createDefaultFooter = () => ({
   copyright: '© 2024 Web Studio. All rights reserved.',
   styles: {
     backgroundColor: '#0f172a',
-    textColor: '#94a3b8',
+    textColor: '#e2e8f0',
   },
 });
 

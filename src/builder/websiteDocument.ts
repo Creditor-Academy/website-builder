@@ -32,8 +32,24 @@ export function mapWebsiteStatus(status: unknown): WebsiteStatus {
 }
 
 export function isRevisionConflict(error: unknown): boolean {
-  if (!error || typeof error !== 'object' || !('response' in error)) return false;
-  return (error as { response?: { status?: number } }).response?.status === 409;
+  if (!error || typeof error !== 'object') return false;
+  if ('code' in error && (error as { code?: string }).code === 'REVISION_CONFLICT') return true;
+  if ('response' in error) {
+    return (error as { response?: { status?: number } }).response?.status === 409;
+  }
+  return false;
+}
+
+export class RevisionConflictError extends Error {
+  readonly status = 409;
+  readonly code = 'REVISION_CONFLICT';
+  readonly cause?: unknown;
+
+  constructor(message = 'This website was changed elsewhere. Reload to get the latest version before saving.', cause?: unknown) {
+    super(message);
+    this.name = 'RevisionConflictError';
+    this.cause = cause;
+  }
 }
 
 export function mapWebsitePages(rawPages: unknown): any[] {
@@ -103,23 +119,51 @@ export function mapWebsiteFromApi(raw: any, existing?: WebsiteRecord | null): We
   };
 }
 
+export function extractWebsiteFromResponse(payload: unknown): Record<string, any> | null {
+  if (!payload || typeof payload !== 'object') return null;
+  const root = payload as Record<string, any>;
+  const nestedData = root.data && typeof root.data === 'object' ? (root.data as Record<string, any>) : null;
+  if (nestedData?.website && typeof nestedData.website === 'object') {
+    return nestedData.website as Record<string, any>;
+  }
+  if (root.website && typeof root.website === 'object') {
+    return root.website as Record<string, any>;
+  }
+  if (nestedData && ('id' in nestedData || 'revision' in nestedData || 'content' in nestedData)) {
+    return nestedData;
+  }
+  if ('id' in root || 'revision' in root || 'content' in root) {
+    return root;
+  }
+  return null;
+}
+
 export function revisionFromSaveResponse(response: any, fallback?: number): number | undefined {
-  const website = response?.data?.website || response?.data;
+  const website = extractWebsiteFromResponse(response?.data);
   if (typeof website?.revision === 'number') return website.revision;
   if (typeof fallback === 'number') return fallback + 1;
   return undefined;
 }
 
-export async function patchWebsiteDocument(id: string, payload: Record<string, unknown>) {
+export interface PatchWebsiteOptions {
+  /** Returns the latest revision already committed by this tab's own serialized saves. */
+  expectedOwnRevision?: () => number | undefined;
+}
+
+export async function patchWebsiteDocument(
+  id: string,
+  payload: Record<string, unknown>,
+  options?: PatchWebsiteOptions
+) {
   try {
     return await websiteApi.updateWebsite(id, payload);
   } catch (error) {
     if (!isRevisionConflict(error)) throw error;
-    const latest = await websiteApi.getWebsiteById(id);
-    const website = latest.data?.website || latest.data;
-    return websiteApi.updateWebsite(id, {
-      ...payload,
-      revision: website?.revision,
-    });
+    const sentRevision = typeof payload.revision === 'number' ? payload.revision : undefined;
+    const ownRevision = options?.expectedOwnRevision?.();
+    if (typeof ownRevision === 'number' && (sentRevision === undefined || ownRevision > sentRevision)) {
+      return websiteApi.updateWebsite(id, { ...payload, revision: ownRevision });
+    }
+    throw new RevisionConflictError(undefined, error);
   }
 }

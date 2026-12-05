@@ -371,28 +371,34 @@ function InlineTextEditor({
   html: string;
   tag: 'p' | 'h1' | 'h2' | 'h3' | 'span';
   css: CSSProperties;
-  onSave: (next: string) => void;
+  onSave: (next: string, historyGroup?: string) => void;
   onCancel: () => void;
 }) {
   const ref = useRef<HTMLElement>(null);
   const initialRef = useRef(html);
+  const initializedRef = useRef(false);
+  const sessionKeyRef = useRef(`text-edit-${Math.random().toString(36).slice(2)}`);
 
   useEffect(() => {
     const node = ref.current;
     if (!node) return;
+    if (initializedRef.current && document.activeElement === node) return;
     const sanitized = sanitizeHTML(html);
-    if (node.innerHTML === sanitized) return;
+    if (initializedRef.current && node.innerHTML === sanitized) return;
     node.innerHTML = sanitized;
-    node.focus();
-    const selection = window.getSelection();
-    const range = document.createRange();
-    range.selectNodeContents(node);
-    range.collapse(false);
-    selection?.removeAllRanges();
-    selection?.addRange(range);
+    if (!initializedRef.current) {
+      initializedRef.current = true;
+      node.focus();
+      const selection = window.getSelection();
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      range.collapse(false);
+      selection?.removeAllRanges();
+      selection?.addRange(range);
+    }
   }, [html]);
 
-  const commit = (value: string) => onSave(sanitizeHTML(value));
+  const commit = (value: string) => onSave(sanitizeHTML(value), sessionKeyRef.current);
 
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     if (event.key === 'Escape') {
@@ -423,7 +429,9 @@ function InlineTextEditor({
       }}
       onBlur={(event) => {
         const next = ref.current?.innerHTML || initialRef.current;
-        commit(next);
+        if (next !== initialRef.current) {
+          commit(next);
+        }
         const related = (event.relatedTarget || document.activeElement) as HTMLElement | null;
         const isToolbar = Boolean(
           related?.closest(
@@ -452,7 +460,7 @@ export const CanvasElementView = memo(function CanvasElementView({
   css: CSSProperties;
   editing?: boolean;
   editingCanvas?: boolean;
-  onSaveText?: (html: string) => void;
+  onSaveText?: (html: string, historyGroup?: string) => void;
   onCancelEdit?: () => void;
 }) {
   switch (element.type) {
@@ -482,8 +490,8 @@ export const CanvasElementView = memo(function CanvasElementView({
           href={String(element.content.href || '#')}
           target={String(element.content.target || '_self')}
           onClick={(event) => event.preventDefault()}
-          style={css}
-          className="inline-flex no-underline"
+          style={{ ...css, whiteSpace: css.whiteSpace || 'nowrap' }}
+          className="inline-flex items-center justify-center whitespace-nowrap no-underline"
         >
           {String(element.content.label || 'Button')}
         </a>
