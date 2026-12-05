@@ -110,6 +110,11 @@ export function PublishDialog({ open, onOpenChange, websiteId }) {
 
     try {
       await flushSaveActiveWebsite?.();
+      if (useBuilderStore.getState().editor.saveStatus === 'error') {
+        setPublishStatus('error');
+        setErrorMessage('Could not save your latest changes before publishing. Please resolve the save error and try again.');
+        return;
+      }
       const response = await publishService.publishWebsite({
         websiteId,
         subdomain: subdomain || undefined,

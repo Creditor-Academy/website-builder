@@ -77,7 +77,7 @@ export { USE_WEBSITE_API };
 
 let _saveTimer: ReturnType<typeof setTimeout> | null = null;
 const _inFlightSaves = new Map<string, Promise<void>>();
-const _queuedSaveIds = new Set<string>();
+const _queuedSavePromises = new Map<string, Promise<void>>();
 const SAVE_DEBOUNCE_MS = 800;
 const MAX_HISTORY = 50;
 
@@ -741,23 +741,23 @@ const useBuilderStore = create<BuilderStore>()(
                 };
 
                 if (_inFlightSaves.has(activeId)) {
-                    const alreadyQueued = _queuedSaveIds.has(activeId);
-                    _queuedSaveIds.add(activeId);
-                    await _inFlightSaves.get(activeId);
-                    if (alreadyQueued || !_queuedSaveIds.has(activeId)) return;
+                    const existingQueued = _queuedSavePromises.get(activeId);
+                    if (existingQueued) {
+                        await existingQueued;
+                        return;
+                    }
+                    const queuedPromise = runSerializedSave(activeId, async () => {
+                        _queuedSavePromises.delete(activeId);
+                        await performSave();
+                    });
+                    _queuedSavePromises.set(activeId, queuedPromise);
+                    await queuedPromise;
+                    return;
                 }
 
                 await runSerializedSave(activeId, async () => {
-                    _queuedSaveIds.delete(activeId);
                     await performSave();
                 });
-
-                if (_queuedSaveIds.has(activeId)) {
-                    await runSerializedSave(activeId, async () => {
-                        _queuedSaveIds.delete(activeId);
-                        await performSave();
-                    });
-                }
             },
 
             saveActiveWebsite: async () => {
