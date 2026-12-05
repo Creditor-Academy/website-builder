@@ -24,7 +24,7 @@ export const createDefaultHeroSection = (variant = 'split') => ({
     backgroundGradient: variant === 'gradient' ? 'linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%)' : null,
     useGradient: variant === 'gradient',
     padding: variant === 'minimal' ? '15px 0' : '15px 0',
-    minHeight: variant === 'minimal' ? '60vh' : '90vh',
+    minHeight: variant === 'minimal' ? '360px' : '480px',
   },
   content: {
     headline: 'Build Beautiful Websites Without Code',
@@ -525,7 +525,7 @@ export const createDefaultFooter = () => ({
   copyright: '© 2024 Web Studio. All rights reserved.',
   styles: {
     backgroundColor: '#0f172a',
-    textColor: '#94a3b8',
+    textColor: '#e2e8f0',
   },
 });
 
@@ -1027,11 +1027,135 @@ export const getBlankPage = () => ({
     title: 'Home',
     description: '',
   },
-  navbar: createDefaultNavbar(),
+  navbar: null,
   sections: [],
   footer: null,
   globalStyles: { ...DEFAULT_GLOBAL_STYLES },
 });
+
+const cloneJson = <T>(value: T): T =>
+  value == null ? value : (JSON.parse(JSON.stringify(value)) as T);
+
+export const normalizeInternalSlug = (href?: string): string | null => {
+  const raw = String(href || '').trim();
+  if (!raw || raw.startsWith('#') || /^(https?:|mailto:|tel:)/i.test(raw)) return null;
+  const path = raw.split(/[?#]/)[0].trim();
+  if (!path || path === '/') return '/';
+  const normalized = (path.startsWith('/') ? path : `/${path}`).replace(/\/+$/, '');
+  return normalized.toLowerCase() || '/';
+};
+
+export const createPageForSlug = (
+  slugInput: string,
+  label?: string,
+  chrome?: { navbar?: any; footer?: any; globalStyles?: any }
+) => {
+  const slug = normalizeInternalSlug(slugInput) || `/${String(label || 'page').trim().toLowerCase().replace(/\s+/g, '-')}`;
+  let base: any;
+  switch (slug) {
+    case '/features': base = createFeaturesPage(); break;
+    case '/services': base = createServicesPage(); break;
+    case '/pricing': base = createPricingPage(); break;
+    case '/contact': base = createContactPage(); break;
+    case '/start': base = createStartPage(); break;
+    case '/templates': base = createTemplatesPage(); break;
+    case '/about': base = createAboutPage(); break;
+    case '/blog': base = createBlogPage(); break;
+    case '/careers': base = createCareersPage(); break;
+    case '/help': base = createHelpPage(); break;
+    case '/status': base = createStatusPage(); break;
+    case '/privacy': base = createPrivacyPolicyPage(); break;
+    case '/terms': base = createTermsOfServicePage(); break;
+    default: {
+      const cleanName = String(label || slug.replace(/^\//, '').replace(/-/g, ' ') || 'New Page').trim();
+      const title = cleanName.charAt(0).toUpperCase() + cleanName.slice(1);
+      base = {
+        id: uuidv4(),
+        name: title,
+        slug,
+        meta: { title, description: '' },
+        navbar: createDefaultNavbar(),
+        sections: [
+          {
+            ...createDefaultHeroSection('minimal'),
+            content: {
+              ...createDefaultHeroSection('minimal').content,
+              headline: title,
+              subheadline: `Learn more about ${title.toLowerCase()} and how we can help.`,
+            },
+          },
+          createDefaultCTASection(),
+        ],
+        footer: createDefaultFooter(),
+        globalStyles: { ...DEFAULT_GLOBAL_STYLES },
+      };
+    }
+  }
+
+  return {
+    ...base,
+    slug,
+    name: label?.trim() || base.name,
+    meta: {
+      ...(base.meta || { title: label?.trim() || base.name, description: '' }),
+      title: base.meta?.title || label?.trim() || base.name,
+      description: base.meta?.description || '',
+    },
+    ...(chrome && 'navbar' in chrome ? { navbar: cloneJson(chrome.navbar) } : {}),
+    ...(chrome && 'footer' in chrome ? { footer: cloneJson(chrome.footer) } : {}),
+    ...(chrome?.globalStyles ? { globalStyles: cloneJson(chrome.globalStyles) } : {}),
+    ...(base.globalStyles ? {} : { globalStyles: { ...DEFAULT_GLOBAL_STYLES } }),
+  };
+};
+
+export const getMissingNavLinkedSlugs = (
+  pages: Array<{ slug: string; navbar?: { links?: Array<{ href?: string }> } | null }>
+): string[] => {
+  if (!Array.isArray(pages) || pages.length === 0) return [];
+  const existingSlugs = new Set(
+    pages.map((p) => normalizeInternalSlug(p.slug)).filter((s): s is string => Boolean(s))
+  );
+  const missing: string[] = [];
+  for (const page of pages) {
+    const links = Array.isArray(page.navbar?.links) ? page.navbar.links : [];
+    for (const link of links) {
+      const slug = normalizeInternalSlug(link?.href);
+      if (!slug || slug === '/' || existingSlugs.has(slug)) continue;
+      existingSlugs.add(slug);
+      missing.push(slug);
+    }
+  }
+  return missing;
+};
+
+export const ensureNavLinkedPages = <T extends { id: string; slug: string; navbar?: any; footer?: any; globalStyles?: any }>(
+  pages: T[]
+): T[] => {
+  if (!Array.isArray(pages) || pages.length === 0) return pages;
+  const existingSlugs = new Set(
+    pages.map((p) => normalizeInternalSlug(p.slug)).filter((s): s is string => Boolean(s))
+  );
+  const templatePage = pages.find((p) => normalizeInternalSlug(p.slug) === '/') || pages[0];
+  const added: T[] = [];
+
+  for (const page of pages) {
+    const links = Array.isArray(page.navbar?.links) ? page.navbar.links : [];
+    for (const link of links) {
+      const slug = normalizeInternalSlug(link?.href);
+      if (!slug || slug === '/' || existingSlugs.has(slug)) continue;
+      existingSlugs.add(slug);
+      added.push(
+        createPageForSlug(slug, link?.label, {
+          navbar: templatePage.navbar ?? null,
+          footer: templatePage.footer ?? null,
+          globalStyles: templatePage.globalStyles,
+        }) as T
+      );
+    }
+  }
+
+  return added.length > 0 ? [...pages, ...added] : pages;
+};
 
 export const getDefaultPage = () => ({ 
   id: uuidv4(),

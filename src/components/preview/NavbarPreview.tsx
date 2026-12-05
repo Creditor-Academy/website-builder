@@ -2,6 +2,7 @@ import React, { useLayoutEffect, useRef, useState } from 'react';
 import { ArrowUpRight, X } from 'lucide-react';
 import { useBuilder } from '@/contexts/BuilderContext';
 import useBuilderStore from '@/store/useBuilderStore';
+import { createPageForSlug } from '@/lib/defaultPageData';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -332,7 +333,13 @@ export function NavbarPreview({
       setPendingLink(null);
       return;
     }
-    createPage({ name, slug, sections: [] });
+    const activePage = useBuilderStore.getState().getActivePage();
+    const nextPage = createPageForSlug(slug, name, {
+      navbar: activePage?.navbar ?? config ?? null,
+      footer: activePage?.footer ?? null,
+      globalStyles: activePage?.globalStyles,
+    });
+    createPage(nextPage);
     openPagesSidebar();
     setPendingLink(null);
     setMobileMenuOpen(false);
