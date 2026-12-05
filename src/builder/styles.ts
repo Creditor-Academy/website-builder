@@ -35,6 +35,7 @@ const STYLE_TO_CSS: Record<keyof CanvasStyles, string> = {
   lineHeight: 'lineHeight',
   letterSpacing: 'letterSpacing',
   textAlign: 'textAlign',
+  whiteSpace: 'whiteSpace',
   borderWidth: 'borderWidth',
   borderStyle: 'borderStyle',
   borderColor: 'borderColor',
@@ -66,11 +67,15 @@ export function resolveStyles(
 
   const isAbsolute = (override.position || base.position) === 'absolute';
   if (isAbsolute) {
+    const gutter = device === 'mobile' ? 16 : 24;
+    const maxFitWidth = Math.max(120, targetWidth - gutter * 2);
+
     if (override.width === undefined && base.width) {
       const parsedWidth = parseFloat(String(base.width));
       if (Number.isFinite(parsedWidth) && String(base.width).endsWith('px')) {
-        const scaledWidth = Math.min(targetWidth - 24, Math.max(32, Math.round(parsedWidth * scaleRatio)));
-        merged.width = `${scaledWidth}px`;
+        // Keep compact controls (buttons/icons) readable instead of squashing to 30% width
+        const fittedWidth = parsedWidth <= maxFitWidth ? Math.round(parsedWidth) : maxFitWidth;
+        merged.width = `${fittedWidth}px`;
       }
     }
 
@@ -78,21 +83,20 @@ export function resolveStyles(
       const parsedLeft = parseFloat(String(base.left));
       if (Number.isFinite(parsedLeft) && String(base.left).endsWith('px')) {
         const currentWidth = parseFloat(String(merged.width || base.width || 0)) || 0;
-        let scaledLeft = Math.round(parsedLeft * scaleRatio);
+        let scaledLeft = parsedLeft <= maxFitWidth ? Math.round(parsedLeft) : Math.round(parsedLeft * scaleRatio);
         if (currentWidth > 0 && currentWidth < targetWidth) {
-          scaledLeft = Math.max(8, Math.min(scaledLeft, targetWidth - currentWidth - 8));
-        } else if (scaledLeft > targetWidth - 24) {
-          scaledLeft = Math.max(8, targetWidth - 40);
+          scaledLeft = Math.max(gutter, Math.min(scaledLeft, targetWidth - currentWidth - gutter));
+        } else if (scaledLeft > targetWidth - gutter * 2) {
+          scaledLeft = gutter;
         }
         merged.left = `${scaledLeft}px`;
       }
     }
 
-    if (override.top === undefined && base.top !== undefined) {
-      const parsedTop = parseFloat(String(base.top));
-      if (Number.isFinite(parsedTop) && String(base.top).endsWith('px')) {
-        merged.top = `${Math.round(parsedTop * (device === 'mobile' ? 0.85 : 0.95))}px`;
-      }
+    if (override.height === undefined && base.height && base.fontSize && !base.objectFit) {
+      // Allow un-overridden text blocks to expand naturally on smaller viewports instead of clipping/overlapping
+      merged.minHeight = String(base.height);
+      merged.height = 'auto';
     }
 
     merged.maxWidth = '100%';
