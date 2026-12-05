@@ -334,12 +334,14 @@ export function NavbarPreview({
       return;
     }
     const activePage = useBuilderStore.getState().getActivePage();
-    const nextPage = createPageForSlug(slug, name, {
+    createPage({
+      name,
+      slug,
+      sections: [],
       navbar: activePage?.navbar ?? config ?? null,
       footer: activePage?.footer ?? null,
       globalStyles: activePage?.globalStyles,
     });
-    createPage(nextPage);
     openPagesSidebar();
     setPendingLink(null);
     setMobileMenuOpen(false);

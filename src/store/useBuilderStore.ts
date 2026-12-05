@@ -944,15 +944,30 @@ const useBuilderStore = create<BuilderStore>()(
                 const newPages = website.pages
                     .filter((p) => p.id !== pageId)
                     .map((p) => {
-                        if (!deletedSlug || !Array.isArray(p.navbar?.links)) return p;
-                        return {
-                            ...p,
-                            navbar: {
+                        if (!deletedSlug) return p;
+                        const nextNavbar = Array.isArray(p.navbar?.links)
+                            ? {
                                 ...p.navbar,
                                 links: p.navbar.links.filter(
                                     (l: any) => normalizeInternalSlug(l?.href || l?.url) !== deletedSlug
                                 ),
-                            },
+                            }
+                            : p.navbar;
+                        const nextFooter = Array.isArray(p.footer?.columns)
+                            ? {
+                                ...p.footer,
+                                columns: p.footer.columns.map((col: any) => ({
+                                    ...col,
+                                    links: Array.isArray(col.links)
+                                        ? col.links.filter((l: any) => normalizeInternalSlug(l?.href || l?.url) !== deletedSlug)
+                                        : col.links,
+                                })),
+                            }
+                            : p.footer;
+                        return {
+                            ...p,
+                            navbar: nextNavbar,
+                            footer: nextFooter,
                         };
                     });
                 const nextActiveId = get().activePageId === pageId || website.activePageId === pageId

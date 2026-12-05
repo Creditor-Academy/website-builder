@@ -1,8 +1,18 @@
-import React from "react";
+import React, { useState } from "react";
 import { useNavigate } from 'react-router-dom';
 import { useBuilder } from '@/contexts/BuilderContext';
 import useBuilderStore from '@/store/useBuilderStore';
-import { createPageForSlug, createPrivacyPolicyPage, createTermsOfServicePage } from '@/lib/defaultPageData';
+import { createPrivacyPolicyPage, createTermsOfServicePage } from '@/lib/defaultPageData';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import {
   Facebook, Twitter, Instagram, Linkedin, Youtube,
   Github, Mail, Phone, MapPin, Globe, MessageCircle,
@@ -215,6 +225,7 @@ export function FooterPreview({ config: rawConfig, isEditing, onUpdate }) {
   const navigate = useNavigate();
   const { updatePageName, pages, setActivePage, createPage, state } = useBuilder();
   const { editor } = state;
+  const [pendingFooterLink, setPendingFooterLink] = useState<{ label?: string; href?: string } | null>(null);
 
   if (!rawConfig) return null;
   const config = {
@@ -249,14 +260,7 @@ export function FooterPreview({ config: rawConfig, isEditing, onUpdate }) {
         setActivePage(target.id);
         return;
       }
-      const activePage = useBuilderStore.getState().getActivePage();
-      createPage(
-        createPageForSlug(slug, label, {
-          navbar: activePage?.navbar ?? null,
-          footer: activePage?.footer ?? config ?? null,
-          globalStyles: activePage?.globalStyles,
-        })
-      );
+      setPendingFooterLink({ href: slug, label });
     };
 
     // If in preview mode, handle navigation differently
@@ -331,10 +335,54 @@ export function FooterPreview({ config: rawConfig, isEditing, onUpdate }) {
     }
   };
 
+  const confirmCreateFooterPage = () => {
+    if (!pendingFooterLink?.href) return;
+    const slug = pendingFooterLink.href;
+    const name = String(pendingFooterLink.label || slug.replace(/^\//, '') || 'New Page').trim();
+    const existing = pages.find((p) => p.slug === slug);
+    if (existing) {
+      setActivePage(existing.id);
+      setPendingFooterLink(null);
+      return;
+    }
+    const activePage = useBuilderStore.getState().getActivePage();
+    createPage({
+      name,
+      slug,
+      sections: [],
+      navbar: activePage?.navbar ?? null,
+      footer: activePage?.footer ?? config ?? null,
+      globalStyles: activePage?.globalStyles,
+    });
+    setPendingFooterLink(null);
+  };
+
+  const pendingFooterDialog = (
+    <AlertDialog open={Boolean(pendingFooterLink)} onOpenChange={(open) => { if (!open) setPendingFooterLink(null); }}>
+      <AlertDialogContent className="max-w-md rounded-2xl">
+        <AlertDialogHeader>
+          <AlertDialogTitle>Create this page?</AlertDialogTitle>
+          <AlertDialogDescription>
+            {pendingFooterLink
+              ? `"${pendingFooterLink.label || pendingFooterLink.href}" is not in this site yet. Create an empty page and open it?`
+              : 'This page is not in this site yet. Create an empty page and open it?'}
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogAction onClick={confirmCreateFooterPage}>
+            Create page
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+
   const variant = String(config.style || 'columns');
   const variantLayouts = new Set(['minimal', 'centered', 'newsletter', 'contact', 'mega', 'band']);
   if (variantLayouts.has(variant)) {
     return (
+      <>
       <FooterEditRoot isEditing={Boolean(isEditing)} onUpdate={onUpdate} placements={config.placements}>
       <footer
         data-footer-root=""
@@ -358,10 +406,13 @@ export function FooterPreview({ config: rawConfig, isEditing, onUpdate }) {
         />
       </footer>
       </FooterEditRoot>
+      {pendingFooterDialog}
+      </>
     );
   }
 
   return (
+    <>
     <FooterEditRoot isEditing={Boolean(isEditing)} onUpdate={onUpdate} placements={config.placements}>
     <footer
       data-footer-root=""
@@ -573,6 +624,8 @@ export function FooterPreview({ config: rawConfig, isEditing, onUpdate }) {
       </div>
     </footer>
     </FooterEditRoot>
+    {pendingFooterDialog}
+    </>
   );
 }
 
