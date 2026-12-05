@@ -51,15 +51,15 @@ function Group({ title, children, defaultOpen = true }: { title: string; childre
   );
 }
 
-function validateHttpsUrl(raw: string): string | null {
+function parseHttpsUrl(raw: string): { normalized: string | null; error: string | null } {
   const trimmed = raw.trim();
-  if (!trimmed) return null;
+  if (!trimmed) return { normalized: '', error: null };
   try {
     const parsed = new URL(trimmed);
-    if (parsed.protocol !== 'https:') return 'URL must start with https://';
-    return null;
+    if (parsed.protocol !== 'https:') return { normalized: null, error: 'URL must start with https://' };
+    return { normalized: parsed.toString(), error: null };
   } catch {
-    return 'Enter a valid https:// URL';
+    return { normalized: null, error: 'Enter a valid https:// URL' };
   }
 }
 
@@ -76,9 +76,11 @@ function HttpsSeoUrlField({
 }) {
   const [draft, setDraft] = useState(value);
   useEffect(() => {
-    setDraft(value);
+    if (parseHttpsUrl(draft).normalized !== value) {
+      setDraft(value);
+    }
   }, [value]);
-  const error = validateHttpsUrl(draft);
+  const { error } = parseHttpsUrl(draft);
 
   return (
     <Field label={label}>
@@ -89,12 +91,9 @@ function HttpsSeoUrlField({
         onChange={(event) => {
           const next = event.target.value;
           setDraft(next);
-          if (!next.trim()) {
-            onCommit('');
-            return;
-          }
-          if (!validateHttpsUrl(next)) {
-            onCommit(next.trim());
+          const { normalized } = parseHttpsUrl(next);
+          if (normalized !== null) {
+            onCommit(normalized);
           }
         }}
       />
@@ -247,7 +246,7 @@ export function CanvasProperties() {
               placeholder="https://example.com/og-image.jpg"
               onCommit={(next) => updatePageSEO(page.id, { ogImage: next })}
             />
-            {meta.ogImage && !validateHttpsUrl(meta.ogImage) ? (
+            {meta.ogImage && !parseHttpsUrl(meta.ogImage).error ? (
               <div className="overflow-hidden rounded-lg border border-slate-200 bg-slate-50">
                 <img
                   src={meta.ogImage}
