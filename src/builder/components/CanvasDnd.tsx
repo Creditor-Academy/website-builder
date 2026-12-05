@@ -22,7 +22,10 @@ import { findNode, isFreePositioned } from '@/builder/tree';
 import { normalizePageSections } from '@/builder/adapter';
 import { parseDragId, resolveDropAction, type BuilderDragData, type CanvasDragData, type PaletteDragData } from '@/builder/dnd';
 import { calculateDropPosition, calculatedDropToTarget, canDrop, closestSibling, indexAlongAxis, refineElementDrop, sameCalculatedDrop, sortCanvasCollisions, type CalculatedDrop, type DropOver, type DropSource, type SiblingRect } from '@/builder/canvas/drop';
-import { clientPointInElement } from '@/builder/canvas/coordinates';
+import { clientPointInElement, overlaySpaceFromElements, parentLocalToOverlay, rectToParentLocal } from '@/builder/canvas/coordinates';
+import { computeAlignmentGuides, type AlignmentGuide, type GuideBox } from '@/builder/canvas/guides';
+import { defaultFreeSize, estimatedElementHeight } from '@/builder/freeMove';
+import { createElementByCatalog } from '@/builder/defaults';
 import { CanvasDndContext, type CanvasDndState } from './CanvasDndContext';
 
 function descendantNodeIds(nodeId?: string): Set<string> {
@@ -226,10 +229,80 @@ function finalizeDrop(pointer: { x: number; y: number }, over: DropOver, source:
   return calculated;
 }
 
+function targetContainerElement(dropTarget: { parentKind?: string; parentId?: string } | null): HTMLElement | null {
+  if (!dropTarget) return null;
+  if (dropTarget.parentKind === 'container' && dropTarget.parentId) {
+    return document.querySelector(`[data-canvas-node="${dropTarget.parentId}"]`) as HTMLElement | null;
+  }
+  if (dropTarget.parentKind === 'section' && dropTarget.parentId) {
+    return document.querySelector(`[data-canvas-node="${dropTarget.parentId}"] [data-canvas-kind="container"]`) as HTMLElement | null;
+  }
+  return null;
+}
+
+function computePaletteSnap(
+  item: PaletteDragData,
+  dropTarget: { parentKind?: string; parentId?: string } | null,
+  pointer: { x: number; y: number } | null,
+  zoom: number
+): { at?: { x: number; y: number }; guides: AlignmentGuide[] } {
+  if (!pointer || item.itemKind !== 'element' || !item.elementType) return { guides: [] };
+  const containerEl = targetContainerElement(dropTarget);
+  if (!containerEl) return { guides: [] };
+  const rawAt = clientPointInElement(pointer.x, pointer.y, containerEl, zoom);
+  const sample = createElementByCatalog(item.catalogId || item.elementType, containerEl.dataset.canvasNode || 'box', 0);
+  const size = defaultFreeSize(sample);
+  const width = parseFloat(String(size.width || 480)) || 480;
+  const height = estimatedElementHeight({ ...sample, styles: { ...sample.styles, ...(size.height ? { height: size.height } : {}) } });
+
+  const siblings: GuideBox[] = Array.from(containerEl.querySelectorAll('[data-canvas-kind="element"]')).map((node) => {
+    const el = node as HTMLElement;
+    return {
+      id: el.dataset.canvasNode || '',
+      x: el.offsetLeft,
+      y: el.offsetTop,
+      width: el.offsetWidth,
+      height: el.offsetHeight,
+    };
+  });
+  const containerBox: GuideBox = {
+    id: containerEl.dataset.canvasNode || 'container',
+    x: 0,
+    y: 0,
+    width: containerEl.clientWidth,
+    height: containerEl.clientHeight,
+  };
+  const pageRoot = document.getElementById('canvas-root');
+  const overlayEl = pageRoot?.parentElement?.querySelector('[class*="z-50"][class*="inset-0"]') as HTMLElement | null;
+  const space = overlayEl ? overlaySpaceFromElements(containerEl, overlayEl) : null;
+  const pageBox =
+    pageRoot && space
+      ? { id: 'canvas-root', ...rectToParentLocal(pageRoot.getBoundingClientRect(), space.parent) }
+      : null;
+
+  const snapped = computeAlignmentGuides(
+    { id: 'palette-preview', x: rawAt.x, y: rawAt.y, width, height },
+    pageBox ? [...siblings, containerBox] : siblings,
+    pageBox || containerBox,
+    { snapToGrid: true, grid: 8 }
+  );
+  const guides = space
+    ? snapped.guides.map((guide) => ({
+        ...guide,
+        position: parentLocalToOverlay(guide.position, guide.axis, space),
+      }))
+    : snapped.guides.map((guide) => ({
+        ...guide,
+        position: guide.position * ((zoom || 100) / 100),
+      }));
+  return { at: { x: snapped.x, y: snapped.y }, guides };
+}
+
 export function CanvasDndProvider({ children }: { children: ReactNode }) {
   const [active, setActive] = useState<BuilderDragData | null>(null);
   const [dropIndicator, setDropIndicator] = useState<CalculatedDrop | null>(null);
   const [dropValid, setDropValid] = useState(true);
+  const [dropGuides, setDropGuides] = useState<AlignmentGuide[]>([]);
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 180, tolerance: 6 } }),
@@ -237,12 +310,13 @@ export function CanvasDndProvider({ children }: { children: ReactNode }) {
   );
 
   const value = useMemo<CanvasDndState>(
-    () => ({ isDragging: Boolean(active), active, dropIndicator, dropValid }),
-    [active, dropIndicator, dropValid]
+    () => ({ isDragging: Boolean(active), active, dropIndicator, dropValid, dropGuides }),
+    [active, dropIndicator, dropValid, dropGuides]
   );
 
   const handleDragStart = (event: DragStartEvent) => {
     setActive((event.active.data.current || null) as BuilderDragData | null);
+    setDropGuides([]);
     useBuilderStore.getState().setEditorState({ isDragging: true });
   };
 
@@ -255,6 +329,7 @@ export function CanvasDndProvider({ children }: { children: ReactNode }) {
     if (!pointer || !source || !over || !page) {
       setDropIndicator(null);
       setDropValid(true);
+      setDropGuides([]);
       return;
     }
     const sections = normalizePageSections(page.sections, page.id);
@@ -262,11 +337,25 @@ export function CanvasDndProvider({ children }: { children: ReactNode }) {
     if (!calculated) {
       setDropIndicator(null);
       setDropValid(true);
+      setDropGuides([]);
       return;
     }
     const valid = canDrop(sections, source, calculated);
     setDropValid(valid);
     setDropIndicator((current) => (sameCalculatedDrop(current, calculated) ? current : calculated));
+    const activeData = (event.active.data.current || active) as BuilderDragData | null;
+    if (valid && activeData && 'itemKind' in activeData) {
+      const target = calculatedDropToTarget(calculated);
+      const { guides } = computePaletteSnap(
+        activeData as PaletteDragData,
+        target,
+        pointer,
+        useBuilderStore.getState().editor.zoom || 100
+      );
+      setDropGuides(guides);
+    } else {
+      setDropGuides([]);
+    }
   };
 
   const handleDragEnd = (event: DragEndEvent) => {
@@ -282,6 +371,7 @@ export function CanvasDndProvider({ children }: { children: ReactNode }) {
     setActive(null);
     setDropIndicator(null);
     setDropValid(true);
+    setDropGuides([]);
     store.setEditorState({ isDragging: false });
     if (!page) return;
 
@@ -347,22 +437,15 @@ export function CanvasDndProvider({ children }: { children: ReactNode }) {
         return;
       }
       const dropTarget = action.target || target;
-      const pointer = pointerFromEvent(event);
+      const pointerNow = pointerFromEvent(event);
       const zoom = store.editor.zoom || 100;
-      const containerId =
-        dropTarget?.parentKind === 'container'
-          ? dropTarget.parentId
-          : (document.querySelector(`[data-canvas-kind="container"]`) as HTMLElement | null)?.dataset.canvasNode;
-      const containerEl = containerId
-        ? (document.querySelector(`[data-canvas-node="${containerId}"]`) as HTMLElement | null)
-        : null;
-      const at =
-        pointer && containerEl ? clientPointInElement(pointer.x, pointer.y, containerEl, zoom) : undefined;
+      const paletteItem = {
+        ...action.item,
+        catalogId: catalog?.id || action.item.catalogId,
+      };
+      const { at } = computePaletteSnap(paletteItem, dropTarget, pointerNow, zoom);
       store.addPaletteItem(
-        {
-          ...action.item,
-          catalogId: catalog?.id || action.item.catalogId,
-        },
+        paletteItem,
         dropTarget,
         catalog?.createPrebuilt?.(),
         at
@@ -395,6 +478,7 @@ export function CanvasDndProvider({ children }: { children: ReactNode }) {
         setActive(null);
         setDropIndicator(null);
         setDropValid(true);
+        setDropGuides([]);
         useBuilderStore.getState().setEditorState({ isDragging: false });
       }}
       onDragEnd={handleDragEnd}

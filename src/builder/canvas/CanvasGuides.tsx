@@ -3,9 +3,11 @@ import useBuilderStore from '@/store/useBuilderStore';
 import { findNode, isFreePositioned } from '@/builder/tree';
 import { normalizePageSections } from '@/builder/adapter';
 import { useCanvasEngine } from './CanvasEngineContext';
+import { useCanvasDndState } from '@/builder/components/CanvasDndContext';
 
 export function CanvasGuides() {
   const { guides, overlayRef, previewMode, interacting } = useCanvasEngine();
+  const { isDragging, dropGuides } = useCanvasDndState();
   const selectedId = useBuilderStore((state) => state.editor.selectedNodeId);
   const page = useBuilderStore((state) => state.getActivePage());
   const selectedIsFree = useMemo(() => {
@@ -14,11 +16,12 @@ export function CanvasGuides() {
     return Boolean(found?.kind === 'element' || found?.kind === 'container' || (found && isFreePositioned(found.node)));
   }, [page, selectedId, interacting]);
 
-  if (previewMode || !interacting || !selectedIsFree || !guides.length || !overlayRef.current) return null;
+  const activeGuides = interacting && selectedIsFree ? guides : isDragging ? dropGuides : [];
+  if (previewMode || !activeGuides.length || !overlayRef.current) return null;
 
   return (
     <>
-      {guides.map((guide) =>
+      {activeGuides.map((guide) =>
         guide.axis === 'x' ? (
           <div
             key={`x-${guide.type}-${guide.position}`}
