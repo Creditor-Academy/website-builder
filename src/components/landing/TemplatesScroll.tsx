@@ -804,6 +804,8 @@ export default function TemplateShowcaseSection({ isDark = false }: { isDark?: b
                 {Array.from({ length: TOTAL_CARDS }).map((_, idx) => (
                   <button
                     key={idx}
+                    role="tab"
+                    aria-selected={idx === activeIndex}
                     aria-label={`Go to slide ${idx + 1}${idx === activeIndex ? ' (active)' : ''}`}
                     className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full"
                     onClick={() => {
@@ -814,13 +816,12 @@ export default function TemplateShowcaseSection({ isDark = false }: { isDark?: b
                   >
                     <span
                       aria-hidden="true"
-                      className={`block rounded-full transition-all duration-300 ${
-                        idx === activeIndex
-                          ? 'h-2.5 w-8 bg-indigo-600 shadow-sm shadow-indigo-500/50'
-                          : isDark
-                            ? 'h-2 w-2 bg-slate-600 hover:bg-slate-500'
-                            : 'h-2 w-2 bg-slate-300 hover:bg-slate-400'
-                      }`}
+                      className={`block rounded-full transition-all duration-300 ${idx === activeIndex
+                        ? 'h-2.5 w-8 bg-indigo-600 shadow-sm shadow-indigo-500/50'
+                        : isDark
+                          ? 'h-2 w-2 bg-slate-600 hover:bg-slate-500'
+                          : 'h-2 w-2 bg-slate-300 hover:bg-slate-400'
+                        }`}
                     />
                   </button>
                 ))}

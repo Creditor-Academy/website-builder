@@ -36,7 +36,7 @@ export default function Footer({ isDark = true }: { isDark?: boolean }) {
             <p
               className={cn(
                 "max-w-md text-sm leading-relaxed sm:text-[15px]",
-                isDark ? "text-slate-400" : "text-[#747781]",
+                isDark ? "text-slate-400" : "text-slate-600",
               )}
             >
               Build modern, responsive websites with powerful tools, flexible layouts, and complete
@@ -46,14 +46,14 @@ export default function Footer({ isDark = true }: { isDark?: boolean }) {
 
           {/* Explore */}
           <div className="min-w-0 lg:col-span-3 lg:col-start-7">
-            <h4
+            <h2
               className={cn(
                 "mb-3 text-xs font-bold tracking-[0.14em] uppercase sm:mb-4",
                 isDark ? "text-slate-300" : "text-[#0F172A]",
               )}
             >
               Explore
-            </h4>
+            </h2>
             <ul className="space-y-0.5">
               {exploreLinks.map((link) => (
                 <li key={link.to}>
@@ -63,7 +63,7 @@ export default function Footer({ isDark = true }: { isDark?: boolean }) {
                       "inline-flex min-h-11 items-center py-2 text-sm font-medium transition-colors",
                       isDark
                         ? "text-slate-400 hover:text-white"
-                        : "text-[#747781] hover:text-[#0F172A]",
+                        : "text-slate-600 hover:text-[#0F172A]",
                     )}
                   >
                     {link.label}
@@ -75,14 +75,14 @@ export default function Footer({ isDark = true }: { isDark?: boolean }) {
 
           {/* Legal */}
           <div className="min-w-0 lg:col-span-3">
-            <h4
+            <h2
               className={cn(
                 "mb-3 text-xs font-bold tracking-[0.14em] uppercase sm:mb-4",
                 isDark ? "text-slate-300" : "text-[#0F172A]",
               )}
             >
               Legal
-            </h4>
+            </h2>
             <ul className="space-y-0.5">
               {legalLinks.map((link) => (
                 <li key={link.to}>
@@ -92,7 +92,7 @@ export default function Footer({ isDark = true }: { isDark?: boolean }) {
                       "inline-flex min-h-11 items-center py-2 text-sm font-medium transition-colors",
                       isDark
                         ? "text-slate-400 hover:text-white"
-                        : "text-[#747781] hover:text-[#0F172A]",
+                        : "text-slate-600 hover:text-[#0F172A]",
                     )}
                   >
                     {link.label}
@@ -107,7 +107,7 @@ export default function Footer({ isDark = true }: { isDark?: boolean }) {
         <div
           className={cn(
             "mt-8 flex flex-col items-start justify-between gap-2 border-t pt-5 text-xs font-medium sm:mt-12 sm:flex-row sm:items-center sm:gap-4 sm:pt-6",
-            isDark ? "border-white/10 text-slate-500" : "border-[#E5E7EB] text-[#747781]",
+            isDark ? "border-white/10 text-slate-400" : "border-[#E5E7EB] text-slate-600",
           )}
         >
           <p className="min-w-0">© {new Date().getFullYear()} Web Studio. All rights reserved.</p>
