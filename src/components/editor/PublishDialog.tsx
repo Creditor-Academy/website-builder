@@ -30,7 +30,7 @@ const fieldClass =
   'h-11 border border-slate-200 bg-white text-sm text-[#0F172A] shadow-none hover:border-slate-300 hover:shadow-none focus:border-[#0F172A] focus:shadow-none focus-visible:border-[#0F172A] focus-visible:ring-2 focus-visible:ring-[#0F172A]/15';
 
 export function PublishDialog({ open, onOpenChange, websiteId }) {
-  const { websites, updateWebsite, setSaveStatus, ensureWebsiteNavPages } = useBuilderStore();
+  const { websites, updateWebsite, setSaveStatus, flushSaveActiveWebsite, ensureWebsiteNavPages } = useBuilderStore();
   const website = websites.find(w => w.id === websiteId);
   const [isPublishing, setIsPublishing] = useState(false);
   const [publishStatus, setPublishStatus] = useState('idle');
@@ -128,6 +128,12 @@ export function PublishDialog({ open, onOpenChange, websiteId }) {
     setErrorMessage('');
 
     try {
+      await flushSaveActiveWebsite?.();
+      if (useBuilderStore.getState().editor.saveStatus === 'error') {
+        setPublishStatus('error');
+        setErrorMessage('Could not save your latest changes before publishing. Please resolve the save error and try again.');
+        return;
+      }
       const response = await publishService.publishWebsite({
         websiteId,
         subdomain: subdomain || undefined,

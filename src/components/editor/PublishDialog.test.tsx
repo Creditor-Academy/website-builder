@@ -38,7 +38,8 @@ vi.mock('@/api/client', () => ({
 describe('PublishDialog', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    useBuilderStore.setState({
+    useBuilderStore.setState((state) => ({
+      editor: { ...state.editor, saveStatus: 'saved' },
       websites: [
         {
           id: 'site-1',
@@ -48,7 +49,7 @@ describe('PublishDialog', () => {
           customDomain: '',
         },
       ] as any,
-    });
+    }));
   });
 
   it('displays exact error message when backend returns validation errors', async () => {
@@ -127,5 +128,31 @@ describe('PublishDialog', () => {
     await waitFor(() => {
       expect(screen.getByText('Website updated successfully!')).toBeInTheDocument();
     });
+  });
+
+  it('aborts publish when flushSaveActiveWebsite fails with saveStatus error', async () => {
+    useBuilderStore.setState((state) => ({
+      activeWebsiteId: 'site-1',
+      flushSaveActiveWebsite: vi.fn().mockImplementation(async () => {
+        useBuilderStore.getState().setSaveStatus('error');
+      }),
+      websites: state.websites,
+    }));
+
+    render(
+      <PublishDialog open={true} onOpenChange={() => {}} websiteId="site-1" />
+    );
+
+    const input = screen.getByLabelText('Web Studio subdomain');
+    fireEvent.change(input, { target: { value: 'valid-site' } });
+
+    fireEvent.click(screen.getByRole('button', { name: /Publish Website/i }));
+
+    await waitFor(() => {
+      expect(
+        screen.getByText('Could not save your latest changes before publishing. Please resolve the save error and try again.')
+      ).toBeInTheDocument();
+    });
+    expect(publishService.publishWebsite).not.toHaveBeenCalled();
   });
 });
