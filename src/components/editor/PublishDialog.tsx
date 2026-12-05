@@ -30,7 +30,7 @@ const fieldClass =
   'h-11 border border-slate-200 bg-white text-sm text-[#0F172A] shadow-none hover:border-slate-300 hover:shadow-none focus:border-[#0F172A] focus:shadow-none focus-visible:border-[#0F172A] focus-visible:ring-2 focus-visible:ring-[#0F172A]/15';
 
 export function PublishDialog({ open, onOpenChange, websiteId }) {
-  const { websites, updateWebsite, setSaveStatus, ensureWebsiteNavPages, flushSaveActiveWebsite } = useBuilderStore();
+  const { websites, updateWebsite, setSaveStatus, ensureWebsiteNavPages } = useBuilderStore();
   const website = websites.find(w => w.id === websiteId);
   const [isPublishing, setIsPublishing] = useState(false);
   const [publishStatus, setPublishStatus] = useState('idle');
@@ -42,6 +42,7 @@ export function PublishDialog({ open, onOpenChange, websiteId }) {
   const [statusNote, setStatusNote] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
   const [editingSubdomain, setEditingSubdomain] = useState(false);
+  const [confirmDeadLinks, setConfirmDeadLinks] = useState(false);
   const initializedFor = useRef<string | null>(null);
   const subdomainInputRef = useRef<HTMLInputElement>(null);
 
@@ -83,6 +84,7 @@ export function PublishDialog({ open, onOpenChange, websiteId }) {
     setStatusNote('');
     setErrorMessage('');
     setEditingSubdomain(false);
+    setConfirmDeadLinks(false);
     setDialogMode(alreadyLive ? 'update' : 'publish');
     setPublishStatus(alreadyLive ? 'success' : 'idle');
   }, [open, website]);
@@ -103,14 +105,29 @@ export function PublishDialog({ open, onOpenChange, websiteId }) {
     }
   };
 
-  const handlePublish = async () => {
+  const missingNavSlugs = React.useMemo(
+    () => (website?.pages ? getMissingNavLinkedSlugs(website.pages) : []),
+    [website?.pages]
+  );
+
+  React.useEffect(() => {
+    if (missingNavSlugs.length === 0 && confirmDeadLinks) {
+      setConfirmDeadLinks(false);
+    }
+  }, [missingNavSlugs.length, confirmDeadLinks]);
+
+  const handlePublish = async (bypassMissingCheck = false) => {
+    if (missingNavSlugs.length > 0 && !bypassMissingCheck) {
+      setConfirmDeadLinks(true);
+      return;
+    }
+    setConfirmDeadLinks(false);
     setIsPublishing(true);
     setPublishStatus('publishing');
     setSaveStatus('publishing');
     setErrorMessage('');
 
     try {
-      await flushSaveActiveWebsite?.();
       const response = await publishService.publishWebsite({
         websiteId,
         subdomain: subdomain || undefined,
@@ -155,10 +172,6 @@ export function PublishDialog({ open, onOpenChange, websiteId }) {
   const liveHost = `${savedSubdomain || subdomain || 'your-site'}.${SITE_HOST}`;
   const nextHost = `${subdomain || 'your-site'}.${SITE_HOST}`;
   const subdomainLocked = isUpdate && !editingSubdomain;
-  const missingNavSlugs = React.useMemo(
-    () => (website?.pages ? getMissingNavLinkedSlugs(website.pages) : []),
-    [website?.pages]
-  );
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -234,19 +247,36 @@ export function PublishDialog({ open, onOpenChange, websiteId }) {
           )}
 
           {missingNavSlugs.length > 0 && (
-            <div className="flex flex-col gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900 sm:flex-row sm:items-center sm:justify-between">
-              <span>
-                Navbar links point to uncreated pages ({missingNavSlugs.join(', ')}).
-              </span>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => ensureWebsiteNavPages?.()}
-                className="h-7 shrink-0 border-amber-300 bg-white text-xs text-amber-950 hover:bg-amber-100"
-              >
-                Create Starter Pages
-              </Button>
+            <div className="flex flex-col gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900">
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <span>
+                  {confirmDeadLinks
+                    ? `Confirm publish: ${missingNavSlugs.join(', ')} do not exist yet and will 404 on the live site.`
+                    : `Navbar links point to uncreated pages (${missingNavSlugs.join(', ')}).`}
+                </span>
+                <div className="flex shrink-0 items-center gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => ensureWebsiteNavPages?.()}
+                    className="h-7 border-amber-300 bg-white text-xs text-amber-950 hover:bg-amber-100"
+                  >
+                    Create Starter Pages
+                  </Button>
+                  {confirmDeadLinks && (
+                    <Button
+                      type="button"
+                      size="sm"
+                      disabled={isPublishing}
+                      onClick={() => handlePublish(true)}
+                      className="h-7 bg-amber-900 text-xs text-white hover:bg-amber-950"
+                    >
+                      Publish Anyway
+                    </Button>
+                  )}
+                </div>
+              </div>
             </div>
           )}
 
@@ -367,7 +397,7 @@ export function PublishDialog({ open, onOpenChange, websiteId }) {
             Close
           </Button>
           <Button
-            onClick={handlePublish}
+            onClick={() => handlePublish(false)}
             disabled={isPublishing || (!subdomain?.trim() && !customDomain?.trim())}
             className="h-10 w-full bg-[#0F172A] text-white hover:bg-[#1e293b] sm:w-auto"
           >

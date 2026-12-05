@@ -266,6 +266,10 @@ export function resolveNonOverlappingOrigin(
   return { x, y };
 }
 
+export function computeCanvasSectionMinHeight(baseMinH: number, requiredMinH: number): number {
+  return Math.max(baseMinH || 0, requiredMinH || 0, MIN_SECTION_HEIGHT);
+}
+
 export function withFreePlacement(element: CanvasElement, at?: { x: number; y: number }): CanvasElement {
   const origin = at || DEFAULT_ORIGIN;
   const size = defaultFreeSize(element);
@@ -473,7 +477,8 @@ export function resolveResponsiveContainerLayout(
     const desktopTop = px(element.styles?.top) || freePos.y || 0;
     const desktopLeft = px(element.styles?.left) || freePos.x || gutter;
 
-    let width = px(resolved.width) || (device === 'mobile' ? maxFitW : Math.min(maxFitW, freePos.width || 480));
+    const fallbackW = Math.round(DEVICE_WIDTHS.desktop * 0.375);
+    let width = px(resolved.width) || (device === 'mobile' ? maxFitW : Math.min(maxFitW, freePos.width || fallbackW));
     width = Math.min(maxFitW, Math.max(element.type === 'icon' ? 32 : 80, width));
 
     let left = px(resolved.left);
@@ -529,14 +534,15 @@ export function resolveResponsiveContainerLayout(
   // When desktop has a 2-column split (stacked left column + right sidebar/media), keep left column items together before right column items.
   const freeDrafts = drafts.filter((d) => d.free && d.element.visibility?.[device] !== false);
   const unoverridden = freeDrafts.filter((d) => !d.hasResponsiveTop);
-  const leftColItems = unoverridden.filter((d) => d.desktopLeft < 480);
-  const rightColItems = unoverridden.filter((d) => d.desktopLeft >= 520);
+  const colSplitX = Math.round(DEVICE_WIDTHS.desktop * 0.4);
+  const leftColItems = unoverridden.filter((d) => d.desktopLeft < colSplitX);
+  const rightColItems = unoverridden.filter((d) => d.desktopLeft >= colSplitX);
   const isSplitColumns = leftColItems.length >= 2 && rightColItems.length >= 1;
 
   freeDrafts.sort((a, b) => {
     if (isSplitColumns && !a.hasResponsiveTop && !b.hasResponsiveTop) {
-      const aRight = a.desktopLeft >= 520 ? 1 : 0;
-      const bRight = b.desktopLeft >= 520 ? 1 : 0;
+      const aRight = a.desktopLeft >= colSplitX ? 1 : 0;
+      const bRight = b.desktopLeft >= colSplitX ? 1 : 0;
       if (aRight !== bRight) return aRight - bRight;
     }
     const topA = a.hasResponsiveTop ? a.top : a.desktopTop;

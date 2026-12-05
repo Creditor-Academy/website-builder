@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 import type { CanvasContainer, CanvasElement, CanvasSection, CanvasStyles, DeviceId, NodeKind } from '@/builder/types';
 import { resolveStyles, stylesToCss } from '@/builder/styles';
 import { sortByOrder, isFreePositioned } from '@/builder/tree';
-import { isLayoutSurface, resolveResponsiveContainerLayout } from '@/builder/freeMove';
+import { computeCanvasSectionMinHeight, isLayoutSurface, resolveResponsiveContainerLayout } from '@/builder/freeMove';
 import { DRAG_THRESHOLD } from '@/builder/selection';
 import { canvasDragId, ELEMENT_ACCEPTS, type CanvasDragData } from '@/builder/dnd';
 import { DropZone } from '@/builder/components/DropZone';
@@ -363,8 +363,8 @@ export const CanvasElementNode = memo(function CanvasElementNode({
           }}
           editing={editing}
           editingCanvas={!previewMode}
-          onSaveText={(html, historyGroup) => {
-            updateCanvasNode(element.id, { content: { ...element.content, text: html } }, historyGroup ? { historyGroup } : undefined);
+          onSaveText={(html) => {
+            updateCanvasNode(element.id, { content: { ...element.content, text: html } });
           }}
           onCancelEdit={() => setEditingNodeId(null)}
         />
@@ -535,7 +535,7 @@ export const CanvasSectionNode = memo(function CanvasSectionNode({
   }
 
   const baseMinH = parseFloat(String(css.minHeight || 0)) || 0;
-  const finalMinH = Math.max(baseMinH, sectionRequiredMinHeight, 240);
+  const finalMinH = computeCanvasSectionMinHeight(baseMinH, sectionRequiredMinHeight);
 
   return (
     <CanvasNodeFrame
