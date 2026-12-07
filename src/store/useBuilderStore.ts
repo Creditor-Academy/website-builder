@@ -65,6 +65,8 @@ import {
 import type { AssetVisibilityMeta } from '@/lib/assetVisibility';
 import { getAssetUploadSizeError } from '@/lib/assetUpload';
 import {
+    extractWebsiteFromResponse,
+    isRevisionConflict,
     mapWebsiteFromApi,
     mapWebsiteStatus,
     patchWebsiteDocument,
@@ -72,13 +74,30 @@ import {
     toWebsiteContent,
     toWebsiteSavePayload,
 } from '@/builder/websiteDocument';
+import { toast } from '@/hooks/use-toast';
 
 export { USE_WEBSITE_API };
 
 let _saveTimer: ReturnType<typeof setTimeout> | null = null;
+const _inFlightSaves = new Map<string, Promise<void>>();
+const _queuedSaveIds = new Set<string>();
 let _lastHistoryGroup: string | null = null;
 const SAVE_DEBOUNCE_MS = 800;
 const MAX_HISTORY = 50;
+
+function runSerializedSave(websiteId: string, task: () => Promise<void>): Promise<void> {
+    const previous = _inFlightSaves.get(websiteId) || Promise.resolve();
+    const next = previous
+        .catch(() => { })
+        .then(task)
+        .finally(() => {
+            if (_inFlightSaves.get(websiteId) === next) {
+                _inFlightSaves.delete(websiteId);
+            }
+        });
+    _inFlightSaves.set(websiteId, next);
+    return next;
+}
 
 const TEMPLATE_MAP: Record<string, () => any> = {
     blank: getBlankPage,
@@ -324,6 +343,7 @@ export interface BuilderStore {
     duplicatePage: (pageId: string) => void;
     deletePage: (pageId: string) => void;
     saveActiveWebsite: () => Promise<void>;
+    flushSaveActiveWebsite: () => Promise<void>;
     ensureWebsiteNavPages: () => void;
     updatePageSEO: (pageId: string, seoUpdates: Partial<PageMeta>) => void;
     updateWebsitePages: (newPages: Page[], options?: { recordHistory?: boolean; historyGroup?: string }) => void;
@@ -399,23 +419,27 @@ const useBuilderStore = create<BuilderStore>()(
             templateEditor: null,
             clipboard: null,
 
-            resetWorkspace: () => set({
-                websites: [],
-                activeWebsiteId: null,
-                activePageId: null,
-                editor: { ...INITIAL_EDITOR },
-                globalAssets: [],
-                websiteAssetsByWebsiteId: {},
-                history: [],
-                historyIndex: -1,
-                templateEditor: null,
-                clipboard: null,
-            }),
+            resetWorkspace: () => {
+                _lastHistoryGroup = null;
+                set({
+                    websites: [],
+                    activeWebsiteId: null,
+                    activePageId: null,
+                    editor: { ...INITIAL_EDITOR },
+                    globalAssets: [],
+                    websiteAssetsByWebsiteId: {},
+                    history: [],
+                    historyIndex: -1,
+                    templateEditor: null,
+                    clipboard: null,
+                });
+            },
 
             // Actions
             setWebsites: (websites) => set({ websites }),
 
             startTemplateEditing: (template) => {
+                _lastHistoryGroup = null;
                 const templateWebsite = templateToBuilderWebsite(template);
                 set((state) => ({
                     websites: [
@@ -499,29 +523,31 @@ const useBuilderStore = create<BuilderStore>()(
                 try {
                     const { default: websiteApi } = await import('../api/website');
                     let response;
-                    
+
                     if (isAdmin) {
                         response = await websiteApi.getWebsitesAll(institutionId ? { institution_id: institutionId } : undefined);
                     } else {
                         response = await websiteApi.getWebsites(institutionId ? { institution_id: institutionId } : undefined);
                     }
-                    
+
                     const rawWebsites = (response.data && response.data.websites) || [];
                     const websitesFromBackend = Array.isArray(rawWebsites) ? rawWebsites : (rawWebsites.websites || []);
-                    
+
                     const existingById = new Map(get().websites.map((site) => [site.id, site]));
                     const editingId = get().activeWebsiteId;
                     const saving = get().editor.saveStatus === 'saving' || get().editor.saveStatus === 'error';
                     const mapWebsite = (w: any): Website => {
                         const existing = existingById.get(w.id);
                         const mapped = mapWebsiteFromApi(w, existing);
-                        if (existing && editingId === w.id && saving && existing.pages?.length) {
+                        const hasInFlightSave = _inFlightSaves.has(w.id) || (editingId === w.id && saving);
+                        if (existing && hasInFlightSave) {
                             return {
                                 ...mapped,
-                                pages: existing.pages,
+                                ...(existing.pages?.length ? { pages: existing.pages } : {}),
                                 activePageId: existing.activePageId || mapped.activePageId,
                                 templateId: existing.templateId || mapped.templateId,
                                 builderMeta: existing.builderMeta || mapped.builderMeta,
+                                revision: Math.max(existing.revision ?? 1, mapped.revision ?? 1),
                             };
                         }
                         return mapped;
@@ -601,7 +627,7 @@ const useBuilderStore = create<BuilderStore>()(
                 try {
                     const { default: websiteApi } = await import('../api/website');
                     const response = await websiteApi.createWebsite(createPayload);
-                    
+
                     const w = response.data.website;
                     const newWebsite = mapWebsiteFromApi(w, {
                         id: w.id,
@@ -645,78 +671,121 @@ const useBuilderStore = create<BuilderStore>()(
                 }));
 
                 if (!USE_WEBSITE_API) return;
-                
+
                 if (nextUpdates.pages || nextUpdates.activePageId || nextUpdates.name || nextUpdates.status || nextUpdates.builderMeta) {
-                    const website = get().websites.find(w => w.id === id);
-                    if (!website) return;
                     const includeContent = Boolean(nextUpdates.pages || nextUpdates.activePageId || nextUpdates.builderMeta);
-                    try {
-                        const response = await patchWebsiteDocument(id, toWebsiteSavePayload(website, { includeContent }));
-                        const nextRevision = revisionFromSaveResponse(response, website.revision);
-                        if (typeof nextRevision === 'number') {
-                            set((state) => ({
-                                websites: state.websites.map((item) =>
-                                    item.id === id ? { ...item, revision: nextRevision } : item
-                                ),
-                            }));
+                    await runSerializedSave(id, async () => {
+                        const website = get().websites.find(w => w.id === id);
+                        if (!website) return;
+                        try {
+                            const response = await patchWebsiteDocument(id, toWebsiteSavePayload(website, { includeContent }), {
+                                expectedOwnRevision: () => get().websites.find((item) => item.id === id)?.revision,
+                            });
+                            const nextRevision = revisionFromSaveResponse(response, website.revision);
+                            if (typeof nextRevision === 'number') {
+                                set((state) => ({
+                                    websites: state.websites.map((item) =>
+                                        item.id === id ? { ...item, revision: nextRevision } : item
+                                    ),
+                                }));
+                            }
+                        } catch (error) {
+                            console.error("Failed to update website on backend:", error);
+                            throw error;
                         }
-                    } catch (error) {
-                        console.error("Failed to update website on backend:", error);
-                        throw error;
+                    });
+                }
+            },
+
+            flushSaveActiveWebsite: async () => {
+                if (_saveTimer) {
+                    clearTimeout(_saveTimer);
+                    _saveTimer = null;
+                }
+                const activeId = get().activeWebsiteId;
+                if (!activeId) return;
+
+                const performSave = async () => {
+                    const state = get();
+                    const website = state.websites.find(w => w.id === activeId);
+                    if (!website) return;
+
+                    if (!USE_WEBSITE_API) {
+                        set((current) => ({
+                            websites: current.websites.map((w) =>
+                                w.id === activeId ? { ...w, lastEdited: new Date().toISOString() } : w
+                            ),
+                            editor: { ...current.editor, saveStatus: 'saved' },
+                        }));
+                        return;
                     }
+
+                    try {
+                        if (state.templateEditor && state.templateEditor.id === activeId) {
+                            const { default: templateApi } = await import('../api/templates');
+                            await templateApi.updateWebsiteTemplate(
+                                state.templateEditor.id,
+                                builderWebsiteToTemplatePayload(website, state.templateEditor)
+                            );
+                            set((current) => ({ editor: { ...current.editor, saveStatus: 'saved' } }));
+                            return;
+                        }
+
+                        const response = await patchWebsiteDocument(activeId, toWebsiteSavePayload(website), {
+                            expectedOwnRevision: () => get().websites.find((item) => item.id === activeId)?.revision,
+                        });
+                        const nextRevision = revisionFromSaveResponse(response, website.revision);
+                        set((current) => ({
+                            websites: current.websites.map((item) =>
+                                item.id === activeId
+                                    ? {
+                                        ...item,
+                                        lastEdited: new Date().toISOString(),
+                                        ...(typeof nextRevision === 'number' ? { revision: nextRevision } : {}),
+                                    }
+                                    : item
+                            ),
+                            editor: { ...current.editor, saveStatus: 'saved' },
+                        }));
+                    } catch (error) {
+                        console.error("Auto-save failed:", error);
+                        set((current) => ({ editor: { ...current.editor, saveStatus: 'error' } }));
+                        if (isRevisionConflict(error)) {
+                            toast({
+                                title: 'Changed elsewhere',
+                                description: 'This site was modified in another tab or by another user. Reload before saving to avoid overwriting changes.',
+                                variant: 'destructive',
+                            });
+                        }
+                    }
+                };
+
+                if (_inFlightSaves.has(activeId)) {
+                    const alreadyQueued = _queuedSaveIds.has(activeId);
+                    _queuedSaveIds.add(activeId);
+                    await _inFlightSaves.get(activeId);
+                    if (alreadyQueued || !_queuedSaveIds.has(activeId)) return;
+                }
+
+                await runSerializedSave(activeId, async () => {
+                    _queuedSaveIds.delete(activeId);
+                    await performSave();
+                });
+
+                if (_queuedSaveIds.has(activeId)) {
+                    await runSerializedSave(activeId, async () => {
+                        _queuedSaveIds.delete(activeId);
+                        await performSave();
+                    });
                 }
             },
 
             saveActiveWebsite: async () => {
                 if (_saveTimer) clearTimeout(_saveTimer);
                 set((state) => ({ editor: { ...state.editor, saveStatus: 'saving' } }));
-                _saveTimer = setTimeout(async () => {
-                const state = get();
-                const activeId = state.activeWebsiteId;
-                if (!activeId) return;
-                
-                const website = state.websites.find(w => w.id === activeId);
-                if (!website) return;
-
-                if (!USE_WEBSITE_API) {
-                    set((current) => ({
-                        websites: current.websites.map((w) =>
-                            w.id === activeId ? { ...w, lastEdited: new Date().toISOString() } : w
-                        ),
-                        editor: { ...current.editor, saveStatus: 'saved' },
-                    }));
-                    return;
-                }
-                
-                try {
-                    if (state.templateEditor && state.templateEditor.id === activeId) {
-                        const { default: templateApi } = await import('../api/templates');
-                        await templateApi.updateWebsiteTemplate(
-                            state.templateEditor.id,
-                            builderWebsiteToTemplatePayload(website, state.templateEditor)
-                        );
-                        set((current) => ({ editor: { ...current.editor, saveStatus: 'saved' } }));
-                        return;
-                    }
-
-                    const response = await patchWebsiteDocument(activeId, toWebsiteSavePayload(website));
-                    const nextRevision = revisionFromSaveResponse(response, website.revision);
-                    set((current) => ({
-                        websites: current.websites.map((item) =>
-                            item.id === activeId
-                                ? {
-                                    ...item,
-                                    lastEdited: new Date().toISOString(),
-                                    ...(typeof nextRevision === 'number' ? { revision: nextRevision } : {}),
-                                }
-                                : item
-                        ),
-                        editor: { ...current.editor, saveStatus: 'saved' },
-                    }));
-                } catch (error) {
-                    console.error("Auto-save failed:", error);
-                    set((current) => ({ editor: { ...current.editor, saveStatus: 'error' } }));
-                }
+                _saveTimer = setTimeout(() => {
+                    _saveTimer = null;
+                    void get().flushSaveActiveWebsite();
                 }, SAVE_DEBOUNCE_MS);
             },
 
@@ -736,7 +805,7 @@ const useBuilderStore = create<BuilderStore>()(
                     try {
                         const { default: websiteApi } = await import('../api/website');
                         const response = await websiteApi.getWebsiteById(id);
-                        const raw = response.data?.website || response.data;
+                        const raw = extractWebsiteFromResponse(response.data);
                         if (raw?.id) {
                             const existing = get().websites.find((item) => item.id === id);
                             const keepLocal = get().activeWebsiteId === id && (get().editor.saveStatus === 'saving' || get().editor.saveStatus === 'error');
@@ -764,6 +833,7 @@ const useBuilderStore = create<BuilderStore>()(
                 }
 
                 if (website) {
+                    _lastHistoryGroup = null;
                     const nextPageId = website.activePageId || website.pages[0]?.id;
                     set({
                         activeWebsiteId: id,
@@ -772,6 +842,7 @@ const useBuilderStore = create<BuilderStore>()(
                         historyIndex: 0
                     });
                 } else {
+                    _lastHistoryGroup = null;
                     set({ templateEditor: null });
                 }
             },
@@ -831,7 +902,19 @@ const useBuilderStore = create<BuilderStore>()(
                 }));
             },
 
-            setActivePage: (pageId) => set({ activePageId: pageId }),
+            setActivePage: (pageId) => set((state) => ({
+                activePageId: pageId,
+                editor: {
+                    ...state.editor,
+                    selectedSectionId: null,
+                    selectedComponentId: null,
+                    selectedNodeId: null,
+                    selectedNodeIds: [],
+                    selectedKind: null,
+                    hoveredNodeId: null,
+                    showComponentBar: false,
+                },
+            })),
 
             addPage: (pageData) => {
                 const { activeWebsiteId, websites } = get();
@@ -1000,7 +1083,7 @@ const useBuilderStore = create<BuilderStore>()(
                 const newPages = website.pages.map(p =>
                     p.id === pageId ? { ...p, meta: { ...p.meta, ...seoUpdates } } : p
                 );
-                get().updateWebsitePages(newPages);
+                get().updateWebsitePages(newPages, { historyGroup: `seo:${pageId}` });
                 get().saveActiveWebsite();
             },
 
@@ -1445,6 +1528,9 @@ const useBuilderStore = create<BuilderStore>()(
                             ...(p.globalStyles || {}),
                             ...(typography.headingFont ? { headingFont: typography.headingFont } : {}),
                             ...(typography.bodyFont ? { bodyFont: typography.bodyFont } : {}),
+                            ...(typography.bodyFont || typography.headingFont
+                                ? { fontFamily: typography.bodyFont || typography.headingFont }
+                                : {}),
                             ...(typography.fontPairId ? { fontPairId: typography.fontPairId } : {}),
                         },
                         sections: styledSections as unknown as Page['sections'],
@@ -1587,8 +1673,8 @@ const useBuilderStore = create<BuilderStore>()(
                 const primaryId = id && ids.includes(id) ? id : ids[ids.length - 1] || null;
                 const primaryLocation = primaryId ? findNode(sections, primaryId) : null;
                 const primaryKind = primaryId
-                  ? (primaryId === id ? resolvedKind : primaryLocation?.kind || resolveNodeKind(sections, primaryId, null))
-                  : null;
+                    ? (primaryId === id ? resolvedKind : primaryLocation?.kind || resolveNodeKind(sections, primaryId, null))
+                    : null;
                 return {
                     editor: {
                         ...state.editor,
@@ -1926,6 +2012,7 @@ const useBuilderStore = create<BuilderStore>()(
                         w.id === activeWebsiteId ? { ...w, pages: nextPages } : w
                     )
                 }));
+                get().saveActiveWebsite();
             }
         }),
         {
