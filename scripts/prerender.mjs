@@ -263,8 +263,17 @@ async function verify(gtmId) {
   if (!sitemap.includes("https://webstudio.lmsathena.com/")) {
     throw new Error("sitemap is missing the home page");
   }
+  for (const [, loc] of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)) {
+    if (!loc.startsWith("https://webstudio.lmsathena.com/")) throw new Error(`sitemap URL is not https on the main host: ${loc}`);
+    if (!loc.endsWith("/")) throw new Error(`sitemap URL has no trailing slash (canonical form): ${loc}`);
+  }
 
-  const marketing = new Set(["/", "/features", "/templates", "/resources", "/contact", "/privacy-policy", "/terms-of-service"]);
+  const marketing = new Set(["/", "/features", "/templates", "/resources", "/contact", "/privacy-policy", "/terms-of-service", "/pricing"]);
+  const slashPages = ["features", "templates", "resources", "contact", "privacy-policy", "terms-of-service", "pricing", "services", "about", "blog", "careers", "help", "status", "start", "guides"];
+  for (const guideFile of ["ws-visual-canvas.webp", "ws-templates-library.webp", "ws-mobile-view.webp"]) {
+    if (!fs.existsSync(path.join(dist, "images", "guides", guideFile))) throw new Error(`guide image ${guideFile} is missing from dist`);
+  }
+  if (!fs.existsSync(path.join(dist, "og", "web-studio-home.jpg"))) throw new Error("og image file is missing from dist");
   for (const entry of manifest.content) {
     const html = fs.readFileSync(path.join(dist, entry.file), "utf8");
     const canonical = entry.path === "/"
@@ -276,8 +285,18 @@ async function verify(gtmId) {
       canonical,
       indexable,
       gtmId,
-      minWords: marketing.has(entry.path) ? 80 : 12,
+      minWords: entry.path.startsWith("/guides/") ? 400 : marketing.has(entry.path) || entry.path === "/guides" ? 80 : 12,
     });
+    if (!html.includes("https://webstudio.lmsathena.com/og/web-studio-home.jpg")) {
+      throw new Error(`${entry.path} is missing the web-studio-home.jpg social image`);
+    }
+    for (const slug of slashPages) {
+      // The quote must follow the path. href="/features/" is the canonical form
+      // and also contains the bare string href="/features".
+      if (new RegExp(`href=["']/${slug}["']`).test(html)) {
+        throw new Error(`${entry.path} links to /${slug} without the trailing slash (canonical form is /${slug}/)`);
+      }
+    }
     if (entry.path === "/" && !html.includes('"@type":"SoftwareApplication"')) {
       throw new Error("home page is missing SoftwareApplication JSON-LD");
     }
