@@ -3,8 +3,14 @@ import { renderGtmBody, renderGtmHead } from "./gtm";
 import {
   APP_SHELL,
   NOT_FOUND_PAGE,
+  ORGANIZATION_EMAIL,
+  ORGANIZATION_ID,
+  ORGANIZATION_NAME,
+  ORGANIZATION_SAME_AS,
+  ORGANIZATION_URL,
   SEO_PAGES,
   OG_IMAGE_URL,
+  buildJsonLd,
   indexablePages,
   internalPath,
   renderHead,
@@ -165,5 +171,74 @@ describe("Web Studio guides", () => {
 
   it("puts the FAQ on the home page JSON-LD", () => {
     expect(renderHead(SEO_PAGES[0]!, "/")).toContain('"@type":"FAQPage"');
+  });
+});
+
+const FORBIDDEN_JSON_LD_KEYS = ["aggregateRating", "review", "offers", "price"] as const;
+
+function collectKeys(value: unknown, keys: Set<string>): void {
+  if (Array.isArray(value)) {
+    for (const item of value) collectKeys(item, keys);
+    return;
+  }
+  if (value && typeof value === "object") {
+    for (const [key, child] of Object.entries(value)) {
+      keys.add(key);
+      collectKeys(child, keys);
+    }
+  }
+}
+
+function graphNodes(page: (typeof SEO_PAGES)[number]): Record<string, unknown>[] {
+  const json = buildJsonLd(page, page.path);
+  return json["@graph"] as Record<string, unknown>[];
+}
+
+describe("home Organization schema", () => {
+  it("includes name, url, logo, description, email and official sameAs profiles", () => {
+    const home = SEO_PAGES.find((entry) => entry.path === "/")!;
+    const organizations = graphNodes(home).filter((node) => node["@type"] === "Organization");
+    expect(organizations).toHaveLength(1);
+    const organization = organizations[0]!;
+    expect(organization["@id"]).toBe(ORGANIZATION_ID);
+    expect(organization.name).toBe(ORGANIZATION_NAME);
+    expect(organization.name).toBe("Athena LMS");
+    expect(organization.url).toBe(ORGANIZATION_URL);
+    expect(organization.url).toBe("https://lmsathena.com");
+    expect(organization.logo).toBe("https://webstudio.lmsathena.com/assets/logo.png");
+    expect(String(organization.logo).startsWith("https://")).toBe(true);
+    expect(organization.description).toBe(
+      "Athena LMS is a learning management system company and the team behind Athena Web Studio, a no-code website builder.",
+    );
+    expect(organization.email).toBe(ORGANIZATION_EMAIL);
+    expect(organization.email).toBe("hello@webstudio.lmsathena.com");
+    const sameAs = organization.sameAs as string[];
+    expect(sameAs.length).toBeGreaterThan(0);
+    expect(sameAs).toEqual([...ORGANIZATION_SAME_AS]);
+    for (const profile of sameAs) {
+      expect(profile.startsWith("https://")).toBe(true);
+      const host = new URL(profile).hostname;
+      expect(host === "twitter.com" || host === "www.twitter.com" || host === "x.com" || host === "www.x.com").toBe(
+        false,
+      );
+    }
+  });
+
+  it("keeps ratings, reviews and prices out of every JSON-LD graph", () => {
+    for (const page of SEO_PAGES) {
+      const keys = new Set<string>();
+      collectKeys(buildJsonLd(page, page.path), keys);
+      for (const forbidden of FORBIDDEN_JSON_LD_KEYS) {
+        expect(keys.has(forbidden)).toBe(false);
+      }
+    }
+  });
+
+  it("does not render the Organization node on any other page", () => {
+    for (const page of SEO_PAGES.filter((entry) => entry.path !== "/")) {
+      const organizations = graphNodes(page).filter((node) => node["@type"] === "Organization");
+      expect(organizations).toHaveLength(0);
+      expect(JSON.stringify(buildJsonLd(page, page.path))).not.toContain(ORGANIZATION_ID);
+    }
   });
 });

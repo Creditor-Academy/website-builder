@@ -4,6 +4,18 @@ import { HOME_FAQ } from "./homeFaq";
 export const SITE_ORIGIN = "https://webstudio.lmsathena.com";
 export const ORGANIZATION_URL = "https://lmsathena.com";
 export const ORGANIZATION_ID = `${ORGANIZATION_URL}/#organization`;
+export const ORGANIZATION_NAME = "Athena LMS";
+export const ORGANIZATION_LOGO = `${SITE_ORIGIN}/assets/logo.png`;
+export const ORGANIZATION_DESCRIPTION =
+  "Athena LMS is a learning management system company and the team behind Athena Web Studio, a no-code website builder.";
+export const ORGANIZATION_EMAIL = "hello@webstudio.lmsathena.com";
+/** Official profiles already published for Athena LMS. */
+export const ORGANIZATION_SAME_AS = [
+  "https://www.linkedin.com/company/lmsathena",
+  "https://www.instagram.com/athena.lms",
+  "https://www.youtube.com/@LMSAthena",
+  "https://www.facebook.com/profile.php?id=61590841915126",
+] as const;
 export const SOFTWARE_ID = `${SITE_ORIGIN}/#software`;
 export const WEBSITE_ID = `${SITE_ORIGIN}/#website`;
 
@@ -382,9 +394,12 @@ export function buildJsonLd(page: SeoPage, canonicalPath: string | null): JsonLd
       {
         "@type": "Organization",
         "@id": ORGANIZATION_ID,
-        name: "Athena LMS",
+        name: ORGANIZATION_NAME,
         url: ORGANIZATION_URL,
-        logo: `${SITE_ORIGIN}/assets/logo.png`,
+        logo: ORGANIZATION_LOGO,
+        description: ORGANIZATION_DESCRIPTION,
+        email: ORGANIZATION_EMAIL,
+        sameAs: [...ORGANIZATION_SAME_AS],
       },
       {
         "@type": "WebSite",
@@ -401,7 +416,7 @@ export function buildJsonLd(page: SeoPage, canonicalPath: string | null): JsonLd
         applicationCategory: "DesignApplication",
         operatingSystem: "Web",
         url: home,
-        image: `${SITE_ORIGIN}/assets/logo.png`,
+        image: ORGANIZATION_LOGO,
         description: "No-code website builder for designing pages and publishing them to a live address.",
         publisher: { "@id": ORGANIZATION_ID },
       },
@@ -432,7 +447,7 @@ export function buildJsonLd(page: SeoPage, canonicalPath: string | null): JsonLd
         image: `${SITE_ORIGIN}${page.article.image}`,
         mainEntityOfPage: url,
         author: { "@type": "Organization", name: "Athena Editorial Team", url: ORGANIZATION_URL },
-        publisher: { "@type": "Organization", name: "Athena LMS", url: ORGANIZATION_URL },
+        publisher: { "@type": "Organization", name: ORGANIZATION_NAME, url: ORGANIZATION_URL },
       },
       {
         "@type": "FAQPage",
