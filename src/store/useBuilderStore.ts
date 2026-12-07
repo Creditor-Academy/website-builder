@@ -88,7 +88,7 @@ const MAX_HISTORY = 50;
 function runSerializedSave(websiteId: string, task: () => Promise<void>): Promise<void> {
     const previous = _inFlightSaves.get(websiteId) || Promise.resolve();
     const next = previous
-        .catch(() => {})
+        .catch(() => { })
         .then(task)
         .finally(() => {
             if (_inFlightSaves.get(websiteId) === next) {
