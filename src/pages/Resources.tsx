@@ -56,14 +56,14 @@ const ResourceCard = ({
     <p
       className={cn(
         "mb-6 flex-1 text-[0.95rem] leading-relaxed sm:mb-8",
-        isDark ? "text-slate-400" : "text-[#747781]",
+        isDark ? "text-slate-300" : "text-slate-600",
       )}
     >
       {description}
     </p>
-    <div className="mt-auto flex cursor-pointer items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-sky-500 group/link">
+    <div className={cn("mt-auto flex cursor-pointer items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] group/link", isDark ? "text-sky-400" : "text-sky-700")}>
       Learn more{" "}
-      <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover/link:translate-x-1" />
+      <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover/link:translate-x-1" aria-hidden="true" />
     </div>
   </motion.div>
 );
@@ -131,26 +131,29 @@ const Resources = () => {
 
   const specializedTools = [
     {
-      icon: <Layout />,
+      icon: <Layout aria-hidden="true" />,
       title: "Component Catalog",
       desc: "Elements, Header presets (Simple, Classic, Centered, Split), Sections, and Footer layouts from the left rail.",
       image: "/assets/predefine.webp",
+      imageAlt: "Web Studio Component Catalog panel showing header, section, and footer presets",
       width: 1400,
       height: 910,
     },
     {
-      icon: <Smartphone />,
+      icon: <Smartphone aria-hidden="true" />,
       title: "Responsive Viewports",
       desc: "Switch Desktop, Tablet, and Mobile in the top bar; viewport-specific spacing saves per device size.",
       image: "/assets/monitor.webp",
+      imageAlt: "Web Studio responsive viewport switcher preview across desktop, tablet, and mobile",
       width: 1400,
       height: 934,
     },
     {
-      icon: <Zap />,
+      icon: <Zap aria-hidden="true" />,
       title: "Publish & Domains",
       desc: "Publish to a subdomain or connect and verify a custom domain with DNS records and automated SSL.",
       image: "/assets/SEO.jpg",
+      imageAlt: "Web Studio publish and custom domain configuration preview",
       width: 268,
       height: 188,
     },
@@ -181,7 +184,7 @@ const Resources = () => {
         <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden>
           <img
             src="/assets/res.webp"
-            alt="Abstract glass shapes in teal and purple"
+            alt=""
             width={1024}
             height={1024}
             fetchPriority="high"
@@ -204,7 +207,7 @@ const Resources = () => {
             className="mb-5 max-w-4xl text-[1.75rem] font-bold leading-[1.2] tracking-tight text-white drop-shadow-sm sm:mb-6 sm:text-4xl sm:leading-[1.18] md:text-[3.25rem] md:leading-[1.15]"
           >
             Learn the Web Studio workflow.
-            <span className="mt-2 block text-slate-400 sm:mt-3">
+            <span className="mt-2 block text-slate-300 sm:mt-3">
               From blank canvas to a live published site.
             </span>
           </motion.h1>
@@ -259,7 +262,7 @@ const Resources = () => {
             <p
               className={cn(
                 "mx-auto max-w-2xl text-[0.95rem] leading-relaxed sm:text-lg",
-                isDark ? "text-slate-400" : "text-slate-500",
+                isDark ? "text-slate-300" : "text-slate-600",
               )}
             >
               Everything below maps to tools in the Web Studio left rail and top bar—documented in
@@ -278,7 +281,7 @@ const Resources = () => {
               )}
             >
               <div className="relative z-10 max-w-md">
-                <Layout className="mb-6 h-10 w-10 text-sky-500 sm:mb-8 sm:h-12 sm:w-12" />
+                <Layout className={cn("mb-6 h-10 w-10 sm:mb-8 sm:h-12 sm:w-12", isDark ? "text-sky-400" : "text-sky-700")} aria-hidden="true" />
                 <h3
                   className={cn(
                     "mb-4 text-2xl font-bold tracking-tight sm:text-3xl",
@@ -290,7 +293,7 @@ const Resources = () => {
                 <p
                   className={cn(
                     "mb-6 text-[0.95rem] leading-relaxed sm:mb-8 sm:text-lg",
-                    isDark ? "text-slate-400" : "text-[#747781]",
+                    isDark ? "text-slate-300" : "text-slate-600",
                   )}
                 >
                   Insert Hero, Features, About, Services, Testimonials, Pricing, FAQ, Team, Gallery,
@@ -304,8 +307,8 @@ const Resources = () => {
                       className={cn(
                         "rounded-full px-3 py-1.5 text-xs font-bold uppercase tracking-wider",
                         isDark
-                          ? "bg-sky-500/10 text-sky-400"
-                          : "bg-sky-500/10 text-sky-600",
+                          ? "bg-sky-500/15 text-sky-300"
+                          : "bg-sky-50 text-sky-700",
                       )}
                     >
                       {tag}
@@ -325,7 +328,7 @@ const Resources = () => {
               )}
             >
               <div className="relative z-10 max-w-md">
-                <Brush className="mb-6 h-10 w-10 text-slate-400 sm:mb-8 sm:h-12 sm:w-12" />
+                <Brush className={cn("mb-6 h-10 w-10 sm:mb-8 sm:h-12 sm:w-12", isDark ? "text-slate-300" : "text-slate-700")} aria-hidden="true" />
                 <h3
                   className={cn(
                     "mb-4 text-2xl font-bold tracking-tight sm:text-3xl",
@@ -337,7 +340,7 @@ const Resources = () => {
                 <p
                   className={cn(
                     "mb-6 text-[0.95rem] leading-relaxed sm:mb-8 sm:text-lg",
-                    isDark ? "text-slate-400" : "text-[#747781]",
+                    isDark ? "text-slate-300" : "text-slate-600",
                   )}
                 >
                   Upload project media or search royalty-free stock from Assets. Apply files to image
@@ -350,8 +353,8 @@ const Resources = () => {
                       className={cn(
                         "rounded-full px-3 py-1.5 text-xs font-bold uppercase tracking-wider",
                         isDark
-                          ? "bg-slate-800 text-slate-300"
-                          : "bg-slate-100 text-slate-600",
+                          ? "bg-slate-800 text-slate-200"
+                          : "bg-slate-100 text-slate-700",
                       )}
                     >
                       {tag}
@@ -390,7 +393,7 @@ const Resources = () => {
               viewport={{ once: true }}
               className="min-w-0"
             >
-              <div className="mb-5 inline-block rounded-full border border-sky-500/20 bg-sky-500/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-sky-500 sm:mb-6">
+              <div className={cn("mb-5 inline-block rounded-full border px-3 py-1 text-xs font-bold uppercase tracking-wider sm:mb-6", isDark ? "border-sky-400/30 bg-sky-500/15 text-sky-300" : "border-sky-200 bg-sky-50 text-sky-700")}>
                 Editor guide
               </div>
               <h2
@@ -400,7 +403,7 @@ const Resources = () => {
                 )}
               >
                 Core editor paths <br />
-                <span className="font-semibold italic text-sky-500">from the manual.</span>
+                <span className={cn("font-semibold italic", isDark ? "text-sky-400" : "text-sky-700")}>from the manual.</span>
               </h2>
               <div className="space-y-3 sm:space-y-4">
                 {specializedTools.map((item, i) => {
@@ -426,10 +429,10 @@ const Resources = () => {
                         className={cn(
                           "flex h-12 w-12 shrink-0 items-center justify-center rounded-xl transition-all duration-500 sm:h-14 sm:w-14 sm:rounded-2xl",
                           isActive
-                            ? "scale-105 rotate-3 bg-sky-500 text-white"
+                            ? "scale-105 rotate-3 bg-sky-700 text-white"
                             : isDark
                               ? "bg-slate-800 text-sky-400"
-                              : "bg-slate-50 text-sky-500",
+                              : "bg-slate-50 text-sky-700",
                         )}
                       >
                         {item.icon}
@@ -439,7 +442,7 @@ const Resources = () => {
                           <h3
                             className={cn(
                               "min-w-0 text-lg font-bold tracking-tight sm:text-xl",
-                              isActive && "text-sky-500",
+                              isActive && (isDark ? "text-sky-300" : "text-sky-700"),
                             )}
                           >
                             {item.title}
@@ -448,10 +451,10 @@ const Resources = () => {
                             className={cn(
                               "shrink-0 rounded-full px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider transition-colors",
                               isActive
-                                ? "bg-sky-500 text-white"
+                                ? "bg-sky-700 text-white"
                                 : isDark
-                                  ? "bg-slate-800 text-slate-500"
-                                  : "bg-slate-100 text-[#747781]",
+                                  ? "bg-slate-800 text-slate-300"
+                                  : "bg-slate-100 text-slate-700",
                             )}
                           >
                             Active
@@ -460,7 +463,7 @@ const Resources = () => {
                         <p
                           className={cn(
                             "text-sm leading-relaxed sm:text-[0.95rem]",
-                            isDark ? "text-slate-400" : "text-[#747781]",
+                            isDark ? "text-slate-300" : "text-slate-600",
                           )}
                         >
                           {item.desc}
@@ -504,8 +507,8 @@ const Resources = () => {
                         }
                         alt={
                           hoveredTool !== null
-                            ? `${specializedTools[hoveredTool].title} preview`
-                            : `${specializedTools[activeIndex].title} preview`
+                            ? specializedTools[hoveredTool].imageAlt
+                            : specializedTools[activeIndex].imageAlt
                         }
                         width={
                           hoveredTool !== null
@@ -525,7 +528,7 @@ const Resources = () => {
                     </div>
                     <div className="flex items-center justify-between gap-3 px-1 pt-5 sm:px-2 sm:pt-6">
                       <div className="min-w-0">
-                        <div className="mb-1 text-xs font-bold uppercase tracking-[0.2em] text-sky-500">
+                        <div className={cn("mb-1 text-xs font-bold uppercase tracking-[0.2em]", isDark ? "text-sky-400" : "text-sky-700")}>
                           Product manual
                         </div>
                         <div className="truncate text-xl font-bold leading-none sm:text-2xl">

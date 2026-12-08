@@ -66,7 +66,7 @@ function HeroProductMockup({ isDark }: { isDark: boolean }) {
                   i === 0 ? "bg-white/15 text-white" : "text-slate-300",
                 )}
               >
-                <item.icon className="h-3.5 w-3.5 sm:h-4 sm:w-4" strokeWidth={1.75} />
+                <item.icon className="h-3.5 w-3.5 sm:h-4 sm:w-4" strokeWidth={1.75} aria-hidden="true" />
                 <span className="hidden text-xs font-medium leading-none tracking-tight sm:block">{item.label}</span>
               </span>
             ))}
@@ -78,7 +78,7 @@ function HeroProductMockup({ isDark }: { isDark: boolean }) {
                 <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-white/10 text-xs font-bold">A</span>
                 <span className="truncate">Apex</span>
               </span>
-              <span className="hidden items-center gap-4 text-white/75 sm:flex">
+              <span className="hidden items-center gap-4 text-white/90 sm:flex">
                 <span className="font-semibold text-white underline decoration-white/80 underline-offset-4">Home</span>
                 <span>About</span>
                 <span>Services</span>
@@ -101,7 +101,7 @@ function HeroProductMockup({ isDark }: { isDark: boolean }) {
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#0F172A]/75 via-[#0F172A]/10 to-transparent" />
               <div className="absolute bottom-4 left-3 right-3 text-white sm:bottom-6 sm:left-6 sm:right-6">
-                <p className="text-xs font-medium uppercase tracking-[0.18em] text-white/75 sm:tracking-[0.22em]">Explore the World</p>
+                <p className="text-xs font-medium uppercase tracking-[0.18em] text-white/90 sm:tracking-[0.22em]">Explore the World</p>
               </div>
               <div className="absolute left-[32%] top-[36%] h-8 w-8 -translate-x-1/2 -translate-y-1/2 rounded-lg border-2 border-dashed border-sky-400 bg-sky-400/10 sm:h-10 sm:w-10" />
             </div>
@@ -257,7 +257,7 @@ export default function LandingPage() {
             {["Features", "Templates", "Pricing", "Resources"].map((item) => (
               <Link key={item} to={internalPath(`/${item.toLowerCase()}`)} className={cn(
                 "relative group transition-colors",
-                isDark ? "text-slate-300 hover:text-white" : "text-slate-600 hover:text-slate-900"
+                isDark ? "text-slate-300 hover:text-white" : "text-slate-700 hover:text-slate-900"
               )}>
                 {item}
                 <span className="absolute -bottom-1 left-0 w-0 h-[2px] bg-blue-500 transition-all group-hover:w-full rounded-full"></span>
@@ -270,13 +270,13 @@ export default function LandingPage() {
               type="button"
               aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
               onClick={() => setTheme(isDark ? 'light' : 'dark')}
-              className={cn("inline-flex h-11 w-11 items-center justify-center rounded-full transition-colors", isDark ? "hover:bg-slate-800 text-slate-300" : "hover:bg-slate-200 text-slate-600")}
+              className={cn("inline-flex h-11 w-11 items-center justify-center rounded-full transition-colors", isDark ? "hover:bg-slate-800 text-slate-300" : "hover:bg-slate-200 text-slate-700")}
             >
               <AnimatePresence mode="wait">
                 {isDark ? (
-                  <motion.div key="sun" initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} transition={{ duration: 0.2 }}><Sun className="w-4 h-4" /></motion.div>
+                  <motion.div key="sun" initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} transition={{ duration: 0.2 }}><Sun className="w-4 h-4" aria-hidden="true" /></motion.div>
                 ) : (
-                  <motion.div key="moon" initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} transition={{ duration: 0.2 }}><Moon className="w-4 h-4" /></motion.div>
+                  <motion.div key="moon" initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} transition={{ duration: 0.2 }}><Moon className="w-4 h-4" aria-hidden="true" /></motion.div>
                 )}
               </AnimatePresence>
             </button>
@@ -285,7 +285,7 @@ export default function LandingPage() {
               "inline-flex min-h-11 items-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-semibold transition-all active:scale-95",
               isDark ? "bg-white text-slate-950 hover:bg-slate-100" : "bg-[#0F172A] text-white hover:bg-[#1e293b]",
             )}>
-              Login <ArrowRight className="h-3.5 w-3.5" />
+              Login <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </div>
 
@@ -294,9 +294,9 @@ export default function LandingPage() {
               type="button"
               aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
               onClick={() => setTheme(isDark ? "light" : "dark")}
-              className={cn("pointer-events-auto inline-flex h-11 w-11 items-center justify-center rounded-full", isDark ? "text-slate-300" : "text-slate-600")}
+              className={cn("pointer-events-auto inline-flex h-11 w-11 items-center justify-center rounded-full", isDark ? "text-slate-300" : "text-slate-700")}
             >
-              {isDark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+              {isDark ? <Sun className="h-5 w-5" aria-hidden="true" /> : <Moon className="h-5 w-5" aria-hidden="true" />}
             </button>
             <button
               type="button"
@@ -305,7 +305,7 @@ export default function LandingPage() {
               className={cn("pointer-events-auto inline-flex h-11 w-11 items-center justify-center rounded-full", isDark ? "text-white" : "text-slate-900")}
               onClick={() => setIsMenuOpen(!isMenuOpen)}
             >
-              {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+              {isMenuOpen ? <X className="w-6 h-6" aria-hidden="true" /> : <Menu className="w-6 h-6" aria-hidden="true" />}
             </button>
           </div>
         </motion.div>
@@ -330,7 +330,7 @@ export default function LandingPage() {
                     onClick={() => setIsMenuOpen(false)}
                     className={cn(
                       "rounded-xl p-3 text-base font-semibold transition-colors sm:text-lg",
-                      isDark ? "text-slate-300 hover:text-white hover:bg-white/5" : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
+                      isDark ? "text-slate-300 hover:text-white hover:bg-white/5" : "text-slate-700 hover:text-slate-900 hover:bg-slate-50"
                     )}
                   >
                     {item}
@@ -405,17 +405,17 @@ export default function LandingPage() {
               </span>
             </h1>
 
-            <p className={cn("mt-4 max-w-md text-[0.95rem] leading-relaxed sm:mt-5 sm:text-lg", isDark ? "text-slate-400" : "text-slate-600")}>
+            <p className={cn("mt-4 max-w-md text-[0.95rem] leading-relaxed sm:mt-5 sm:text-lg", isDark ? "text-slate-300" : "text-slate-600")}>
               Create a project, design pages on a visual canvas, and publish to a live address without writing code.
             </p>
 
             <div className="mt-5 flex w-full max-w-md flex-col gap-3 sm:mt-6 sm:max-w-none sm:flex-row sm:items-center">
               <Link
                 to="/login"
-                className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#007AFF] to-[#4DA3FF] px-7 text-sm font-semibold text-white transition-shadow hover:shadow-[0_10px_25px_rgba(0,122,255,0.3)] sm:h-14 sm:w-auto"
+                className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#005EC4] to-[#0070E0] px-7 text-sm font-semibold text-white transition-shadow hover:shadow-[0_10px_25px_rgba(0,112,224,0.35)] sm:h-14 sm:w-auto"
               >
                 Start Building
-                <ArrowRight className="h-4 w-4" />
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <Link
                 to={internalPath("/features")}
@@ -426,7 +426,7 @@ export default function LandingPage() {
                     : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50",
                 )}
               >
-                <Play className="h-3.5 w-3.5 fill-current" />
+                <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
                 Watch quick tour
               </Link>
             </div>

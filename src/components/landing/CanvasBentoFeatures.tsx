@@ -147,26 +147,26 @@ export default function CanvasBentoFeatures() {
       >
         <div className="relative z-10">
           <div className={`mb-6 inline-flex p-3 ${bentoThemes.teal.iconClass}`}>
-            <Move className="h-6 w-6" strokeWidth={2} />
+            <Move className="h-6 w-6" strokeWidth={2} aria-hidden="true" />
           </div>
           <h3
             className={`mb-2 text-xl font-bold tracking-tight text-white transition-colors duration-500 sm:text-3xl ${bentoThemes.teal.titleHover}`}
           >
             Visual canvas
           </h3>
-          <p className="max-w-xl text-sm leading-relaxed text-white/75 sm:text-base">
+          <p className="max-w-xl text-sm leading-relaxed text-white/90 sm:text-base">
             Reorder and reposition layout elements. Drag handles to resize, or set padding, alignment, and color
             directly in dynamic contextual properties.
           </p>
         </div>
 
         <div className="relative z-10 mt-6 overflow-hidden rounded-2xl border border-white/15 bg-black/25 p-3 shadow-2xl backdrop-blur-md sm:mt-8 sm:p-5">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3 text-xs text-white/55 sm:mb-4">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3 text-xs text-white/85 sm:mb-4">
             <div className="flex min-w-0 items-center gap-2">
               <span className="inline-block h-2.5 w-2.5 shrink-0 rounded-full bg-rose-500/80" />
               <span className="inline-block h-2.5 w-2.5 shrink-0 rounded-full bg-amber-500/80" />
               <span className="inline-block h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-500/80" />
-              <span className="ml-1 truncate font-mono text-xs text-white/55 sm:ml-2 sm:text-xs">
+              <span className="ml-1 truncate font-mono text-xs text-white/85 sm:ml-2 sm:text-xs">
                 Desktop • 1440px
               </span>
             </div>
@@ -228,14 +228,14 @@ export default function CanvasBentoFeatures() {
       >
         <div className="relative z-10">
           <div className={`mb-6 inline-flex p-3 ${bentoThemes.fuchsia.iconClass}`}>
-            <Layers className="h-6 w-6" strokeWidth={2} />
+            <Layers className="h-6 w-6" strokeWidth={2} aria-hidden="true" />
           </div>
           <h3
             className={`mb-2 text-xl font-bold tracking-tight text-white transition-colors duration-500 sm:text-3xl ${bentoThemes.fuchsia.titleHover}`}
           >
             Elements
           </h3>
-          <p className="text-sm leading-relaxed text-white/75 sm:text-base">
+          <p className="text-sm leading-relaxed text-white/90 sm:text-base">
             Add headers, hero sections, rich text, media grids, interactive buttons, forms, and navigation rails
             seamlessly.
           </p>
@@ -287,14 +287,14 @@ export default function CanvasBentoFeatures() {
       >
         <div className="relative z-10">
           <div className={`mb-6 inline-flex p-3 ${bentoThemes.emerald.iconClass}`}>
-            <Type className="h-6 w-6" strokeWidth={2} />
+            <Type className="h-6 w-6" strokeWidth={2} aria-hidden="true" />
           </div>
           <h3
             className={`mb-2 text-xl font-bold tracking-tight text-white transition-colors duration-500 sm:text-3xl ${bentoThemes.emerald.titleHover}`}
           >
             Inline edit & drag-drop
           </h3>
-          <p className="text-sm leading-relaxed text-white/75 sm:text-base">
+          <p className="text-sm leading-relaxed text-white/90 sm:text-base">
             Drag blocks into place, then click to format or double-click to rewrite copy directly on the canvas.
           </p>
         </div>
@@ -328,8 +328,8 @@ export default function CanvasBentoFeatures() {
                 <div className="font-mono text-xs font-semibold tracking-wider text-emerald-300/90 uppercase">
                   Selected Heading
                 </div>
-                <span className="inline-flex items-center gap-1 rounded-md border border-white/15 bg-white/10 px-1.5 py-0.5 text-xs font-medium text-white/70 sm:text-xs">
-                  <GripVertical className="h-3 w-3" />
+                <span className="inline-flex items-center gap-1 rounded-md border border-white/15 bg-white/10 px-1.5 py-0.5 text-xs font-medium text-white/90 sm:text-xs">
+                  <GripVertical className="h-3 w-3" aria-hidden="true" />
                   Move
                 </span>
               </div>
@@ -337,7 +337,7 @@ export default function CanvasBentoFeatures() {
                 Launch ideas with zero friction
                 <span className="blinking-cursor" />
               </div>
-              <p className="mt-2 text-xs leading-normal text-white/55">
+              <p className="mt-2 text-xs leading-normal text-white/85">
                 Drop sections, then edit type, spacing, and links in place—no separate dialogs.
               </p>
             </div>
@@ -356,21 +356,21 @@ export default function CanvasBentoFeatures() {
       >
         <div className="relative z-10">
           <div className={`mb-6 inline-flex p-3 ${bentoThemes.sky.iconClass}`}>
-            <Palette className="h-6 w-6" strokeWidth={2} />
+            <Palette className="h-6 w-6" strokeWidth={2} aria-hidden="true" />
           </div>
           <h3
             className={`mb-2 text-xl font-bold tracking-tight text-white transition-colors duration-500 sm:text-3xl ${bentoThemes.sky.titleHover}`}
           >
             Design system
           </h3>
-          <p className="max-w-xl text-sm leading-relaxed text-white/75 sm:text-base">
+          <p className="max-w-xl text-sm leading-relaxed text-white/90 sm:text-base">
             Apply a universal color palette and a semantic style preset so radius, elevation, typography scales, and
             state tokens stay consistent across every page.
           </p>
         </div>
 
         <div className="relative z-10 mt-6 rounded-2xl border border-white/10 bg-black/30 p-3 backdrop-blur-md sm:mt-8 sm:p-5">
-          <div className="mb-3 flex items-center justify-between font-mono text-xs tracking-wider text-white/50 uppercase sm:text-xs">
+          <div className="mb-3 flex items-center justify-between font-mono text-xs tracking-wider text-white/85 uppercase sm:text-xs">
             <span>Global Color Tokens</span>
           </div>
 
@@ -381,28 +381,28 @@ export default function CanvasBentoFeatures() {
               </div>
               <div className="min-w-0">
                 <div className="truncate text-xs font-semibold text-white">Sky</div>
-                <div className="font-mono text-xs text-white/50">#0ea5e9</div>
+                <div className="font-mono text-xs text-white/85">#0ea5e9</div>
               </div>
             </div>
             <div className="flex min-w-0 items-center gap-2 rounded-xl border border-white/10 bg-white/5 p-2 shadow-sm sm:gap-2.5 sm:p-2.5">
               <div className="h-7 w-7 shrink-0 rounded-lg bg-[#10b981] shadow-inner ring-2 ring-emerald-400/40" />
               <div className="min-w-0">
                 <div className="truncate text-xs font-semibold text-white">Emerald</div>
-                <div className="font-mono text-xs text-white/50">#10b981</div>
+                <div className="font-mono text-xs text-white/85">#10b981</div>
               </div>
             </div>
             <div className="flex min-w-0 items-center gap-2 rounded-xl border border-white/10 bg-white/5 p-2 shadow-sm sm:gap-2.5 sm:p-2.5">
               <div className="h-7 w-7 shrink-0 rounded-lg bg-[#f59e0b] shadow-inner ring-2 ring-amber-400/40" />
               <div className="min-w-0">
                 <div className="truncate text-xs font-semibold text-white">Amber</div>
-                <div className="font-mono text-xs text-white/50">#f59e0b</div>
+                <div className="font-mono text-xs text-white/85">#f59e0b</div>
               </div>
             </div>
             <div className="flex min-w-0 items-center gap-2 rounded-xl border border-white/10 bg-white/5 p-2 shadow-sm sm:gap-2.5 sm:p-2.5">
               <div className="h-7 w-7 shrink-0 rounded-lg bg-[#f43f5e] shadow-inner ring-2 ring-rose-400/40" />
               <div className="min-w-0">
                 <div className="truncate text-xs font-semibold text-white">Rose</div>
-                <div className="font-mono text-xs text-white/50">#f43f5e</div>
+                <div className="font-mono text-xs text-white/85">#f43f5e</div>
               </div>
             </div>
           </div>

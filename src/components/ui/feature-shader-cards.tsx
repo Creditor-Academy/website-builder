@@ -97,7 +97,7 @@ const SpotlightCard: React.FC<FeatureCardProps> = ({
               className={`inline-flex max-w-[55%] shrink-0 items-center gap-1.5 truncate rounded-full border px-2.5 py-1 text-xs font-semibold tracking-wide backdrop-blur-md sm:max-w-none sm:px-3 ${theme.badgeBgTextBorder}`}
             >
               {heroBadge && (
-                <svg className="h-3.5 w-3.5 text-purple-300" fill="currentColor" viewBox="0 0 24 24">
+                <svg className="h-3.5 w-3.5 text-purple-300" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M12 2l2.4 7.4h7.6l-6 4.6 2.3 7-6.3-4.6-6.3 4.6 2.3-7-6-4.6h7.6z" />
                 </svg>
               )}
@@ -111,7 +111,7 @@ const SpotlightCard: React.FC<FeatureCardProps> = ({
             >
               {title}
             </h2>
-            <p className="max-w-xl text-sm leading-relaxed text-white/75 sm:text-base lg:text-lg">{description}</p>
+            <p className="max-w-xl text-sm leading-relaxed text-white/90 sm:text-base lg:text-lg">{description}</p>
           </div>
 
           <div
@@ -232,7 +232,13 @@ export default function FeaturesShowcase({ isDark = false }: { isDark?: boolean 
             linear-gradient(to bottom, rgba(148, 163, 184, 0.1) 1px, transparent 1px);
         }
         .shimmer-gradient-text {
-          background: linear-gradient(110deg, #3b82f6 0%, #06b6d4 28%, #8b5cf6 55%, #3b82f6 85%, #06b6d4 100%);
+          background: linear-gradient(110deg, #1d4ed8 0%, #0369a1 28%, #6d28d9 55%, #1d4ed8 85%, #0369a1 100%);
+          background-size: 250% 100%;
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+        }
+        .shimmer-gradient-text-dark {
+          background: linear-gradient(110deg, #60a5fa 0%, #38bdf8 28%, #c084fc 55%, #60a5fa 85%, #38bdf8 100%);
           background-size: 250% 100%;
           -webkit-background-clip: text;
           -webkit-text-fill-color: transparent;
@@ -292,8 +298,9 @@ export default function FeaturesShowcase({ isDark = false }: { isDark?: boolean 
       `}</style>
 
       {/* Main Full-Width Wrapper — overflow visible so hover lift/scale isn't clipped */}
-      <main
+      <section
         id="features"
+        aria-label="Features showcase"
         className={cn(
           "relative w-full max-w-full min-w-0 overflow-x-hidden py-6 antialiased sm:py-8 lg:py-10",
           isDark
@@ -323,14 +330,14 @@ export default function FeaturesShowcase({ isDark = false }: { isDark?: boolean 
               >
                 Design on a canvas.
                 <br />
-                <span className="italic font-bold shimmer-gradient-text">
+                <span className={cn("italic font-bold", isDark ? "shimmer-gradient-text-dark" : "shimmer-gradient-text")}>
                   Publish live.
                 </span>
               </h2>
               <p
                 className={cn(
                   "ml-auto max-w-xl pt-1 text-sm leading-relaxed sm:text-lg",
-                  isDark ? "text-slate-400" : "text-slate-600",
+                  isDark ? "text-slate-300" : "text-slate-600",
                 )}
               >
                 Precision layout, unified design, and frictionless publishing-all on one canvas.
@@ -483,7 +490,7 @@ export default function FeaturesShowcase({ isDark = false }: { isDark?: boolean 
             <ReadyToLiveCard />
           </div>
         </div>
-      </main>
+      </section>
     </>
   );
 }

@@ -14,7 +14,7 @@ export function BrandLogo({
   imgClassName,
   showIcon = true,
   showWordmark = true,
-  alt = 'Web Studio',
+  alt = 'Athena Web Studio',
 }: BrandLogoProps) {
   return (
     <span
@@ -26,7 +26,8 @@ export function BrandLogo({
       {showIcon && (
         <img
           src={logoMark}
-          alt={showWordmark ? "Athena Web Studio logo" : alt}
+          alt={showWordmark ? '' : alt}
+          aria-hidden={showWordmark ? true : undefined}
           width={56}
           height={56}
           className={cn('h-10 w-10 shrink-0 object-contain', imgClassName)}

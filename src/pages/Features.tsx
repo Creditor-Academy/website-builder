@@ -90,7 +90,7 @@ export default function FeaturesPage() {
                     key={`col-a-${i}`}
                     className="aspect-video w-[160px] overflow-hidden rounded-2xl bg-slate-900 shadow-2xl xs:w-[200px] sm:w-[320px] sm:rounded-3xl md:w-[420px]"
                   >
-                    <img src={img} alt={heroScrollAlt[img] ?? "Athena Web Studio editor"} width={640} height={640} decoding="async" className="h-full w-full object-cover" />
+                    <img src={img} alt="" width={640} height={640} decoding="async" className="h-full w-full object-cover" />
                   </div>
                 ))}
               </div>
@@ -100,7 +100,7 @@ export default function FeaturesPage() {
                     key={`col-b-${i}`}
                     className="aspect-video w-[200px] overflow-hidden rounded-2xl bg-slate-900 shadow-2xl sm:w-[320px] sm:rounded-3xl md:w-[420px]"
                   >
-                    <img src={img} alt={heroScrollAlt[img] ?? "Athena Web Studio editor"} width={640} height={640} decoding="async" className="h-full w-full object-cover" />
+                    <img src={img} alt="" width={640} height={640} decoding="async" className="h-full w-full object-cover" />
                   </div>
                 ))}
               </div>
@@ -110,7 +110,7 @@ export default function FeaturesPage() {
                     key={`col-c-${i}`}
                     className="aspect-video w-[420px] overflow-hidden rounded-3xl bg-slate-900 shadow-2xl"
                   >
-                    <img src={img} alt={heroScrollAlt[img] ?? "Athena Web Studio editor"} width={640} height={640} decoding="async" className="h-full w-full object-cover" />
+                    <img src={img} alt="" width={640} height={640} decoding="async" className="h-full w-full object-cover" />
                   </div>
                 ))}
               </div>
@@ -121,7 +121,7 @@ export default function FeaturesPage() {
           <div className={cn(pageFrameClass, "relative z-10 flex flex-col items-center text-center")}>
             <h1 className="mb-5 max-w-4xl text-[1.75rem] font-bold leading-[1.2] tracking-tight text-white drop-shadow-sm sm:mb-6 sm:text-4xl sm:leading-[1.18] md:text-[3.25rem] md:leading-[1.15]">
               Everything you need to design, build, and publish.
-              <span className="mt-2 block text-slate-400 sm:mt-3">
+              <span className="mt-2 block text-slate-300 sm:mt-3">
                 Without writing a single line of code.
               </span>
             </h1>
@@ -137,13 +137,13 @@ export default function FeaturesPage() {
                 className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-slate-950 shadow-xl transition-all hover:bg-slate-200 sm:w-auto"
               >
                 Explore Architecture
-                <span className="material-symbols-outlined text-[18px]">south</span>
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">south</span>
               </a>
               <Link
                 to="/login"
                 className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-white/20 bg-white/10 px-6 py-3.5 text-sm font-semibold text-white shadow-sm backdrop-blur-md transition-all hover:bg-white/20 sm:w-auto"
               >
-                <span className="material-symbols-outlined text-[18px]">rocket_launch</span>
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">rocket_launch</span>
                 Open Web Studio Free
               </Link>
             </div>
@@ -180,7 +180,7 @@ export default function FeaturesPage() {
                 <div className="relative flex flex-1 items-center justify-center overflow-hidden p-4 sm:p-6 md:p-8">
                   <img
                     src={dragDropImg}
-                    alt="Drag and drop canvas preview"
+                    alt="Hand arranging a button on the Athena Web Studio drag-and-drop canvas"
                     width={640}
                     height={640}
                     loading="lazy"
@@ -207,7 +207,7 @@ export default function FeaturesPage() {
                       <h2 className="text-2xl font-bold leading-[1.15] tracking-tight text-white sm:text-3xl md:text-4xl lg:text-[40px]">
                         The Infinite Visual Canvas &amp; Dynamic Layers Hierarchy
                       </h2>
-                      <p className="mt-4 text-base leading-relaxed text-slate-300/85">
+                      <p className="mt-4 text-base leading-relaxed text-slate-200">
                         A spatial multi-rail design studio configured for surgical accuracy. Elements mount directly into dynamic DOM trees while vector bounding boxes deliver zero-lag fluid manipulation.
                       </p>
                     </div>
@@ -215,20 +215,20 @@ export default function FeaturesPage() {
                     <div className="space-y-3">
                       <div className="flex items-center gap-3 rounded-xl border border-white/25 bg-gradient-to-br from-indigo-400/25 to-indigo-950/35 p-3 shadow-[0_0_24px_rgba(255,255,255,0.1)] backdrop-blur-md transition hover:border-white/40">
                         <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-500/30 text-indigo-200">
-                          <span className="material-symbols-outlined text-[18px]">account_tree</span>
+                          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">account_tree</span>
                         </div>
                         <div>
                           <div className="text-sm font-semibold text-white">Hierarchical DOM Tree</div>
-                          <div className="text-xs text-slate-400">Nested routes, layers, and instant node reordering</div>
+                          <div className="text-xs text-slate-200">Nested routes, layers, and instant node reordering</div>
                         </div>
                       </div>
                       <div className="flex items-center gap-3 rounded-xl border border-white/25 bg-gradient-to-br from-indigo-400/25 to-indigo-950/35 p-3 shadow-[0_0_24px_rgba(255,255,255,0.1)] backdrop-blur-md transition hover:border-white/40">
                         <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-500/30 text-indigo-200">
-                          <span className="material-symbols-outlined text-[18px]">pan_tool</span>
+                          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">pan_tool</span>
                         </div>
                         <div>
                           <div className="text-sm font-semibold text-white">8-Handle Vector Geometry</div>
-                          <div className="text-xs text-slate-400">Pixel-snap guides and live flexbox alignment</div>
+                          <div className="text-xs text-slate-200">Pixel-snap guides and live flexbox alignment</div>
                         </div>
                       </div>
                     </div>
@@ -289,7 +289,7 @@ export default function FeaturesPage() {
                       <h2 className="text-2xl font-bold leading-[1.15] tracking-tight text-white sm:text-3xl md:text-4xl lg:text-[40px]">
                         120+ Modular Blocks &amp; Smart Section Swapping
                       </h2>
-                      <p className="mt-4 text-base leading-relaxed text-slate-300/85">
+                      <p className="mt-4 text-base leading-relaxed text-slate-200">
                         Eliminate blank-page intimidation. Athena Web Studio automatically understands layout semantics—replacing headers or footers in-place without disrupting active body content.
                       </p>
                     </div>
@@ -297,22 +297,22 @@ export default function FeaturesPage() {
                     <div className="space-y-3">
                       <div className="flex items-center gap-3 rounded-xl border border-white/25 bg-gradient-to-br from-emerald-400/25 to-emerald-950/35 p-3 shadow-[0_0_24px_rgba(255,255,255,0.1)] backdrop-blur-md transition hover:border-white/40">
                         <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-500/30 text-emerald-200">
-                          <span className="material-symbols-outlined text-[18px]">sync_alt</span>
+                          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">sync_alt</span>
                         </div>
                         <div>
                           <div className="text-sm font-semibold text-white">Intelligent In-Place Swapping</div>
-                          <div className="text-xs text-slate-400">
+                          <div className="text-xs text-slate-200">
                             Exchange hero, pricing, or nav blocks without breaking DOM hierarchy
                           </div>
                         </div>
                       </div>
                       <div className="flex items-center gap-3 rounded-xl border border-white/25 bg-gradient-to-br from-emerald-400/25 to-emerald-950/35 p-3 shadow-[0_0_24px_rgba(255,255,255,0.1)] backdrop-blur-md transition hover:border-white/40">
                         <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-500/30 text-emerald-200">
-                          <span className="material-symbols-outlined text-[18px]">dashboard_customize</span>
+                          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">dashboard_customize</span>
                         </div>
                         <div>
                           <div className="text-sm font-semibold text-white">14 Functional Section Categories</div>
-                          <div className="text-xs text-slate-400">
+                          <div className="text-xs text-slate-200">
                             Bento cards, FAQs, tiered pricing, team rosters, and mega footers
                           </div>
                         </div>
@@ -347,7 +347,7 @@ export default function FeaturesPage() {
                       <h2 className="text-2xl font-bold leading-[1.15] tracking-tight text-white sm:text-3xl md:text-4xl lg:text-[40px]">
                         Real-Time Inline Typography &amp; Media Engine
                       </h2>
-                      <p className="mt-4 text-base leading-relaxed text-slate-300/85">
+                      <p className="mt-4 text-base leading-relaxed text-slate-200">
                         Format copy instantly directly on the canvas. Markdown shortcuts trigger rapid headings and links, while high-throughput WebP pipelines and responsive video players auto-embed smoothly.
                       </p>
                     </div>
@@ -355,22 +355,22 @@ export default function FeaturesPage() {
                     <div className="space-y-3">
                       <div className="flex items-center gap-3 rounded-xl border border-white/25 bg-gradient-to-br from-sky-400/25 to-sky-950/35 p-3 shadow-[0_0_24px_rgba(255,255,255,0.1)] backdrop-blur-md transition hover:border-white/40">
                         <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sky-500/30 text-sky-200">
-                          <span className="material-symbols-outlined text-[18px]">edit_note</span>
+                          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">edit_note</span>
                         </div>
                         <div>
                           <div className="text-sm font-semibold text-white">Direct-DOM Inline Editing</div>
-                          <div className="text-xs text-slate-400">
+                          <div className="text-xs text-slate-200">
                             Contextual format bubble, markdown tokens, and zero synthetic latency
                           </div>
                         </div>
                       </div>
                       <div className="flex items-center gap-3 rounded-xl border border-white/25 bg-gradient-to-br from-sky-400/25 to-sky-950/35 p-3 shadow-[0_0_24px_rgba(255,255,255,0.1)] backdrop-blur-md transition hover:border-white/40">
                         <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sky-500/30 text-sky-200">
-                          <span className="material-symbols-outlined text-[18px]">video_file</span>
+                          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">video_file</span>
                         </div>
                         <div>
                           <div className="text-sm font-semibold text-white">Rich Media &amp; Auto-Routing</div>
-                          <div className="text-xs text-slate-400">
+                          <div className="text-xs text-slate-200">
                             YouTube, MP4 canvas preview, and automatic route scaffold resolvers
                           </div>
                         </div>
@@ -433,7 +433,7 @@ export default function FeaturesPage() {
                       <h2 className="text-2xl font-bold leading-[1.15] tracking-tight text-white sm:text-3xl md:text-4xl lg:text-[40px]">
                         Global Design Tokens &amp; Dynamic Viewports
                       </h2>
-                      <p className="mt-4 text-base leading-relaxed text-slate-300/85">
+                      <p className="mt-4 text-base leading-relaxed text-slate-200">
                         Configure once, broadcast instantly. Unified radius presets, semantic color tokens, elevation shadows, and automated mobile breakpoint overrides keep design consistency ironclad across all screens.
                       </p>
                     </div>
@@ -441,22 +441,22 @@ export default function FeaturesPage() {
                     <div className="space-y-3">
                       <div className="flex items-center gap-3 rounded-xl border border-white/25 bg-gradient-to-br from-amber-400/25 to-amber-950/35 p-3 shadow-[0_0_24px_rgba(255,255,255,0.1)] backdrop-blur-md transition hover:border-white/40">
                         <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-500/30 text-amber-200">
-                          <span className="material-symbols-outlined text-[18px]">palette</span>
+                          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">palette</span>
                         </div>
                         <div>
                           <div className="text-sm font-semibold text-white">Centralized Token Compiler</div>
-                          <div className="text-xs text-slate-400">
+                          <div className="text-xs text-slate-200">
                             Radii, palette values, and elevation compile straight into CSS custom properties
                           </div>
                         </div>
                       </div>
                       <div className="flex items-center gap-3 rounded-xl border border-white/25 bg-gradient-to-br from-amber-400/25 to-amber-950/35 p-3 shadow-[0_0_24px_rgba(255,255,255,0.1)] backdrop-blur-md transition hover:border-white/40">
                         <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-500/30 text-amber-200">
-                          <span className="material-symbols-outlined text-[18px]">devices</span>
+                          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">devices</span>
                         </div>
                         <div>
                           <div className="text-sm font-semibold text-white">Fluid Viewport Overrides</div>
-                          <div className="text-xs text-slate-400">
+                          <div className="text-xs text-slate-200">
                             Target Desktop (1440px), Tablet (768px), and Phone (390px) independently
                           </div>
                         </div>
@@ -491,7 +491,7 @@ export default function FeaturesPage() {
                       <h2 className="text-2xl font-bold leading-[1.15] tracking-tight text-white sm:text-3xl md:text-4xl lg:text-[40px]">
                         Version Snapshots &amp; Enterprise Cloud Publishing
                       </h2>
-                      <p className="mt-4 text-base leading-relaxed text-slate-300/85">
+                      <p className="mt-4 text-base leading-relaxed text-slate-200">
                         Continuous immutable snapshot trees protect every design mutation. Deploy immediately to edge CDN subdomains or attach custom Apex domains with automated SSL provisioning.
                       </p>
                     </div>
@@ -499,22 +499,22 @@ export default function FeaturesPage() {
                     <div className="space-y-3">
                       <div className="flex items-center gap-3 rounded-xl border border-white/25 bg-gradient-to-br from-purple-400/25 to-purple-950/35 p-3 shadow-[0_0_24px_rgba(255,255,255,0.1)] backdrop-blur-md transition hover:border-white/40">
                         <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-purple-500/30 text-purple-200">
-                          <span className="material-symbols-outlined text-[18px]">history</span>
+                          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">history</span>
                         </div>
                         <div>
                           <div className="text-sm font-semibold text-white">Immutable Git-Style Rollbacks</div>
-                          <div className="text-xs text-slate-400">
+                          <div className="text-xs text-slate-200">
                             Timestamped DOM state clones with single-click zero-downtime restore
                           </div>
                         </div>
                       </div>
                       <div className="flex items-center gap-3 rounded-xl border border-white/25 bg-gradient-to-br from-purple-400/25 to-purple-950/35 p-3 shadow-[0_0_24px_rgba(255,255,255,0.1)] backdrop-blur-md transition hover:border-white/40">
                         <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-purple-500/30 text-purple-200">
-                          <span className="material-symbols-outlined text-[18px]">lock</span>
+                          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">lock</span>
                         </div>
                         <div>
                           <div className="text-sm font-semibold text-white">Automated SSL &amp; Cloud Hosting</div>
-                          <div className="text-xs text-slate-400">
+                          <div className="text-xs text-slate-200">
                             Cloud CDN distribution and automated SSL certificates
                           </div>
                         </div>
@@ -556,7 +556,7 @@ export default function FeaturesPage() {
               <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
                 <h2 className="text-2xl font-bold text-white sm:text-3xl md:text-[36px]">
                   Zero to Live in{' '}
-                  <span className="bg-gradient-to-r from-blue-400 via-indigo-400 to-violet-400 bg-clip-text text-transparent">
+                  <span className="bg-gradient-to-r from-blue-300 via-indigo-300 to-violet-300 bg-clip-text text-transparent">
                     8 Precision Milestones
                   </span>
                 </h2>
@@ -586,9 +586,9 @@ export default function FeaturesPage() {
                       </div>
                       <div className="flex items-center justify-between pt-1 border-t border-white/10 text-xs text-emerald-400">
                         <span className="inline-flex items-center gap-1">
-                          <span className="material-symbols-outlined text-[13px]">verified_user</span> Encrypted 256-bit
+                          <span className="material-symbols-outlined text-[13px]" aria-hidden="true">verified_user</span> Encrypted 256-bit
                         </span>
-                        <span className="text-slate-400 font-mono text-xs">Zero-Trust</span>
+                        <span className="text-slate-300 font-mono text-xs">Zero-Trust</span>
                       </div>
                     </div>
                     <p className="text-[14px] text-[#45464d] leading-relaxed">
@@ -597,7 +597,7 @@ export default function FeaturesPage() {
                   </div>
                   <div className="pt-3 mt-3 border-t border-[#c6c6cd]/30 flex items-center justify-between text-xs text-[#45464d]">
                     <span className="font-mono text-xs text-cyan-700">P0 IDENTITY</span>
-                    <span className="material-symbols-outlined text-[16px] text-cyan-600 group-hover:translate-x-1 transition-transform">
+                    <span className="material-symbols-outlined text-[16px] text-cyan-700 group-hover:translate-x-1 transition-transform" aria-hidden="true">
                       arrow_forward
                     </span>
                   </div>
@@ -620,7 +620,7 @@ export default function FeaturesPage() {
                         </div>
                       </div>
                       <div className="flex items-center justify-between pt-1 border-t border-white/10 text-xs">
-                        <span className="text-slate-400 font-mono">Viewport Base</span>
+                        <span className="text-slate-300 font-mono">Viewport Base</span>
                         <span className="px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 font-mono text-xs border border-indigo-400/30">
                           1440px Fluid
                         </span>
@@ -632,7 +632,7 @@ export default function FeaturesPage() {
                   </div>
                   <div className="pt-3 mt-3 border-t border-[#c6c6cd]/30 flex items-center justify-between text-xs text-[#45464d]">
                     <span className="font-mono text-xs text-indigo-700">PROJECT MOUNT</span>
-                    <span className="material-symbols-outlined text-[16px] text-indigo-600 group-hover:translate-x-1 transition-transform">
+                    <span className="material-symbols-outlined text-[16px] text-indigo-700 group-hover:translate-x-1 transition-transform" aria-hidden="true">
                       arrow_forward
                     </span>
                   </div>
@@ -651,21 +651,21 @@ export default function FeaturesPage() {
                           <span className="w-1.5 h-1.5 rounded-full bg-violet-400" />
                           Navbar Block
                         </span>
-                        <span className="material-symbols-outlined text-[13px] text-slate-400">drag_indicator</span>
+                        <span className="material-symbols-outlined text-[13px] text-slate-300" aria-hidden="true">drag_indicator</span>
                       </div>
                       <div className="flex items-center justify-between px-2 py-1 rounded bg-violet-500/25 border border-violet-400/40 text-violet-200">
                         <span className="flex items-center gap-1.5">
                           <span className="w-1.5 h-1.5 rounded-full bg-violet-300 animate-pulse" />
                           Hero Bento
                         </span>
-                        <span className="material-symbols-outlined text-[13px] text-violet-300">magnet</span>
+                        <span className="material-symbols-outlined text-[13px] text-violet-300" aria-hidden="true">magnet</span>
                       </div>
                       <div className="flex items-center justify-between px-2 py-1 rounded bg-white/10 border border-white/10">
                         <span className="flex items-center gap-1.5">
                           <span className="w-1.5 h-1.5 rounded-full bg-violet-400" />
                           Feature Grid
                         </span>
-                        <span className="material-symbols-outlined text-[13px] text-slate-400">check_circle</span>
+                        <span className="material-symbols-outlined text-[13px] text-slate-300" aria-hidden="true">check_circle</span>
                       </div>
                     </div>
                     <p className="text-[14px] text-[#45464d] leading-relaxed">
@@ -674,7 +674,7 @@ export default function FeaturesPage() {
                   </div>
                   <div className="pt-3 mt-3 border-t border-[#c6c6cd]/30 flex items-center justify-between text-xs text-[#45464d]">
                     <span className="font-mono text-xs text-violet-700">DOM REFLOW</span>
-                    <span className="material-symbols-outlined text-[16px] text-violet-600 group-hover:translate-x-1 transition-transform">
+                    <span className="material-symbols-outlined text-[16px] text-violet-700 group-hover:translate-x-1 transition-transform" aria-hidden="true">
                       arrow_forward
                     </span>
                   </div>
@@ -706,7 +706,7 @@ export default function FeaturesPage() {
                   </div>
                   <div className="pt-3 mt-3 border-t border-[#c6c6cd]/30 flex items-center justify-between text-xs text-[#45464d]">
                     <span className="font-mono text-xs text-rose-700">INLINE DIRECT</span>
-                    <span className="material-symbols-outlined text-[16px] text-rose-600 group-hover:translate-x-1 transition-transform">
+                    <span className="material-symbols-outlined text-[16px] text-rose-700 group-hover:translate-x-1 transition-transform" aria-hidden="true">
                       arrow_forward
                     </span>
                   </div>
@@ -729,9 +729,9 @@ export default function FeaturesPage() {
                           /templates
                         </span>
                       </div>
-                      <div className="flex items-center justify-between pt-1 border-t border-white/10 text-xs text-slate-400">
+                      <div className="flex items-center justify-between pt-1 border-t border-white/10 text-xs text-slate-300">
                         <span className="flex items-center gap-1">
-                          <span className="material-symbols-outlined text-[12px] text-amber-400">link</span> Anchor Binding
+                          <span className="material-symbols-outlined text-[12px] text-amber-400" aria-hidden="true">link</span> Anchor Binding
                         </span>
                         <span className="text-amber-300">/pricing #tier2</span>
                       </div>
@@ -742,7 +742,7 @@ export default function FeaturesPage() {
                   </div>
                   <div className="pt-3 mt-3 border-t border-[#c6c6cd]/30 flex items-center justify-between text-xs text-[#45464d]">
                     <span className="font-mono text-xs text-amber-700">STATIC DISPATCH</span>
-                    <span className="material-symbols-outlined text-[16px] text-amber-600 group-hover:translate-x-1 transition-transform">
+                    <span className="material-symbols-outlined text-[16px] text-amber-700 group-hover:translate-x-1 transition-transform" aria-hidden="true">
                       arrow_forward
                     </span>
                   </div>
@@ -767,7 +767,7 @@ export default function FeaturesPage() {
                           <span>📲</span> 390 <span className="text-emerald-400 text-xs">✓</span>
                         </div>
                       </div>
-                      <div className="flex items-center justify-between pt-1 border-t border-white/10 text-xs text-slate-400">
+                      <div className="flex items-center justify-between pt-1 border-t border-white/10 text-xs text-slate-300">
                         <span>Parity Score</span>
                         <span className="text-emerald-300 font-mono font-bold">Breakpoints Ready</span>
                       </div>
@@ -778,7 +778,7 @@ export default function FeaturesPage() {
                   </div>
                   <div className="pt-3 mt-3 border-t border-[#c6c6cd]/30 flex items-center justify-between text-xs text-[#45464d]">
                     <span className="font-mono text-xs text-emerald-700">FLUID TEST</span>
-                    <span className="material-symbols-outlined text-[16px] text-emerald-600 group-hover:translate-x-1 transition-transform">
+                    <span className="material-symbols-outlined text-[16px] text-emerald-700 group-hover:translate-x-1 transition-transform" aria-hidden="true">
                       arrow_forward
                     </span>
                   </div>
@@ -794,17 +794,17 @@ export default function FeaturesPage() {
                     <div className="my-3 p-2.5 rounded-xl bg-slate-900 text-white shadow-inner border border-white/10 space-y-1.5 font-mono text-xs">
                       <div className="flex items-center justify-between text-slate-300">
                         <span className="flex items-center gap-1.5">
-                          <span className="material-symbols-outlined text-[13px] text-sky-400">commit</span>
+                          <span className="material-symbols-outlined text-[13px] text-sky-400" aria-hidden="true">commit</span>
                           <span>v2.4 Prod</span>
                         </span>
-                        <span className="text-xs text-slate-400">#8f4c2</span>
+                        <span className="text-xs text-slate-300">#8f4c2</span>
                       </div>
                       <div className="flex items-center justify-between px-2 py-1 rounded bg-sky-500/20 border border-sky-400/30 text-sky-200 text-xs">
                         <span className="flex items-center gap-1">
                           <span className="w-1.5 h-1.5 rounded-full bg-sky-400 animate-ping" />
                           <span>Deploy to Edge</span>
                         </span>
-                        <span className="material-symbols-outlined text-[13px]">cloud_upload</span>
+                        <span className="material-symbols-outlined text-[13px]" aria-hidden="true">cloud_upload</span>
                       </div>
                     </div>
                     <p className="text-[14px] text-[#45464d] leading-relaxed">
@@ -813,7 +813,7 @@ export default function FeaturesPage() {
                   </div>
                   <div className="pt-3 mt-3 border-t border-[#c6c6cd]/30 flex items-center justify-between text-xs text-[#45464d]">
                     <span className="font-mono text-xs text-sky-700">STATIC BUNDLER</span>
-                    <span className="material-symbols-outlined text-[16px] text-sky-600 group-hover:translate-x-1 transition-transform">
+                    <span className="material-symbols-outlined text-[16px] text-sky-700 group-hover:translate-x-1 transition-transform" aria-hidden="true">
                       arrow_forward
                     </span>
                   </div>
@@ -832,11 +832,11 @@ export default function FeaturesPage() {
                           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
                           <span>webstudio.lmsathena.com/my-site</span>
                         </span>
-                        <span className="material-symbols-outlined text-[13px] text-emerald-400">lock</span>
+                        <span className="material-symbols-outlined text-[13px] text-emerald-400" aria-hidden="true">lock</span>
                       </div>
                       <div className="flex items-center justify-between pt-1 border-t border-white/10 text-xs text-slate-300">
                         <span className="text-emerald-400 font-bold">HTTPS Enabled</span>
-                        <span className="text-slate-400">Static Cloud Hosting</span>
+                        <span className="text-slate-300">Static Cloud Hosting</span>
                       </div>
                     </div>
                     <p className="text-[14px] text-slate-300 leading-relaxed">
@@ -845,7 +845,7 @@ export default function FeaturesPage() {
                   </div>
                   <div className="pt-3 mt-3 border-t border-white/10 flex items-center justify-between text-xs text-slate-300">
                     <span className="font-mono text-xs text-emerald-300 font-semibold">PRODUCTION ACTIVE</span>
-                    <span className="material-symbols-outlined text-[16px] text-emerald-400 group-hover:translate-x-1 transition-transform">
+                    <span className="material-symbols-outlined text-[16px] text-emerald-400 group-hover:translate-x-1 transition-transform" aria-hidden="true">
                       check_circle
                     </span>
                   </div>

@@ -121,7 +121,7 @@ const Templates = () => {
         <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden>
           <img
             src={templatesImg}
-            alt="Website template previews"
+            alt=""
             width={640}
             height={640}
             decoding="async"
@@ -144,7 +144,7 @@ const Templates = () => {
             className="mb-5 max-w-4xl text-[1.75rem] font-bold leading-[1.2] tracking-tight text-white drop-shadow-sm sm:mb-6 sm:text-4xl sm:leading-[1.18] md:text-[3.25rem] md:leading-[1.15]"
           >
             Start with a blank canvas or template.
-            <span className="mt-2 block text-slate-400 sm:mt-3">
+            <span className="mt-2 block text-slate-300 sm:mt-3">
               Customize and publish without writing code.
             </span>
           </motion.h1>
@@ -190,8 +190,8 @@ const Templates = () => {
                       ? "bg-white text-slate-950"
                       : "bg-[#0F172A] text-white"
                     : isDark
-                      ? "border border-slate-800 bg-slate-900 text-slate-400 hover:text-white"
-                      : "border border-[#E5E7EB] bg-white text-slate-600 hover:text-slate-900",
+                      ? "border border-slate-800 bg-slate-900 text-slate-300 hover:text-white"
+                      : "border border-[#E5E7EB] bg-white text-slate-700 hover:text-slate-900",
                 )}
               >
                 {cat}
@@ -225,7 +225,7 @@ const Templates = () => {
                   <div className="relative aspect-[4/3] overflow-hidden">
                     <img
                       src={template.image}
-                      alt={template.title}
+                      alt={`${template.title} website template preview`}
                       width={template.width}
                       height={template.height}
                       loading="lazy"
@@ -249,7 +249,7 @@ const Templates = () => {
                       <span
                         className={cn(
                           "shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold",
-                          isDark ? "bg-slate-800 text-slate-400" : "bg-slate-100 text-[#747781]",
+                          isDark ? "bg-slate-800 text-slate-300" : "bg-slate-100 text-slate-700",
                         )}
                       >
                         {template.category}
@@ -258,7 +258,7 @@ const Templates = () => {
                     <p
                       className={cn(
                         "text-[0.95rem] leading-relaxed",
-                        isDark ? "text-slate-400" : "text-slate-500",
+                        isDark ? "text-slate-300" : "text-slate-600",
                       )}
                     >
                       {template.description}
@@ -284,22 +284,22 @@ const Templates = () => {
                 )}
               >
                 Every template is <br />
-                <span className="text-sky-500">ready to customize.</span>
+                <span className={isDark ? "text-sky-400" : "text-sky-700"}>ready to customize.</span>
               </h2>
               <div className="space-y-4 sm:space-y-5">
                 {[
                   {
-                    icon: <Zap className="text-sky-500" />,
+                    icon: <Zap className={isDark ? "text-sky-400" : "text-sky-700"} aria-hidden="true" />,
                     title: "Publish to a live URL",
                     desc: "Publish Site assigns a subdomain (your-name.webstudio.site) or a verified custom domain, with automated SSL hosting.",
                   },
                   {
-                    icon: <Palette className="text-slate-500" />,
+                    icon: <Palette className={isDark ? "text-slate-300" : "text-slate-700"} aria-hidden="true" />,
                     title: "Global Design System",
                     desc: "From Design on the left rail, choose a primary color palette and a style preset for radii and shadows site-wide.",
                   },
                   {
-                    icon: <Smartphone className="text-emerald-500" />,
+                    icon: <Smartphone className={isDark ? "text-emerald-400" : "text-emerald-700"} aria-hidden="true" />,
                     title: "Desktop, tablet, and mobile",
                     desc: "Switch viewports in the top bar and tune spacing per device—then confirm desktop layout still holds.",
                   },
@@ -336,7 +336,7 @@ const Templates = () => {
                       <p
                         className={cn(
                           "text-sm leading-relaxed sm:text-[0.95rem]",
-                          isDark ? "text-slate-400" : "text-[#747781]",
+                          isDark ? "text-slate-300" : "text-slate-600",
                         )}
                       >
                         {item.desc}
@@ -355,7 +355,7 @@ const Templates = () => {
               />
               <img
                 src={templatesImg}
-                alt="Website template shown in the editor"
+                alt="Pre-built website templates open in the Athena Web Studio editor"
                 width={640}
                 height={640}
                 loading="lazy"
@@ -385,7 +385,7 @@ const Templates = () => {
             <p
               className={cn(
                 "mx-auto max-w-2xl text-[0.95rem] leading-relaxed sm:text-lg",
-                isDark ? "text-slate-400" : "text-slate-500",
+                isDark ? "text-slate-300" : "text-slate-600",
               )}
             >
               After you pick a starting point, use Elements, Design, and Preview exactly as described
@@ -429,21 +429,21 @@ const Templates = () => {
                 className={cn(
                   "marketing-surface group/transformation relative min-w-0 overflow-hidden rounded-[22px] border p-6 text-center transition-all duration-500 sm:rounded-[30px] sm:p-8",
                   hoveredFeature !== null && hoveredFeature !== i
-                    ? "scale-[0.98] opacity-40"
+                    ? "scale-[0.98] opacity-90"
                     : "opacity-100",
                   isDark
                     ? "border-slate-800 bg-slate-900 hover:border-slate-600"
                     : "border-[#E5E7EB] bg-[#F8FAFC] hover:border-slate-300 shadow-sm",
                 )}
               >
-                <div className="mx-auto mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-sky-500/10 text-sky-500 transition-all duration-300 group-hover/transformation:scale-105 group-hover/transformation:bg-[#0F172A] group-hover/transformation:text-white sm:mb-8 sm:h-16 sm:w-16">
+                <div className={cn("mx-auto mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-sky-500/10 transition-all duration-300 group-hover/transformation:scale-105 group-hover/transformation:bg-[#0F172A] group-hover/transformation:text-white sm:mb-8 sm:h-16 sm:w-16", isDark ? "text-sky-400" : "text-sky-700")}>
                   {feature.icon}
                 </div>
                 <h3 className="mb-3 text-xl font-bold sm:text-2xl">{feature.title}</h3>
                 <p
                   className={cn(
                     "text-[0.95rem] leading-relaxed transition-all duration-300 group-hover/transformation:mb-5",
-                    isDark ? "text-slate-400" : "text-slate-500",
+                    isDark ? "text-slate-300" : "text-slate-600",
                   )}
                 >
                   {feature.desc}
@@ -459,7 +459,7 @@ const Templates = () => {
                     <p
                       className={cn(
                         "text-sm italic leading-relaxed",
-                        isDark ? "text-slate-500" : "text-[#747781]",
+                        isDark ? "text-slate-300" : "text-slate-600",
                       )}
                     >
                       {feature.details}

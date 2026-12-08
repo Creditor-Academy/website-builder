@@ -154,7 +154,7 @@ export default function TermsOfService() {
                       "flex h-12 w-12 items-center justify-center rounded-2xl border",
                       isDark
                         ? "border-sky-500/30 bg-sky-500/15 text-sky-300"
-                        : "border-sky-100 bg-sky-50 text-sky-600",
+                        : "border-sky-100 bg-sky-50 text-sky-700",
                     )}
                   >
                     <Handshake className="h-6 w-6" />
@@ -163,7 +163,7 @@ export default function TermsOfService() {
                     1. Acceptance of Terms
                   </h2>
                 </div>
-                <p className={cn("pl-0 text-base leading-relaxed sm:pl-16 sm:text-lg", isDark ? "text-slate-400" : "text-slate-600")}>
+                <p className={cn("pl-0 text-base leading-relaxed sm:pl-16 sm:text-lg", isDark ? "text-slate-300" : "text-slate-600")}>
                   By accessing Web Studio, you confirm that you are at least 18 years old and agree
                   to be bound by these Terms of Service. If you are using the services on behalf of
                   an organization, you represent that you have the authority to bind that entity to
@@ -178,7 +178,7 @@ export default function TermsOfService() {
                       "flex h-12 w-12 items-center justify-center rounded-2xl border",
                       isDark
                         ? "border-sky-500/30 bg-sky-500/15 text-sky-300"
-                        : "border-sky-100 bg-sky-50 text-sky-600",
+                        : "border-sky-100 bg-sky-50 text-sky-700",
                     )}
                   >
                     <UserCheck className="h-6 w-6" />
@@ -188,7 +188,7 @@ export default function TermsOfService() {
                   </h2>
                 </div>
                 <div className="space-y-4 sm:pl-16">
-                  <p className={cn("text-base leading-relaxed sm:text-lg", isDark ? "text-slate-400" : "text-slate-600")}>
+                  <p className={cn("text-base leading-relaxed sm:text-lg", isDark ? "text-slate-300" : "text-slate-600")}>
                     You may use Web Studio only for lawful purposes. You agree not to:
                   </p>
                   <ul className="grid gap-3 md:grid-cols-2">
@@ -218,7 +218,7 @@ export default function TermsOfService() {
                       "flex h-12 w-12 items-center justify-center rounded-2xl border",
                       isDark
                         ? "border-sky-500/30 bg-sky-500/15 text-sky-300"
-                        : "border-sky-100 bg-sky-50 text-sky-600",
+                        : "border-sky-100 bg-sky-50 text-sky-700",
                     )}
                   >
                     <ShieldAlert className="h-6 w-6" />
@@ -227,7 +227,7 @@ export default function TermsOfService() {
                     3. Accounts & Security
                   </h2>
                 </div>
-                <p className={cn("pl-0 text-base leading-relaxed sm:pl-16 sm:text-lg", isDark ? "text-slate-400" : "text-slate-600")}>
+                <p className={cn("pl-0 text-base leading-relaxed sm:pl-16 sm:text-lg", isDark ? "text-slate-300" : "text-slate-600")}>
                   Account security is a shared responsibility. While we provide secure login
                   protocols, you are responsible for maintaining the confidentiality of your
                   credentials. Notify us immediately of any unauthorized account access.
@@ -250,7 +250,7 @@ export default function TermsOfService() {
                   <BookOpen className={isDark ? "text-sky-400" : "text-sky-600"} /> 4. Intellectual
                   Property
                 </h2>
-                <p className={cn("text-base leading-relaxed sm:text-lg", isDark ? "text-slate-400" : "text-slate-600")}>
+                <p className={cn("text-base leading-relaxed sm:text-lg", isDark ? "text-slate-300" : "text-slate-600")}>
                   All content, templates, designs, and software provided by Web Studio are owned by
                   or licensed to us. You are granted a limited, non-exclusive license to use the
                   templates for your personal or business website, but copying the &quot;Web Studio
@@ -265,7 +265,7 @@ export default function TermsOfService() {
                       "flex h-12 w-12 items-center justify-center rounded-2xl border",
                       isDark
                         ? "border-sky-500/30 bg-sky-500/15 text-sky-300"
-                        : "border-sky-100 bg-sky-50 text-sky-600",
+                        : "border-sky-100 bg-sky-50 text-sky-700",
                     )}
                   >
                     <CreditCard className="h-6 w-6" />
@@ -290,7 +290,7 @@ export default function TermsOfService() {
                 <h2 className={cn("mb-6 text-2xl font-bold tracking-tight sm:text-3xl", isDark ? "text-white" : "text-slate-900")}>
                   6. Termination
                 </h2>
-                <p className={cn("pl-0 text-base leading-relaxed sm:pl-16 sm:text-lg", isDark ? "text-slate-400" : "text-slate-600")}>
+                <p className={cn("pl-0 text-base leading-relaxed sm:pl-16 sm:text-lg", isDark ? "text-slate-300" : "text-slate-600")}>
                   We reserve the right to suspend your access if you engage in harmful activities.
                   You may close your account at any time through your dashboard settings.
                 </p>
@@ -309,7 +309,7 @@ export default function TermsOfService() {
                 <p
                   className={cn(
                     "pl-0 text-base italic leading-relaxed sm:pl-16 sm:text-lg",
-                    isDark ? "text-slate-500" : "text-slate-500",
+                    isDark ? "text-slate-300" : "text-slate-600",
                   )}
                 >
                   Web Studio is provided &quot;as is&quot;. We shall not be liable for any indirect,
@@ -349,8 +349,8 @@ export default function TermsOfService() {
                               ? "bg-white text-slate-950 shadow-lg"
                               : "bg-[#0F172A] text-white shadow-lg"
                             : isDark
-                              ? "text-slate-400 hover:bg-white/5 hover:text-white"
-                              : "text-slate-400 hover:bg-slate-50 hover:text-slate-700",
+                              ? "text-slate-300 hover:bg-white/5 hover:text-white"
+                              : "text-slate-600 hover:bg-slate-50 hover:text-slate-900",
                         )}
                       >
                         <span className="flex items-center gap-3">
@@ -372,7 +372,7 @@ export default function TermsOfService() {
 
                 <div className="rounded-[1.75rem] bg-[#0F172A] p-8 text-white sm:rounded-[2rem]">
                   <h4 className="mb-2 text-lg font-bold">Need a summary?</h4>
-                  <p className="mb-6 text-xs leading-relaxed text-slate-400">
+                  <p className="mb-6 text-xs leading-relaxed text-slate-300">
                     If you don&apos;t want to read the legal jargon, contact support for a
                     plain-English explanation.
                   </p>
