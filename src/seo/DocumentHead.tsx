@@ -39,7 +39,7 @@ export default function DocumentHead() {
       <meta name="twitter:image" content={image} />
       <meta name="twitter:image:alt" content={OG_IMAGE_ALT} />
       {page.path === "/" ? (
-        <link rel="preload" as="image" href="/images/hero-canvas.webp" fetchPriority="high" />
+        <link rel="preload" as="image" href="/images/hero-canvas.webp" {...({ fetchpriority: "high" } as React.LinkHTMLAttributes<HTMLLinkElement>)} />
       ) : null}
       <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
     </Helmet>

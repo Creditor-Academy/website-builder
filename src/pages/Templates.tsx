@@ -125,7 +125,7 @@ const Templates = () => {
             width={640}
             height={640}
             decoding="async"
-            fetchPriority="high"
+            {...({ fetchpriority: "high" } as React.ImgHTMLAttributes<HTMLImageElement>)}
             className="h-full w-full object-cover opacity-35"
           />
           <motion.div

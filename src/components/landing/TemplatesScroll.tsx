@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { internalPath } from '@/seo/metadata';
 
 const TOTAL_CARDS = 6;
 const AUTO_PLAY_DELAY = 3600;
@@ -833,19 +835,19 @@ export default function TemplateShowcaseSection({ isDark = false }: { isDark?: b
                 ))}
               </div>
               <div className="flex w-full flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-end sm:gap-4">
-                <a
+                <Link
                   className={cn("group inline-flex min-h-11 items-center justify-center gap-1.5 px-3 py-2 text-center text-xs font-semibold transition-colors sm:justify-start sm:text-left sm:text-sm", isDark ? "text-slate-300 hover:text-indigo-400" : "text-slate-700 hover:text-indigo-600")}
-                  href="#templates-library"
+                  to={internalPath('/templates')}
                 >
                   Browse All 120+ Templates{' '}
-                  <span className="transition-transform group-hover:translate-x-1">→</span>
-                </a>
-                <button
-                  className="inline-flex min-h-11 items-center justify-center rounded-xl bg-slate-900 px-5 py-2.5 text-xs font-semibold text-white shadow-sm transition-all duration-200 hover:scale-[1.02] hover:bg-indigo-600 active:scale-[0.98] sm:text-sm"
-                  type="button"
+                  <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">→</span>
+                </Link>
+                <Link
+                  className="inline-flex min-h-11 items-center justify-center rounded-xl bg-slate-900 px-5 py-2.5 text-xs font-semibold text-white shadow-sm transition-all duration-200 hover:scale-[1.02] hover:bg-indigo-600 active:scale-[0.98] dark:border dark:border-slate-700 sm:text-sm"
+                  to="/login"
                 >
                   Use Active Blueprint
-                </button>
+                </Link>
               </div>
             </div>
             {/* END: Carousel Navigation Indicators */}

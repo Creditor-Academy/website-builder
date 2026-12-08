@@ -231,18 +231,10 @@ function EditorContent({
       <EditorToolbar
         websiteId={activeWebsiteId || id}
         onTabChange={setLeftNavTab}
+        isCompact={isCompact}
       />
       <TextFormattingToolbar />
       <GuidedTour />
-
-      {!editor.tour.isActive && (
-        <button
-          onClick={() => setTourState({ isActive: true, step: 0, isFinished: false })}
-          className="fixed bottom-4 right-4 z-50 w-12 h-12 flex items-center justify-center bg-sky-400 text-white rounded-full shadow-lg hover:bg-sky-500 transition-colors"
-        >
-          ?
-        </button>
-      )}
 
       <div className={`relative z-0 flex-1 min-h-0 isolate ${editor.tour.isActive ? "pointer-events-none opacity-90" : ""}`}>
         <CanvasDndProvider>
@@ -285,6 +277,17 @@ function EditorContent({
             >
               <BuilderCanvas />
             </ErrorBoundary>
+            {!editor.previewMode && !editor.tour.isActive && (
+              <button
+                type="button"
+                aria-label="Start product tour"
+                title="Start product tour"
+                onClick={() => setTourState({ isActive: true, step: 0, isFinished: false })}
+                className="absolute bottom-4 right-4 z-30 flex h-11 w-11 items-center justify-center rounded-full bg-[#0F172A] text-sm font-bold text-white shadow-lg transition-colors hover:bg-slate-800"
+              >
+                ?
+              </button>
+            )}
           </ResizablePanel>
           {showRight && (
             <>

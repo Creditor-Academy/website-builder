@@ -17,7 +17,7 @@ import logoMark from '@/assets/logo-mark.png';
 const iconBtnClass =
   'h-8 w-8 shrink-0 rounded-lg text-white/70 hover:bg-white/10 hover:text-white sm:h-9 sm:w-9';
 
-export function EditorToolbar({ websiteId = '', onTabChange = (_tab: string) => { } }: any) {
+export function EditorToolbar({ websiteId = '', onTabChange = (_tab: string) => { }, isCompact = false }: any) {
   const [showPublishDialog, setShowPublishDialog] = useState(false);
   const { state, undo, redo, canUndo, canRedo, setPreviewMode, setLeftPanelVisible } = useBuilder();
   const { editor, page } = state;
@@ -111,8 +111,15 @@ export function EditorToolbar({ websiteId = '', onTabChange = (_tab: string) => 
               <Button
                 variant="ghost"
                 size="icon"
-                onClick={() => setEditorState({ showRightPanel: !editor.showRightPanel })}
-                className={cn(iconBtnClass, 'hidden sm:inline-flex')}
+                onClick={() => {
+                  if (isCompact) {
+                    const isEditOpen = editor.showLeftPanel && editor.leftNavTab === 'edit';
+                    setEditorState({ leftNavTab: 'edit', showLeftPanel: !isEditOpen });
+                    return;
+                  }
+                  setEditorState({ showRightPanel: !editor.showRightPanel });
+                }}
+                className={iconBtnClass}
                 title="Toggle Properties"
                 aria-label="Toggle Properties"
               >
@@ -129,7 +136,7 @@ export function EditorToolbar({ websiteId = '', onTabChange = (_tab: string) => 
                 variant="ghost"
                 size="icon"
                 onClick={goDashboard}
-                className={cn(iconBtnClass, 'hidden sm:inline-flex')}
+                className={iconBtnClass}
                 title="Dashboard"
                 aria-label="Dashboard"
               >

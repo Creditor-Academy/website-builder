@@ -1,23 +1,17 @@
 import React, { useState, useEffect } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
   Mail, 
-  Send, 
   CheckCircle2, 
-  Sun, 
-  Moon, 
-  Menu, 
-  X,
   ArrowRight,
   MessageSquare,
   Clock,
   Globe
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { BrandLogo } from "@/components/Common/BrandLogo";
 import Footer from "./Footer";
-import { internalPath } from "@/seo/metadata";
+import MarketingNav from "@/components/landing/MarketingNav";
 import contactApi from "@/api/contact";
 import { API_BASE_URL } from "@/api/client";
 import axios from "axios";
@@ -29,8 +23,7 @@ export default function Contact() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSent, setIsSent] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const { theme, setTheme, isDark } = useTheme();
+  const { setTheme, isDark } = useTheme();
   const [websiteId, setWebsiteId] = useState<string>(searchParams.get("websiteId") || "");
   const [formData, setFormData] = useState({
     name: "",
@@ -160,104 +153,7 @@ export default function Contact() {
       </div>
 
       {/* ================= NAVBAR ================= */}
-      <nav className="fixed top-0 w-full z-[100] px-6 py-6 flex justify-center pointer-events-none">
-        <motion.div
-          initial={{ y: -50, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          className={cn(
-            "w-full max-w-6xl pointer-events-auto backdrop-blur-2xl rounded-full px-6 py-3 flex items-center justify-between border transition-all duration-500",
-            isDark
-              ? "bg-slate-900/60 border-slate-700/50 shadow-[0_8px_32px_rgba(0,0,0,0.3)]"
-              : "bg-white/60 border-slate-200/50 shadow-[0_8px_32px_rgba(0,0,0,0.05)]"
-          )}
-        >
-          <Link to="/" className="flex min-h-11 min-w-11 items-center cursor-pointer group">
-            <BrandLogo
-              imgClassName="h-8 w-8 transition-transform duration-300 group-hover:scale-110"
-            />
-          </Link>
-
-          <div className="hidden md:flex items-center gap-8 text-sm font-medium">
-            {["Features", "Templates", "Resources"].map((item) => (
-              <Link key={item} to={internalPath(`/${item.toLowerCase()}`)} className={cn(
-                "relative group inline-flex min-h-11 items-center transition-colors",
-                isDark ? "text-slate-300 hover:text-white" : "text-slate-700 hover:text-slate-900"
-              )}>
-                {item}
-                <span className="absolute bottom-2 left-0 w-0 h-[2px] bg-blue-500 transition-all group-hover:w-full rounded-full"></span>
-              </Link>
-            ))}
-            <div className={cn("h-4 w-px", isDark ? "bg-slate-600/50" : "bg-slate-300")} />
-
-            <button
-              type="button"
-              aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
-              onClick={() => setTheme(isDark ? 'light' : 'dark')}
-              className={cn("inline-flex h-11 w-11 items-center justify-center rounded-full transition-colors", isDark ? "hover:bg-slate-800 text-slate-300" : "hover:bg-slate-200 text-slate-700")}
-            >
-              {isDark ? <Sun className="w-4 h-4" aria-hidden="true" /> : <Moon className="w-4 h-4" aria-hidden="true" />}
-            </button>
-
-            <Link to="/login" className={cn("inline-flex min-h-11 items-center", isDark ? "text-slate-300 hover:text-white" : "text-slate-700 hover:text-slate-900")}>Log in</Link>
-          </div>
-
-          <button
-            type="button"
-            aria-label={isMenuOpen ? "Close menu" : "Open menu"}
-            aria-expanded={isMenuOpen}
-            className="md:hidden inline-flex h-11 w-11 items-center justify-center rounded-full pointer-events-auto"
-            onClick={() => setIsMenuOpen(!isMenuOpen)}
-          >
-            {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-          </button>
-        </motion.div>
-
-
-        {/* Mobile Menu Overlay */}
-        <AnimatePresence>
-          {isMenuOpen && (
-            <motion.div
-              initial={{ opacity: 0, y: -20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20 }}
-              className={cn(
-                "absolute top-24 left-6 right-6 p-6 rounded-3xl border backdrop-blur-3xl md:hidden pointer-events-auto",
-                isDark ? "bg-slate-900/90 border-slate-700 shadow-2xl" : "bg-white/90 border-slate-200 shadow-xl"
-              )}
-            >
-              <div className="flex flex-col gap-4">
-                {["Features", "Templates", "Resources"].map((item) => (
-                  <Link
-                    key={item}
-                    to={internalPath(`/${item.toLowerCase()}`)}
-                    onClick={() => setIsMenuOpen(false)}
-                    className={cn(
-                      "text-lg font-semibold p-2 rounded-xl transition-colors",
-                      isDark ? "text-slate-300 hover:text-white hover:bg-white/5" : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
-                    )}
-                  >
-                    {item}
-                  </Link>
-                ))}
-                <div className={cn("h-px w-full my-2", isDark ? "bg-slate-800" : "bg-slate-100")} />
-                <Link
-                  to="/login"
-                  onClick={() => setIsMenuOpen(false)}
-                  className={cn("text-lg font-semibold p-2", isDark ? "text-slate-300" : "text-slate-600")}
-                >Log in</Link>
-                <button
-                  onClick={() => setTheme(isDark ? 'light' : 'dark')}
-                  className={cn("mt-2 py-4 rounded-2xl text-center font-bold text-lg border",
-                    isDark ? "border-slate-700 text-white hover:bg-slate-800" : "border-slate-200 text-slate-900 hover:bg-slate-50"
-                  )}
-                >
-                  {isDark ? 'Light Mode' : 'Dark Mode'}
-                </button>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </nav>
+      <MarketingNav isDark={isDark} setTheme={setTheme} />
 
       <section className="relative pt-32 md:pt-48 pb-32 px-6 overflow-hidden">
         {/* Animated Background Orbs */}

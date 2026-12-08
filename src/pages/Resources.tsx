@@ -187,7 +187,7 @@ const Resources = () => {
             alt=""
             width={1024}
             height={1024}
-            fetchPriority="high"
+            {...({ fetchpriority: "high" } as React.ImgHTMLAttributes<HTMLImageElement>)}
             decoding="async"
             className="h-full w-full object-cover opacity-40 brightness-[0.55]"
           />

@@ -198,7 +198,7 @@ export const createDefaultGallerySection = () => ({
       { id: uuidv4(), url: 'https://images.unsplash.com/photo-1551434678-e076c223a692?w=600&q=80', title: 'Team Collaboration', category: 'Branding' },
       { id: uuidv4(), url: 'https://images.unsplash.com/photo-1553484771-371a605b060b?w=600&q=80', title: 'Marketing Campaign', category: 'Marketing' },
       { id: uuidv4(), url: 'https://images.unsplash.com/photo-1499951360447-b19be8fe80f5?w=600&q=80', title: 'E-commerce Store', category: 'Web Design' },
-      { id: uuidv4(), url: 'https://images.unsplash.com/photo-1522542550221-31fd8575f44a?w=600&q=80', title: 'Mobile App', category: 'UI/UX' },
+      { id: uuidv4(), url: '/assets/monitor.webp', title: 'Mobile App', category: 'UI/UX' },
       { id: uuidv4(), url: 'https://images.unsplash.com/photo-1559136555-9303baea8ebd?w=600&q=80', title: 'Brand Identity', category: 'Branding' },
     ],
   },

@@ -641,4 +641,83 @@ describe('Web Studio reported bug fixes', () => {
     expect(b1Box.width).toBeGreaterThanOrEqual(200);
     expect(b1Box.styles.whiteSpace).toBe('nowrap');
   });
+
+  it('exits inline contenteditable mode when previewMode turns true', () => {
+    const heading = {
+      ...createHeadingElement('cnt-prev', 0),
+      id: 'h-prev',
+      content: { text: 'Editable Heading', tag: 'h1' },
+    };
+    const section = {
+      id: 'sec-prev',
+      kind: 'canvas' as const,
+      type: 'custom',
+      name: 'Hero',
+      visible: true,
+      styles: { minHeight: '240px' },
+      children: [
+        {
+          id: 'cnt-prev',
+          kind: 'container' as const,
+          parentId: 'sec-prev',
+          name: 'Surface',
+          order: 0,
+          content: {},
+          styles: { position: 'relative' as const, width: '100%' },
+          properties: { placement: 'flow', role: 'surface' },
+          visibility: { desktop: true, tablet: true, mobile: true },
+          children: [heading],
+        },
+      ],
+    };
+
+    const setEditingNodeId = vi.fn();
+    const makeEngine = (previewMode: boolean): CanvasEngineValue => ({
+      previewMode,
+      hoveredNodeId: null,
+      setHoveredNodeId: vi.fn(),
+      editingNodeId: 'h-prev',
+      setEditingNodeId,
+      viewportRef: { current: null },
+      frameRef: { current: null },
+      overlayRef: { current: null },
+      scalerRef: { current: null },
+      zoom: 100,
+      device: 'desktop',
+      resizePreview: null,
+      setResizePreview: vi.fn(),
+      guides: [],
+      setGuides: vi.fn(),
+      interacting: false,
+      setInteracting: vi.fn(),
+      liveGeometryRef: { current: {} },
+      clickSuppressRef: { current: false },
+    });
+
+    const { rerender } = render(
+      <MemoryRouter>
+        <BuilderProvider>
+          <DndContext>
+            <CanvasEngineContext.Provider value={makeEngine(false)}>
+              <CanvasRenderer pageId="p-prev" sections={[section as any]} navbar={null} footer={null} globalStyles={{}} />
+            </CanvasEngineContext.Provider>
+          </DndContext>
+        </BuilderProvider>
+      </MemoryRouter>
+    );
+    expect(document.querySelector('[contenteditable="true"]')).toBeTruthy();
+
+    rerender(
+      <MemoryRouter>
+        <BuilderProvider>
+          <DndContext>
+            <CanvasEngineContext.Provider value={makeEngine(true)}>
+              <CanvasRenderer pageId="p-prev" sections={[section as any]} navbar={null} footer={null} globalStyles={{}} />
+            </CanvasEngineContext.Provider>
+          </DndContext>
+        </BuilderProvider>
+      </MemoryRouter>
+    );
+    expect(document.querySelector('[contenteditable="true"]')).toBeNull();
+  });
 });

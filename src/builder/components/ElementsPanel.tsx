@@ -47,11 +47,11 @@ function CatalogCard({ item, onAdd }: { item: CatalogItem; onAdd: (item: Catalog
     >
       <div className="flex w-full min-w-0 items-center gap-2">
         <div className="flex h-4 w-4 shrink-0 items-center justify-center rounded-md bg-[#0F172A] text-white">
-          <item.icon className="h-2.5 w-2.5" strokeWidth={1.75} />
+          <item.icon className="h-2.5 w-2.5" strokeWidth={1.75} aria-hidden="true" />
         </div>
-        <p className="truncate text-xs font-medium text-slate-800">{item.name}</p>
+        <p className="min-w-0 text-xs font-medium leading-tight text-slate-800 break-words">{item.name}</p>
       </div>
-      <p className="line-clamp-2 text-[10px] leading-snug text-slate-400">{item.description}</p>
+      <p className="text-[10px] leading-snug text-slate-600 break-words">{item.description}</p>
     </div>
   );
 }
