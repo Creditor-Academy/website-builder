@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight, Menu, Moon, Sun, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { BrandLogo } from "@/components/Common/BrandLogo";
+import { SkipToContent } from "@/components/Common/SkipToContent";
 import { pageFrameClass } from "@/components/landing/pageFrame";
 import { internalPath } from "@/seo/metadata";
 
@@ -23,9 +24,23 @@ export default function MarketingNav({
   activeItem = null,
 }: MarketingNavProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    if (!isMenuOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setIsMenuOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isMenuOpen]);
 
   return (
-    <nav className="pointer-events-none fixed inset-x-0 top-0 z-[100] pt-3 sm:pt-6">
+    <nav aria-label="Primary navigation" className="pointer-events-none fixed inset-x-0 top-0 z-[100] pt-3 sm:pt-6">
+      <SkipToContent />
       <div className={cn(pageFrameClass, "relative")}>
         <motion.div
           initial={{ y: -50, opacity: 0 }}
@@ -47,6 +62,7 @@ export default function MarketingNav({
               <Link
                 key={item}
                 to={internalPath(`/${item.toLowerCase()}`)}
+                aria-current={item === activeItem ? "page" : undefined}
                 className={cn(
                   "relative group inline-flex min-h-11 items-center transition-colors",
                   isDark ? "text-slate-300 hover:text-white" : "text-slate-700 hover:text-slate-900",
@@ -120,9 +136,11 @@ export default function MarketingNav({
               {isDark ? <Sun className="h-5 w-5" aria-hidden="true" /> : <Moon className="h-5 w-5" aria-hidden="true" />}
             </button>
             <button
+              ref={menuButtonRef}
               type="button"
               aria-label={isMenuOpen ? "Close menu" : "Open menu"}
               aria-expanded={isMenuOpen}
+              aria-controls="marketing-mobile-menu"
               className={cn("pointer-events-auto inline-flex h-11 w-11 items-center justify-center rounded-full", isDark ? "text-white" : "text-slate-900")}
               onClick={() => setIsMenuOpen(!isMenuOpen)}
             >
@@ -134,6 +152,7 @@ export default function MarketingNav({
         <AnimatePresence>
           {isMenuOpen && (
             <motion.div
+              id="marketing-mobile-menu"
               initial={{ opacity: 0, y: -20 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -20 }}
@@ -149,6 +168,7 @@ export default function MarketingNav({
                   <Link
                     key={item}
                     to={internalPath(`/${item.toLowerCase()}`)}
+                    aria-current={item === activeItem ? "page" : undefined}
                     onClick={() => setIsMenuOpen(false)}
                     className={cn(
                       "rounded-xl px-4 py-3 text-sm font-semibold transition-colors",

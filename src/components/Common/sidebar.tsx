@@ -558,6 +558,17 @@ export function DashboardSidebar({
     });
   };
 
+  React.useEffect(() => {
+    if (!isCompact || !isOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isCompact, isOpen, onClose]);
+
   const shellClass =
     "flex flex-col overflow-hidden rounded-3xl bg-[#0F172A] shadow-[0_12px_40px_-12px_rgba(15,23,42,0.45)]";
 
@@ -691,10 +702,13 @@ export function DashboardSidebar({
 
       {isCompact && (
         <aside
+          aria-hidden={!isOpen}
           className={cn(
             shellClass,
-            "fixed inset-y-2 left-2 z-[60] h-[calc(100svh-1rem)] w-[min(18rem,calc(100vw-1rem))] shadow-xl transition-transform duration-300 ease-in-out sm:inset-y-3 sm:left-3 sm:h-[calc(100svh-1.5rem)] sm:w-72 sm:max-w-[calc(100vw-1.5rem)]",
-            isOpen ? "translate-x-0" : "-translate-x-[calc(100%+0.75rem)] pointer-events-none sm:-translate-x-[calc(100%+1.5rem)]",
+            "fixed inset-y-2 left-2 z-[60] h-[calc(100svh-1rem)] w-[min(18rem,calc(100vw-1rem))] shadow-xl transition-all duration-300 ease-in-out sm:inset-y-3 sm:left-3 sm:h-[calc(100svh-1.5rem)] sm:w-72 sm:max-w-[calc(100vw-1.5rem)]",
+            isOpen
+              ? "visible translate-x-0"
+              : "invisible -translate-x-[calc(100%+0.75rem)] pointer-events-none sm:-translate-x-[calc(100%+1.5rem)]",
           )}
         >
           {inner(false, true)}

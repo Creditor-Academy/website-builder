@@ -8,6 +8,7 @@ import { logoutUser } from '@/api/auth';
 import { clearStoredUser } from '@/lib/authSession';
 import { DashboardSidebar } from '@/components/Common/sidebar';
 import { BrandLogo } from '@/components/Common/BrandLogo';
+import { SkipToContent } from '@/components/Common/SkipToContent';
 import Loading from '@/components/Common/LoadingUI';
 import { motion } from 'framer-motion';
 import { pageMotion } from '@/lib/motion';
@@ -118,6 +119,7 @@ const DashboardLayout = () => {
 
     return (
         <div className="h-dvh w-full bg-dashboard">
+            <SkipToContent />
             <div className={cn(
                 'relative mx-auto flex h-full w-full max-w-dashboard overflow-hidden font-sans selection:bg-primary/10',
                 isCompact ? 'p-2 sm:p-3' : 'gap-2 p-2 sm:gap-3 sm:p-3 lg:gap-4 lg:p-4',
@@ -141,7 +143,7 @@ const DashboardLayout = () => {
                     isLoggingOut={isLoggingOut}
                 />
 
-                <main className="min-h-0 min-w-0 w-full flex-1 overflow-x-clip overflow-y-auto no-scrollbar">
+                <main id="main-content" tabIndex={-1} className="min-h-0 min-w-0 w-full flex-1 overflow-x-clip overflow-y-auto no-scrollbar">
                     <div className="w-full min-w-0">
                         {isCompact && (
                             <div className="sticky top-0 z-30 mb-3 flex items-center gap-2 rounded-2xl border border-border bg-[#0f172a] px-3 py-2.5 shadow-sm backdrop-blur">

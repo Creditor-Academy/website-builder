@@ -155,7 +155,7 @@ export default function Contact() {
       {/* ================= NAVBAR ================= */}
       <MarketingNav isDark={isDark} setTheme={setTheme} />
 
-      <section className="relative pt-32 md:pt-48 pb-32 px-6 overflow-hidden">
+      <section id="main-content" tabIndex={-1} className="relative pt-32 md:pt-48 pb-32 px-6 overflow-hidden">
         {/* Animated Background Orbs */}
         <div className="absolute inset-0 pointer-events-none">
           <motion.div

@@ -19,6 +19,7 @@ export default function TemplateShowcaseSection({ isDark = false }: { isDark?: b
   const currentXRef = useRef(0);
   const hasMovedRef = useRef(false);
   const stageRef = useRef<HTMLDivElement | null>(null);
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   // Responsive window resize listener
   useEffect(() => {
@@ -49,26 +50,44 @@ export default function TemplateShowcaseSection({ isDark = false }: { isDark?: b
     }
   }, []);
 
-  // Keyboard Navigation
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowLeft') {
-        prevSlide();
-        startAutoPlay();
-      } else if (e.key === 'ArrowRight') {
-        nextSlide();
-        startAutoPlay();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [nextSlide, prevSlide, startAutoPlay]);
-
   // Autoplay setup
   useEffect(() => {
     startAutoPlay();
     return () => stopAutoPlay();
   }, [startAutoPlay, stopAutoPlay]);
+
+  const handleStageKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      prevSlide();
+      stopAutoPlay();
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      nextSlide();
+      stopAutoPlay();
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      setActiveIndex(0);
+      stopAutoPlay();
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      setActiveIndex(TOTAL_CARDS - 1);
+      stopAutoPlay();
+    }
+  };
+
+  const handleTabKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, idx: number) => {
+    let targetIdx: number | null = null;
+    if (e.key === 'ArrowRight') targetIdx = (idx + 1) % TOTAL_CARDS;
+    else if (e.key === 'ArrowLeft') targetIdx = (idx - 1 + TOTAL_CARDS) % TOTAL_CARDS;
+    else if (e.key === 'Home') targetIdx = 0;
+    else if (e.key === 'End') targetIdx = TOTAL_CARDS - 1;
+    if (targetIdx === null) return;
+    e.preventDefault();
+    setActiveIndex(targetIdx);
+    stopAutoPlay();
+    tabRefs.current[targetIdx]?.focus();
+  };
 
   // Drag & Swipe Handlers
   const handleDragStart = (clientX: number) => {
@@ -397,8 +416,19 @@ export default function TemplateShowcaseSection({ isDark = false }: { isDark?: b
             {/* BEGIN: 3D Coverflow Deck Stage */}
             <div
               ref={stageRef}
-              className="perspective-stage relative w-full max-w-full select-none overflow-hidden pb-6 pt-2 sm:pb-8 sm:pt-4"
+              role="region"
+              aria-roledescription="carousel"
+              aria-label="Template showcase (use Left and Right arrow keys to change slide)"
+              tabIndex={0}
+              className="perspective-stage relative w-full max-w-full select-none overflow-hidden rounded-2xl pb-6 pt-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 sm:pb-8 sm:pt-4"
               id="carousel-stage"
+              onKeyDown={handleStageKeyDown}
+              onFocusCapture={stopAutoPlay}
+              onBlurCapture={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                  startAutoPlay();
+                }
+              }}
               onMouseEnter={stopAutoPlay}
               onMouseLeave={() => {
                 if (!isDraggingRef.current) startAutoPlay();
@@ -812,10 +842,15 @@ export default function TemplateShowcaseSection({ isDark = false }: { isDark?: b
                 {Array.from({ length: TOTAL_CARDS }).map((_, idx) => (
                   <button
                     key={idx}
+                    ref={(el) => {
+                      tabRefs.current[idx] = el;
+                    }}
                     role="tab"
+                    tabIndex={idx === activeIndex ? 0 : -1}
                     aria-selected={idx === activeIndex}
                     aria-label={`Go to slide ${idx + 1}${idx === activeIndex ? ' (active)' : ''}`}
                     className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full"
+                    onKeyDown={(e) => handleTabKeyDown(e, idx)}
                     onClick={() => {
                       setActiveIndex(idx);
                       startAutoPlay();
