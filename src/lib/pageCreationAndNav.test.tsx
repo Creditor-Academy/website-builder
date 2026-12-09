@@ -55,7 +55,14 @@ describe('page creation and nav link lifecycle', () => {
 
   it('prunes deleted page links from both navbar and footer columns', () => {
     const navbar = createDefaultNavbar();
-    const footer = createDefaultFooter();
+    const baseFooter = createDefaultFooter();
+    const footer = {
+      ...baseFooter,
+      columns: [
+        ...baseFooter.columns,
+        { id: 'col-about', title: 'About', links: [{ id: 'f-about', label: 'About', href: '/about' }] },
+      ],
+    };
     const home = { ...getBlankPage(), id: 'p-home', name: 'Home', slug: '/', navbar, footer };
     const about = createPageForSlug('/about', 'About', { navbar, footer });
 

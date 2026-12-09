@@ -1,8 +1,9 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate, Link, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, Eye, EyeOff } from "lucide-react";
 import Loading from "@/components/Common/LoadingUI";
+import { SkipToContent } from "@/components/Common/SkipToContent";
 import loginbg from "../assets/login.webp";
 import { useGoogleLogin } from "@react-oauth/google";
 import { loginUser, registerUser, forgotPassword, googleLogin } from "../api/auth";
@@ -119,7 +120,7 @@ const LoginForm = ({
                 e.preventDefault();
                 setShowPassword(!showPassword);
               }}
-              className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-600 hover:text-slate-800 focus:outline-none"
+              className="absolute right-4 top-1/2 -translate-y-1/2 rounded-md text-slate-600 hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2"
             >
               {showPassword ? <EyeOff className="w-5 h-5" aria-hidden="true" /> : <Eye className="w-5 h-5" aria-hidden="true" />}
             </button>
@@ -293,7 +294,7 @@ const SignupForm = ({
                 e.preventDefault();
                 setShowSignupPassword(!showSignupPassword);
               }}
-              className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-600 hover:text-slate-800 focus:outline-none"
+              className="absolute right-4 top-1/2 -translate-y-1/2 rounded-md text-slate-600 hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2"
             >
               {showSignupPassword ? <EyeOff className="w-5 h-5" aria-hidden="true" /> : <Eye className="w-5 h-5" aria-hidden="true" />}
             </button>
@@ -373,6 +374,41 @@ export default function LoginSignup() {
   const [forgotLoading, setForgotLoading] = useState(false);
   const [forgotMsg, setForgotMsg] = useState("");
   const [forgotError, setForgotError] = useState("");
+  const forgotInputRef = useRef<HTMLInputElement | null>(null);
+  const lastFocusedRef = useRef<HTMLElement | null>(null);
+
+  const openForgotModal = () => {
+    lastFocusedRef.current = document.activeElement as HTMLElement | null;
+    setForgotEmail(loginData.email);
+    setForgotMsg("");
+    setForgotError("");
+    setShowForgot(true);
+  };
+
+  const closeForgotModal = () => {
+    setShowForgot(false);
+    requestAnimationFrame(() => {
+      lastFocusedRef.current?.focus();
+    });
+  };
+
+  useEffect(() => {
+    if (!showForgot) return;
+    const focusTimer = requestAnimationFrame(() => {
+      forgotInputRef.current?.focus();
+    });
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeForgotModal();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      cancelAnimationFrame(focusTimer);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [showForgot]);
   // Restore remembered email + validate cookie session on open
   useEffect(() => {
     let active = true;
@@ -506,12 +542,7 @@ export default function LoginSignup() {
     setLoginError,
     rememberMe,
     setRememberMe,
-    onForgotPassword: () => {
-      setForgotEmail(loginData.email);
-      setForgotMsg("");
-      setForgotError("");
-      setShowForgot(true);
-    },
+    onForgotPassword: openForgotModal,
     onGoogleLogin: handleGoogleLogin,
   };
 
@@ -533,7 +564,8 @@ export default function LoginSignup() {
   }
 
   return (
-    <div className="relative min-h-[100svh] w-full flex overflow-hidden bg-slate-950">
+    <main id="main-content" tabIndex={-1} className="relative min-h-[100svh] w-full flex overflow-hidden bg-slate-950">
+      <SkipToContent />
 
       <motion.div
         initial={{ scale: 1 }}
@@ -658,9 +690,12 @@ export default function LoginSignup() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
-            onClick={() => setShowForgot(false)}
+            onClick={closeForgotModal}
           >
             <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="forgot-password-title"
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
@@ -668,11 +703,13 @@ export default function LoginSignup() {
               onClick={(e) => e.stopPropagation()}
               className="bg-white rounded-3xl p-8 w-full max-w-md shadow-2xl"
             >
-              <h3 className="text-2xl font-bold text-slate-900 mb-2">Reset your password</h3>
+              <h3 id="forgot-password-title" className="text-2xl font-bold text-slate-900 mb-2">Reset your password</h3>
               <p className="text-slate-600 text-sm mb-6">Enter your email address and we'll send you a link to reset your password.</p>
 
               <input
+                ref={forgotInputRef}
                 type="email"
+                aria-label="Email address"
                 placeholder="Email address"
                 value={forgotEmail}
                 onChange={(e) => setForgotEmail(e.target.value)}
@@ -695,12 +732,14 @@ export default function LoginSignup() {
 
               <div className="flex gap-3">
                 <button
-                  onClick={() => setShowForgot(false)}
+                  type="button"
+                  onClick={closeForgotModal}
                   className="flex-1 py-3 rounded-xl border border-slate-200 text-slate-700 font-medium hover:bg-slate-50 transition-colors"
                 >
                   Cancel
                 </button>
                 <button
+                  type="button"
                   onClick={handleForgotPassword}
                   disabled={forgotLoading}
                   className="flex-1 py-3 rounded-xl bg-slate-950 text-white font-medium hover:bg-slate-800 transition-colors disabled:opacity-50"
@@ -712,6 +751,6 @@ export default function LoginSignup() {
           </motion.div>
         )}
       </AnimatePresence>
-    </div>
+    </main>
   );
 }

@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import useBuilderStore from '@/store/useBuilderStore';
 import type { AlignmentGuide } from './guides';
 import { CanvasEngineContext, type CanvasEngineValue, type LiveGeometry, type ResizePreview } from './CanvasEngineContext';
@@ -22,6 +22,13 @@ export function CanvasEngine({ children }: { children: ReactNode }) {
   const setHover = useCallback((id: string | null) => {
     setHoveredNodeId(id);
   }, []);
+
+  useEffect(() => {
+    if (previewMode) {
+      setEditingNodeId(null);
+      setHoveredNodeId(null);
+    }
+  }, [previewMode]);
 
   const value = useMemo<CanvasEngineValue>(
     () => ({

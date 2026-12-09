@@ -77,7 +77,7 @@ export default function PrivacyPolicy() {
     >
       <MarketingNav isDark={isDark} setTheme={setTheme} />
 
-      <main className="w-full">
+      <main id="main-content" tabIndex={-1} className="w-full">
         <section className="relative overflow-hidden bg-slate-950 pb-16 pt-28 sm:pb-20 sm:pt-32">
           <div className="pointer-events-none absolute inset-0" aria-hidden>
             <motion.div

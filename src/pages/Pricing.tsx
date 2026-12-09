@@ -217,7 +217,7 @@ export default function Pricing() {
       <MarketingNav isDark={isDark} setTheme={setTheme} activeItem="Pricing" />
 
       {/* Main Content */}
-      <main className="w-full pt-28 pb-20 sm:pt-36 sm:pb-32">
+      <main id="main-content" tabIndex={-1} className="w-full pt-28 pb-20 sm:pt-36 sm:pb-32">
         {/* ── 1. Hero Header ────────────────────────────────────────── */}
         <section className={cn(pageFrameClass, "text-center mb-16 sm:mb-20")}>
           <motion.div
@@ -256,9 +256,11 @@ export default function Pricing() {
 
             {/* Monthly / Annual Billing Toggle */}
             <div className="flex items-center justify-center gap-4 select-none">
-              <span
+              <button
+                type="button"
+                aria-pressed={!isAnnual}
                 className={cn(
-                  "text-sm font-semibold transition-colors cursor-pointer",
+                  "text-sm font-semibold transition-colors cursor-pointer rounded-md px-1.5 py-1",
                   !isAnnual
                     ? isDark
                       ? "text-white"
@@ -270,7 +272,7 @@ export default function Pricing() {
                 onClick={() => setIsAnnual(false)}
               >
                 Monthly Billing
-              </span>
+              </button>
 
               <button
                 type="button"
@@ -279,7 +281,7 @@ export default function Pricing() {
                 aria-checked={isAnnual}
                 onClick={() => setIsAnnual(!isAnnual)}
                 className={cn(
-                  "relative inline-flex h-8 w-14 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2",
+                  "relative inline-flex h-8 w-14 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2",
                   isAnnual ? "bg-blue-600" : isDark ? "bg-slate-800" : "bg-slate-300",
                 )}
               >
@@ -292,9 +294,11 @@ export default function Pricing() {
               </button>
 
               <div className="flex items-center gap-2">
-                <span
+                <button
+                  type="button"
+                  aria-pressed={isAnnual}
                   className={cn(
-                    "text-sm font-semibold transition-colors cursor-pointer",
+                    "text-sm font-semibold transition-colors cursor-pointer rounded-md px-1.5 py-1",
                     isAnnual
                       ? isDark
                         ? "text-white"
@@ -306,7 +310,7 @@ export default function Pricing() {
                   onClick={() => setIsAnnual(true)}
                 >
                   Annual Billing
-                </span>
+                </button>
                 <span className="inline-flex items-center rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-xs font-bold text-emerald-700 dark:text-emerald-300">
                   Save 20%
                 </span>
@@ -440,6 +444,8 @@ export default function Pricing() {
           <div className="text-center mb-8">
             <button
               type="button"
+              aria-expanded={showComparison}
+              aria-controls="plan-comparison-table"
               onClick={() => setShowComparison(!showComparison)}
               className={cn(
                 "inline-flex items-center gap-2 text-sm font-bold px-5 py-2.5 rounded-full transition-all duration-200 border",
@@ -449,13 +455,14 @@ export default function Pricing() {
               )}
             >
               <span>{showComparison ? "Hide Detailed Feature Comparison" : "Compare All Plan Features & Limits"}</span>
-              <ChevronDown className={cn("w-4 h-4 transition-transform duration-300", showComparison && "rotate-180")} />
+              <ChevronDown aria-hidden="true" className={cn("w-4 h-4 transition-transform duration-300", showComparison && "rotate-180")} />
             </button>
           </div>
 
           <AnimatePresence>
             {showComparison && (
               <motion.div
+                id="plan-comparison-table"
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: "auto" }}
                 exit={{ opacity: 0, height: 0 }}
@@ -549,6 +556,7 @@ export default function Pricing() {
                   <button
                     type="button"
                     aria-expanded={isOpen}
+                    aria-controls={`pricing-faq-${idx}`}
                     onClick={() => setOpenFaq(isOpen ? null : idx)}
                     className="w-full flex items-center justify-between p-4 sm:p-5 text-left font-semibold text-sm sm:text-base gap-4"
                   >
@@ -566,6 +574,7 @@ export default function Pricing() {
                   <AnimatePresence>
                     {isOpen && (
                       <motion.div
+                        id={`pricing-faq-${idx}`}
                         initial={{ opacity: 0, height: 0 }}
                         animate={{ opacity: 1, height: "auto" }}
                         exit={{ opacity: 0, height: 0 }}

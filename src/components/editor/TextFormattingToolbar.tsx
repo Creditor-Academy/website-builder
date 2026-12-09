@@ -105,7 +105,7 @@ export function TextFormattingToolbar() {
     const toolbarWidth = toolbarRef.current?.offsetWidth || 480;
     const toolbarHeight = toolbarRef.current?.offsetHeight || 52;
 
-    // Left boundary: account for left sidebar panel or nav
+    // Left & right boundaries: keep toolbar inside the workspace/canvas instead of overhanging the gutter
     const leftPanel = document.querySelector('[data-panel-group] > [data-panel]:first-child') as HTMLElement | null;
     const leftNav = document.querySelector('aside') as HTMLElement | null;
     let minLeft = 16;
@@ -124,6 +124,15 @@ export function TextFormattingToolbar() {
       const r = rightPanel.getBoundingClientRect();
       if (r.left > 0 && r.left < window.innerWidth) {
         maxRight = Math.min(maxRight, r.left - 12);
+      }
+    }
+
+    const canvasRoot = document.getElementById('canvas-root');
+    if (canvasRoot) {
+      const cr = canvasRoot.getBoundingClientRect();
+      if (cr.width >= toolbarWidth) {
+        minLeft = Math.max(minLeft, cr.left);
+        maxRight = Math.min(maxRight, cr.right);
       }
     }
 
@@ -147,10 +156,24 @@ export function TextFormattingToolbar() {
     setIsVisible(true);
   }, [previewMode, selectedNodeId, isTextNode]);
 
+  // Immediately clear inline edit selection and hide toolbar when entering Preview Mode
+  useEffect(() => {
+    if (!previewMode) return;
+    activeEditableRef.current = null;
+    savedRangeRef.current = null;
+    dismissedRef.current = false;
+    setIsVisible(false);
+    const active = document.activeElement as HTMLElement | null;
+    if (active && active.getAttribute('contenteditable') === 'true') {
+      active.blur();
+    }
+    window.getSelection()?.removeAllRanges();
+  }, [previewMode]);
+
   // Synchronize styles when selected node changes
   useEffect(() => {
-    if (!selectedNode || !isTextNode) {
-      if (!activeEditableRef.current) {
+    if (previewMode || !selectedNode || !isTextNode) {
+      if (previewMode || !activeEditableRef.current) {
         setIsVisible(false);
       }
       return;
@@ -176,7 +199,7 @@ export function TextFormattingToolbar() {
     }
     setFormats(currentFormats);
     updatePosition();
-  }, [selectedNodeId, device, nodeStylesKey, isTextNode, updatePosition]);
+  }, [previewMode, selectedNode, selectedNodeId, device, nodeStylesKey, isTextNode, updatePosition]);
 
   useEffect(() => {
     const editableFromNode = (start: Node | null) => {
@@ -189,7 +212,7 @@ export function TextFormattingToolbar() {
     };
 
     const handleSelectionChange = () => {
-      if (dismissedRef.current) return;
+      if (dismissedRef.current || previewMode) return;
       const selection = window.getSelection();
       if (selection && selection.rangeCount > 0) {
         const range = selection.getRangeAt(0);
@@ -263,7 +286,7 @@ export function TextFormattingToolbar() {
       window.removeEventListener('scroll', handleReposition, true);
       window.removeEventListener('resize', handleReposition);
     };
-  }, [updatePosition]);
+  }, [previewMode, updatePosition]);
 
   const syncNodeContent = (html: string) => {
     if (!targetNodeId) return;

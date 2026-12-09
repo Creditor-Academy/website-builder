@@ -26,7 +26,7 @@ export default function GuideArticle() {
       )}
     >
       <MarketingNav isDark={isDark} setTheme={setTheme} />
-      <main className={cn(pageFrameClass, "pt-28 pb-20 sm:pt-36 sm:pb-28")}>
+      <main id="main-content" tabIndex={-1} className={cn(pageFrameClass, "pt-28 pb-20 sm:pt-36 sm:pb-28")}>
         <article className="mx-auto max-w-3xl">
           <nav aria-label="Breadcrumb" className={cn("mb-6 text-sm", muted)}>
             <Link to="/" className="hover:underline">Home</Link>

@@ -304,7 +304,7 @@ export const CanvasElementNode = memo(function CanvasElementNode({
   const updateCanvasNode = useBuilderStore((state) => state.updateCanvasNode);
   const visible = element.visibility?.[device] !== false;
   if (!visible && previewMode) return null;
-  const editing = editingNodeId === element.id;
+  const editing = !previewMode && editingNodeId === element.id;
   const effectiveStyles = responsiveStylesOverride || resolveStyles(element.styles, element.responsiveStyles, device);
   const css = stylesToCss(effectiveStyles);
   const free = Boolean(element.properties?.placement === 'absolute' || element.styles?.position === 'absolute');

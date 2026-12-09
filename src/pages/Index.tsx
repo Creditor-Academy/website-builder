@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { ArrowRight, Menu, X, LayoutTemplate, Layers, Palette, Sun, Moon, Play, Check, Image as ImageIcon, Settings, Plus, MousePointer2 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import Footer from "./Footer";
 import { cn } from "@/lib/utils";
 import { BrandLogo } from "@/components/Common/BrandLogo";
+import { SkipToContent } from "@/components/Common/SkipToContent";
 import Loading from "@/components/Common/LoadingUI";
 import { getDashboardPath, getStoredUser, validateSession } from "@/lib/authSession";
 import FeaturesCards from "@/components/ui/feature-shader-cards";
@@ -193,6 +194,19 @@ export default function LandingPage() {
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isCheckingSession, setIsCheckingSession] = useState(() => Boolean(getStoredUser()));
+  const menuButtonRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    if (!isMenuOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setIsMenuOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isMenuOpen]);
 
   const { setTheme, isDark } = useTheme();
   const tiltX = useMotionValue(0);
@@ -234,7 +248,8 @@ export default function LandingPage() {
       )}
     >
       {/* ================= NAVBAR ================= */}
-      <nav className="pointer-events-none fixed inset-x-0 top-0 z-[100] pt-3 sm:pt-6">
+      <nav aria-label="Primary navigation" className="pointer-events-none fixed inset-x-0 top-0 z-[100] pt-3 sm:pt-6">
+        <SkipToContent />
         <div className={cn(pageFrameClass, "relative")}>
         <motion.div
           initial={{ y: -50, opacity: 0 }}
@@ -299,9 +314,11 @@ export default function LandingPage() {
               {isDark ? <Sun className="h-5 w-5" aria-hidden="true" /> : <Moon className="h-5 w-5" aria-hidden="true" />}
             </button>
             <button
+              ref={menuButtonRef}
               type="button"
               aria-label={isMenuOpen ? "Close menu" : "Open menu"}
               aria-expanded={isMenuOpen}
+              aria-controls="home-mobile-menu"
               className={cn("pointer-events-auto inline-flex h-11 w-11 items-center justify-center rounded-full", isDark ? "text-white" : "text-slate-900")}
               onClick={() => setIsMenuOpen(!isMenuOpen)}
             >
@@ -314,6 +331,7 @@ export default function LandingPage() {
         <AnimatePresence>
           {isMenuOpen && (
             <motion.div
+              id="home-mobile-menu"
               initial={{ opacity: 0, y: -20 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -20 }}
@@ -356,6 +374,8 @@ export default function LandingPage() {
 
       {/* ================= HERO ================= */}
       <section
+        id="main-content"
+        tabIndex={-1}
         className={cn(
           "relative min-h-[100svh] overflow-x-hidden",
           isDark ? "bg-slate-950" : "bg-[#F4F7FC]",

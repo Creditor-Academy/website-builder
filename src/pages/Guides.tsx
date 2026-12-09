@@ -20,7 +20,7 @@ export default function Guides() {
       )}
     >
       <MarketingNav isDark={isDark} setTheme={setTheme} />
-      <main className={cn(pageFrameClass, "pt-28 pb-20 sm:pt-36 sm:pb-28")}>
+      <main id="main-content" tabIndex={-1} className={cn(pageFrameClass, "pt-28 pb-20 sm:pt-36 sm:pb-28")}>
         <header className="max-w-3xl">
           <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">Web Studio guides</h1>
           <p className={cn("mt-5 text-lg leading-relaxed", isDark ? "text-slate-300" : "text-slate-600")}>
