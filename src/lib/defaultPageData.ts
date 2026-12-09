@@ -490,37 +490,35 @@ export const createDefaultFooter = () => ({
   columns: [
     {
       id: uuidv4(),
-      title: 'Product',
+      title: 'Explore',
       links: [
-        { id: uuidv4(), label: 'About', href: '/about' },
-        { id: uuidv4(), label: 'Pricing', href: '/pricing' },
-        { id: uuidv4(), label: 'Templates', href: '/templates' },
+        { id: uuidv4(), label: 'Home', href: '/' },
+        { id: uuidv4(), label: 'Features', href: '#features-section' },
+        { id: uuidv4(), label: 'Services', href: '#services-section' },
       ],
     },
     {
       id: uuidv4(),
-      title: 'Company',
+      title: 'Quick Links',
       links: [
-        { id: uuidv4(), label: 'About', href: '/about' },
-        { id: uuidv4(), label: 'Blog', href: '/blog' },
-        { id: uuidv4(), label: 'Careers', href: '/careers' },
+        { id: uuidv4(), label: 'Overview', href: '#hero-section' },
+        { id: uuidv4(), label: 'Get Started', href: '#call-to-action' },
       ],
     },
     {
       id: uuidv4(),
-      title: 'Support',
+      title: 'Connect',
       links: [
-        { id: uuidv4(), label: 'Help Center', href: '/help' },
-        { id: uuidv4(), label: 'Contact', href: '/contact' },
-        { id: uuidv4(), label: 'Status', href: '/status' },
+        { id: uuidv4(), label: 'Back to Top', href: '#top' },
+        { id: uuidv4(), label: 'Contact', href: '#call-to-action' },
       ],
     },
   ],
   socialLinks: [
-    { id: uuidv4(), platform: 'twitter', href: 'https://twitter.com/yourusername' },
-    { id: uuidv4(), platform: 'facebook', href: 'https://facebook.com/yourpage' },
-    { id: uuidv4(), platform: 'instagram', href: 'https://instagram.com/yourusername' },
-    { id: uuidv4(), platform: 'linkedin', href: 'https://linkedin.com/in/yourprofile' },
+    { id: uuidv4(), platform: 'twitter', href: 'https://twitter.com' },
+    { id: uuidv4(), platform: 'facebook', href: 'https://facebook.com' },
+    { id: uuidv4(), platform: 'instagram', href: 'https://instagram.com' },
+    { id: uuidv4(), platform: 'linkedin', href: 'https://linkedin.com' },
   ],
   copyright: '© 2024 Web Studio. All rights reserved.',
   styles: {
@@ -554,9 +552,9 @@ export const createMinimalFooter = () => ({
   columns: [
     footerColumn('Explore', [
       ['Home', '/'],
-      ['Work', '/about'],
-      ['Journal', '/blog'],
-      ['Contact', '/contact'],
+      ['Features', '#features-section'],
+      ['Services', '#services-section'],
+      ['Get Started', '#call-to-action'],
     ]),
   ],
   socialLinks: [],
@@ -575,10 +573,10 @@ export const createCenteredFooter = () => ({
   description: 'A small studio for brands that want a quieter web.',
   columns: [
     footerColumn('Visit', [
-      ['Projects', '/about'],
-      ['Services', '/services'],
-      ['Notes', '/blog'],
-      ['Start a project', '/contact'],
+      ['Home', '/'],
+      ['Features', '#features-section'],
+      ['Services', '#services-section'],
+      ['Get Started', '#call-to-action'],
     ]),
   ],
   socialLinks: [
@@ -598,17 +596,17 @@ export const createNewsletterFooter = () => ({
   style: 'newsletter',
   logo: { text: 'Field Notes' },
   description: 'A short letter on design, product, and the work in between.',
-  cta: { label: 'Subscribe', href: '/contact' },
+  cta: { label: 'Subscribe', href: '#call-to-action' },
   columns: [
-    footerColumn('Journal', [
-      ['Latest', '/blog'],
-      ['Archive', '/blog'],
-      ['Topics', '/features'],
+    footerColumn('Explore', [
+      ['Home', '/'],
+      ['Features', '#features-section'],
+      ['Services', '#services-section'],
     ]),
-    footerColumn('Studio', [
-      ['About', '/about'],
-      ['Contact', '/contact'],
-      ['Privacy', '/privacy'],
+    footerColumn('Connect', [
+      ['Overview', '#hero-section'],
+      ['Get Started', '#call-to-action'],
+      ['Back to Top', '#top'],
     ]),
   ],
   socialLinks: [
@@ -630,10 +628,10 @@ export const createContactFooter = () => ({
   description: 'We reply within one business day.',
   columns: [
     footerColumn('Company', [
-      ['About', '/about'],
-      ['Services', '/services'],
-      ['Careers', '/careers'],
-      ['Privacy', '/privacy'],
+      ['Home', '/'],
+      ['Features', '#features-section'],
+      ['Services', '#services-section'],
+      ['Contact', '#call-to-action'],
     ]),
   ],
   socialLinks: [
@@ -656,23 +654,18 @@ export const createMegaFooter = () => ({
   description: 'Tools for teams who publish every week.',
   columns: [
     footerColumn('Product', [
-      ['Overview', '/features'],
-      ['Pricing', '/pricing'],
-      ['Templates', '/templates'],
+      ['Overview', '#hero-section'],
+      ['Features', '#features-section'],
+      ['Services', '#services-section'],
     ]),
-    footerColumn('Company', [
-      ['About', '/about'],
-      ['Careers', '/careers'],
-      ['Blog', '/blog'],
+    footerColumn('Quick Links', [
+      ['Home', '/'],
+      ['Highlights', '#features-section'],
+      ['Solutions', '#services-section'],
     ]),
     footerColumn('Resources', [
-      ['Help Center', '/help'],
-      ['Status', '/status'],
-      ['Contact', '/contact'],
-    ]),
-    footerColumn('Legal', [
-      ['Privacy', '/privacy'],
-      ['Terms', '/terms'],
+      ['Get Started', '#call-to-action'],
+      ['Back to Top', '#top'],
     ]),
   ],
   socialLinks: [
@@ -695,14 +688,13 @@ export const createBandFooter = () => ({
   description: 'Build, publish, and look after the site in one place.',
   columns: [
     footerColumn('Product', [
-      ['Features', '/features'],
-      ['Pricing', '/pricing'],
-      ['Templates', '/templates'],
+      ['Home', '/'],
+      ['Features', '#features-section'],
+      ['Services', '#services-section'],
     ]),
     footerColumn('Company', [
-      ['About', '/about'],
-      ['Blog', '/blog'],
-      ['Contact', '/contact'],
+      ['Overview', '#hero-section'],
+      ['Get Started', '#call-to-action'],
     ]),
   ],
   socialLinks: [
