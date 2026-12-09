@@ -5,14 +5,14 @@ const NotFound = () => {
   const location = useLocation();
   useEffect(() => { console.error("404 Error:", location.pathname); }, [location.pathname]);
   return (
-    <div className="flex min-h-screen items-center justify-center bg-muted">
+    <main className="flex min-h-screen items-center justify-center bg-slate-50 text-slate-900">
       <div className="text-center">
-        <p className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted-foreground">404</p>
+        <p className="mb-2 text-sm font-semibold uppercase tracking-wide text-slate-600">404</p>
         <h1 className="mb-4 text-4xl font-bold">Page not found</h1>
-        <p className="mb-4 text-xl text-muted-foreground">This address is not a page on Athena Web Studio.</p>
-        <a href="/" className="text-primary underline hover:text-primary/90">Return to Home</a>
+        <p className="mb-4 text-xl text-slate-600">This address is not a page on Athena Web Studio.</p>
+        <a href="/" className="text-blue-700 underline hover:text-blue-800">Return to Home</a>
       </div>
-    </div>
+    </main>
   );
 };
 

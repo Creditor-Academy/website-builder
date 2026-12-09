@@ -48,15 +48,15 @@ export default function HomeBuildFaq({ isDark }: { isDark: boolean }) {
         <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2">
           <Link
             to={internalPath("/templates")}
-            className={cn("inline-flex min-h-11 items-center gap-2 text-sm font-semibold", isDark ? "text-sky-400" : "text-blue-600")}
+            className={cn("inline-flex min-h-11 items-center gap-2 text-sm font-semibold", isDark ? "text-sky-400" : "text-blue-700")}
           >
-            Browse templates <ArrowRight className="h-4 w-4" />
+            Browse templates <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
           <Link
             to={internalPath("/guides")}
-            className={cn("inline-flex min-h-11 items-center gap-2 text-sm font-semibold", isDark ? "text-sky-400" : "text-blue-600")}
+            className={cn("inline-flex min-h-11 items-center gap-2 text-sm font-semibold", isDark ? "text-sky-400" : "text-blue-700")}
           >
-            Read the website building guides <ArrowRight className="h-4 w-4" />
+            Read the website building guides <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
 

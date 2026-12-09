@@ -49,7 +49,7 @@ export default function MarketingNav({
                 to={internalPath(`/${item.toLowerCase()}`)}
                 className={cn(
                   "relative group inline-flex min-h-11 items-center transition-colors",
-                  isDark ? "text-slate-300 hover:text-white" : "text-slate-600 hover:text-slate-900",
+                  isDark ? "text-slate-300 hover:text-white" : "text-slate-700 hover:text-slate-900",
                 )}
               >
                 {item}
@@ -69,7 +69,7 @@ export default function MarketingNav({
               onClick={() => setTheme(isDark ? "light" : "dark")}
               className={cn(
                 "inline-flex h-11 w-11 items-center justify-center rounded-full transition-colors",
-                isDark ? "text-slate-300 hover:bg-slate-800" : "text-slate-600 hover:bg-slate-200",
+                isDark ? "text-slate-300 hover:bg-slate-800" : "text-slate-700 hover:bg-slate-200",
               )}
             >
               <AnimatePresence mode="wait">
@@ -81,7 +81,7 @@ export default function MarketingNav({
                     exit={{ rotate: 90, opacity: 0 }}
                     transition={{ duration: 0.2 }}
                   >
-                    <Sun className="h-4 w-4" />
+                    <Sun className="h-4 w-4" aria-hidden="true" />
                   </motion.div>
                 ) : (
                   <motion.div
@@ -91,7 +91,7 @@ export default function MarketingNav({
                     exit={{ rotate: 90, opacity: 0 }}
                     transition={{ duration: 0.2 }}
                   >
-                    <Moon className="h-4 w-4" />
+                    <Moon className="h-4 w-4" aria-hidden="true" />
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -106,7 +106,7 @@ export default function MarketingNav({
                   : "bg-[#0F172A] text-white hover:bg-[#1e293b]",
               )}
             >
-              Login <ArrowRight className="h-3.5 w-3.5" />
+              Login <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </div>
 
@@ -115,9 +115,9 @@ export default function MarketingNav({
               type="button"
               aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
               onClick={() => setTheme(isDark ? "light" : "dark")}
-              className={cn("pointer-events-auto inline-flex h-11 w-11 items-center justify-center rounded-full", isDark ? "text-slate-300" : "text-slate-600")}
+              className={cn("pointer-events-auto inline-flex h-11 w-11 items-center justify-center rounded-full", isDark ? "text-slate-300" : "text-slate-700")}
             >
-              {isDark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+              {isDark ? <Sun className="h-5 w-5" aria-hidden="true" /> : <Moon className="h-5 w-5" aria-hidden="true" />}
             </button>
             <button
               type="button"
@@ -126,7 +126,7 @@ export default function MarketingNav({
               className={cn("pointer-events-auto inline-flex h-11 w-11 items-center justify-center rounded-full", isDark ? "text-white" : "text-slate-900")}
               onClick={() => setIsMenuOpen(!isMenuOpen)}
             >
-              {isMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+              {isMenuOpen ? <X className="h-6 w-6" aria-hidden="true" /> : <Menu className="h-6 w-6" aria-hidden="true" />}
             </button>
           </div>
         </motion.div>

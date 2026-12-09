@@ -231,16 +231,16 @@ export default function Pricing() {
                 "inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wide uppercase mb-6 shadow-sm",
                 isDark
                   ? "bg-slate-900 border border-slate-800 text-sky-400"
-                  : "bg-blue-50 border border-blue-100 text-blue-600",
+                  : "bg-blue-50 border border-blue-100 text-blue-700",
               )}
             >
-              <Sparkles className="w-3.5 h-3.5" />
+              <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Transparent & Scalable Pricing</span>
             </div>
 
             <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight max-w-4xl leading-[1.1] mb-6">
               Build without limits.{" "}
-              <span className="bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500 bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-blue-700 via-indigo-700 to-purple-700 dark:from-blue-400 dark:via-indigo-400 dark:to-purple-400 bg-clip-text text-transparent">
                 Pay as you grow.
               </span>
             </h1>
@@ -248,7 +248,7 @@ export default function Pricing() {
             <p
               className={cn(
                 "text-lg sm:text-xl max-w-2xl leading-relaxed mb-10",
-                isDark ? "text-slate-400" : "text-slate-600",
+                isDark ? "text-slate-300" : "text-slate-600",
               )}
             >
               Start for free with full visual editor access. Upgrade when you need custom domains, team seats, or institutional scalability.
@@ -263,7 +263,9 @@ export default function Pricing() {
                     ? isDark
                       ? "text-white"
                       : "text-slate-900"
-                    : "text-slate-400 hover:text-slate-600",
+                    : isDark
+                    ? "text-slate-300 hover:text-white"
+                    : "text-slate-600 hover:text-slate-900",
                 )}
                 onClick={() => setIsAnnual(false)}
               >
@@ -273,6 +275,7 @@ export default function Pricing() {
               <button
                 type="button"
                 role="switch"
+                aria-label="Toggle annual billing"
                 aria-checked={isAnnual}
                 onClick={() => setIsAnnual(!isAnnual)}
                 className={cn(
@@ -296,13 +299,15 @@ export default function Pricing() {
                       ? isDark
                         ? "text-white"
                         : "text-slate-900"
-                      : "text-slate-400 hover:text-slate-600",
+                      : isDark
+                      ? "text-slate-300 hover:text-white"
+                      : "text-slate-600 hover:text-slate-900",
                   )}
                   onClick={() => setIsAnnual(true)}
                 >
                   Annual Billing
                 </span>
-                <span className="inline-flex items-center rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                <span className="inline-flex items-center rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-xs font-bold text-emerald-700 dark:text-emerald-300">
                   Save 20%
                 </span>
               </div>
@@ -353,7 +358,7 @@ export default function Pricing() {
                       <p
                         className={cn(
                           "text-xs leading-relaxed min-h-[36px]",
-                          isDark ? "text-slate-400" : "text-slate-500",
+                          isDark ? "text-slate-300" : "text-slate-600",
                         )}
                       >
                         {plan.tagline}
@@ -366,17 +371,17 @@ export default function Pricing() {
                         <span className="text-4xl sm:text-5xl font-black tracking-tight">
                           ${price}
                         </span>
-                        <span className={cn("text-xs font-semibold", isDark ? "text-slate-400" : "text-slate-500")}>
+                        <span className={cn("text-xs font-semibold", isDark ? "text-slate-300" : "text-slate-600")}>
                           {price === 0 ? "/forever" : "/month"}
                         </span>
                       </div>
                       {price > 0 && isAnnual && (
-                        <p className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400 mt-1.5">
+                        <p className="text-[11px] font-medium text-emerald-700 dark:text-emerald-300 mt-1.5">
                           Billed annually (${price * 12}/year)
                         </p>
                       )}
                       {price > 0 && !isAnnual && (
-                        <p className={cn("text-[11px] mt-1.5", isDark ? "text-slate-500" : "text-slate-400")}>
+                        <p className={cn("text-[11px] mt-1.5", isDark ? "text-slate-300" : "text-slate-600")}>
                           Billed monthly
                         </p>
                       )}
@@ -384,7 +389,7 @@ export default function Pricing() {
 
                     {/* Features List */}
                     <div className="space-y-3 mb-8">
-                      <p className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                      <p className={cn("text-xs font-bold uppercase tracking-wider", isDark ? "text-slate-300" : "text-slate-600")}>
                         What's Included:
                       </p>
                       <ul className="space-y-2.5">
@@ -394,11 +399,11 @@ export default function Pricing() {
                               className={cn(
                                 "flex-shrink-0 mt-0.5 rounded-full p-0.5",
                                 isPopular
-                                  ? "bg-blue-500/20 text-blue-600 dark:text-blue-400"
-                                  : "bg-emerald-500/20 text-emerald-600 dark:text-emerald-400",
+                                  ? "bg-blue-500/20 text-blue-700 dark:text-blue-300"
+                                  : "bg-emerald-500/20 text-emerald-700 dark:text-emerald-300",
                               )}
                             >
-                              <Check className="w-3 h-3 stroke-[3]" />
+                              <Check className="w-3 h-3 stroke-[3]" aria-hidden="true" />
                             </span>
                             <span className={isDark ? "text-slate-300" : "text-slate-700"}>{feat}</span>
                           </li>
@@ -460,9 +465,9 @@ export default function Pricing() {
                 <table className="w-full text-left border-collapse min-w-[700px]">
                   <thead>
                     <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/50 text-xs uppercase tracking-wider font-bold">
-                      <th className="py-4 px-6 text-slate-500">Feature</th>
+                      <th className="py-4 px-6 text-slate-600 dark:text-slate-300">Feature</th>
                       <th className="py-4 px-4 text-center">Starter</th>
-                      <th className="py-4 px-4 text-center text-blue-600 dark:text-blue-400">Creator Pro</th>
+                      <th className="py-4 px-4 text-center text-blue-700 dark:text-blue-300">Creator Pro</th>
                       <th className="py-4 px-4 text-center">Studio & Agency</th>
                       <th className="py-4 px-4 text-center">Enterprise</th>
                     </tr>
@@ -471,37 +476,37 @@ export default function Pricing() {
                     {COMPARISON_CATEGORIES.map((cat, cIdx) => (
                       <React.Fragment key={cIdx}>
                         <tr className="bg-slate-50/80 dark:bg-slate-950/80">
-                          <td colSpan={5} className="py-3 px-6 font-bold uppercase tracking-wider text-[11px] text-slate-500 dark:text-slate-400">
+                          <td colSpan={5} className="py-3 px-6 font-bold uppercase tracking-wider text-[11px] text-slate-600 dark:text-slate-300">
                             {cat.category}
                           </td>
                         </tr>
                         {cat.items.map((row, rIdx) => (
                           <tr key={rIdx} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors">
-                            <td className="py-3.5 px-6 font-medium text-slate-700 dark:text-slate-300">{row.name}</td>
+                            <td className="py-3.5 px-6 font-medium text-slate-700 dark:text-slate-200">{row.name}</td>
                             <td className="py-3.5 px-4 text-center">
                               {typeof row.starter === "boolean" ? (
-                                row.starter ? <Check className="w-4 h-4 mx-auto text-emerald-500" /> : <span className="text-slate-300 dark:text-slate-600">—</span>
+                                row.starter ? <Check className="w-4 h-4 mx-auto text-emerald-700 dark:text-emerald-400" aria-label="Included" /> : <span className="text-slate-600 dark:text-slate-300" aria-label="Not included">—</span>
                               ) : (
                                 <span className="font-semibold">{row.starter}</span>
                               )}
                             </td>
-                            <td className="py-3.5 px-4 text-center bg-blue-50/20 dark:bg-blue-950/10 font-semibold text-blue-600 dark:text-blue-400">
+                            <td className="py-3.5 px-4 text-center bg-blue-50/20 dark:bg-blue-950/10 font-semibold text-blue-700 dark:text-blue-300">
                               {typeof row.pro === "boolean" ? (
-                                row.pro ? <Check className="w-4 h-4 mx-auto text-blue-500" /> : <span className="text-slate-300 dark:text-slate-600">—</span>
+                                row.pro ? <Check className="w-4 h-4 mx-auto text-blue-700 dark:text-blue-300" aria-label="Included" /> : <span className="text-slate-600 dark:text-slate-300" aria-label="Not included">—</span>
                               ) : (
                                 <span>{row.pro}</span>
                               )}
                             </td>
                             <td className="py-3.5 px-4 text-center font-medium">
                               {typeof row.agency === "boolean" ? (
-                                row.agency ? <Check className="w-4 h-4 mx-auto text-emerald-500" /> : <span className="text-slate-300 dark:text-slate-600">—</span>
+                                row.agency ? <Check className="w-4 h-4 mx-auto text-emerald-700 dark:text-emerald-400" aria-label="Included" /> : <span className="text-slate-600 dark:text-slate-300" aria-label="Not included">—</span>
                               ) : (
                                 <span className="font-semibold">{row.agency}</span>
                               )}
                             </td>
                             <td className="py-3.5 px-4 text-center font-medium">
                               {typeof row.enterprise === "boolean" ? (
-                                row.enterprise ? <Check className="w-4 h-4 mx-auto text-emerald-500" /> : <span className="text-slate-300 dark:text-slate-600">—</span>
+                                row.enterprise ? <Check className="w-4 h-4 mx-auto text-emerald-700 dark:text-emerald-400" aria-label="Included" /> : <span className="text-slate-600 dark:text-slate-300" aria-label="Not included">—</span>
                               ) : (
                                 <span className="font-semibold">{row.enterprise}</span>
                               )}
@@ -523,7 +528,7 @@ export default function Pricing() {
             <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight mb-3">
               Frequently Asked Questions
             </h2>
-            <p className={cn("text-sm", isDark ? "text-slate-400" : "text-slate-600")}>
+            <p className={cn("text-sm", isDark ? "text-slate-300" : "text-slate-600")}>
               Everything you need to know about Athena Web Studio billing and subscriptions.
             </p>
           </div>
@@ -543,14 +548,17 @@ export default function Pricing() {
                 >
                   <button
                     type="button"
+                    aria-expanded={isOpen}
                     onClick={() => setOpenFaq(isOpen ? null : idx)}
                     className="w-full flex items-center justify-between p-4 sm:p-5 text-left font-semibold text-sm sm:text-base gap-4"
                   >
                     <span>{faq.question}</span>
                     <ChevronDown
+                      aria-hidden="true"
                       className={cn(
-                        "w-4 h-4 shrink-0 transition-transform duration-300 text-slate-400",
-                        isOpen && "rotate-180 text-blue-500",
+                        "w-4 h-4 shrink-0 transition-transform duration-300",
+                        isDark ? "text-slate-300" : "text-slate-600",
+                        isOpen && "rotate-180 text-blue-600 dark:text-blue-400",
                       )}
                     />
                   </button>
@@ -564,7 +572,7 @@ export default function Pricing() {
                         transition={{ duration: 0.25 }}
                         className={cn(
                           "px-4 pb-5 sm:px-5 text-xs sm:text-sm leading-relaxed border-t",
-                          isDark ? "border-slate-800/80 text-slate-400" : "border-slate-100 text-slate-600",
+                          isDark ? "border-slate-800/80 text-slate-300" : "border-slate-100 text-slate-600",
                         )}
                       >
                         <div className="pt-3">{faq.answer}</div>
@@ -599,7 +607,7 @@ export default function Pricing() {
             <p
               className={cn(
                 "text-sm sm:text-base max-w-xl mx-auto mb-8 relative z-10",
-                isDark ? "text-slate-400" : "text-slate-600",
+                isDark ? "text-slate-300" : "text-slate-600",
               )}
             >
               Start free today with no credit card required. Publish your site in minutes with intuitive drag-and-drop.

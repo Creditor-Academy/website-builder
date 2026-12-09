@@ -33,7 +33,7 @@ export default function GuideArticle() {
             {" / "}
             <Link to={internalPath("/guides")} className="hover:underline">Guides</Link>
           </nav>
-          <p className={cn("text-xs font-semibold uppercase tracking-wide", isDark ? "text-sky-400" : "text-blue-600")}>
+          <p className={cn("text-xs font-semibold uppercase tracking-wide", isDark ? "text-sky-400" : "text-blue-700")}>
             {guide.category} · {guide.readTime}
           </p>
           <h1 className="mt-3 text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">{guide.title}</h1>
@@ -112,7 +112,7 @@ export default function GuideArticle() {
             <p className={cn("mt-2", muted)}>{guide.cta.text}</p>
             <Link
               to={internalPath(guide.cta.href)}
-              className="mt-4 inline-flex h-12 items-center rounded-full bg-gradient-to-r from-[#007AFF] to-[#4DA3FF] px-7 text-sm font-semibold text-white"
+              className="mt-4 inline-flex h-12 items-center rounded-full bg-gradient-to-r from-[#005EC4] to-[#0070E0] px-7 text-sm font-semibold text-white"
             >
               {guide.cta.label}
             </Link>
@@ -131,7 +131,7 @@ export default function GuideArticle() {
               <ul className="mt-3 space-y-2">
                 {related.map((entry) => (
                   <li key={entry!.slug}>
-                    <Link to={internalPath(`/guides/${entry!.slug}`)} className={cn("underline", isDark ? "text-sky-400" : "text-blue-600")}>
+                    <Link to={internalPath(`/guides/${entry!.slug}`)} className={cn("underline", isDark ? "text-sky-400" : "text-blue-700")}>
                       {entry!.title}
                     </Link>
                   </li>

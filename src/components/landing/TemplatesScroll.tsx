@@ -216,7 +216,13 @@ export default function TemplateShowcaseSection({ isDark = false }: { isDark?: b
 
         /* Gradient animated title */
         .shimmer-gradient-text {
-          background: linear-gradient(110deg, #3b82f6 0%, #06b6d4 28%, #8b5cf6 55%, #3b82f6 85%, #06b6d4 100%);
+          background: linear-gradient(110deg, #1d4ed8 0%, #0369a1 28%, #6d28d9 55%, #1d4ed8 85%, #0369a1 100%);
+          background-size: 250% 100%;
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+        }
+        .shimmer-gradient-text-dark {
+          background: linear-gradient(110deg, #60a5fa 0%, #38bdf8 28%, #c084fc 55%, #60a5fa 85%, #38bdf8 100%);
           background-size: 250% 100%;
           -webkit-background-clip: text;
           -webkit-text-fill-color: transparent;
@@ -335,14 +341,14 @@ export default function TemplateShowcaseSection({ isDark = false }: { isDark?: b
                 >
                   Start from a template
                   <br />
-                  <span className="italic font-bold shimmer-gradient-text animate-text-shimmer">
+                  <span className={cn("italic font-bold animate-text-shimmer", isDark ? "shimmer-gradient-text-dark" : "shimmer-gradient-text")}>
                     or a blank canvas.
                   </span>
                 </h2>
                 <p
                   className={cn(
                     "max-w-xl pt-1 text-base leading-relaxed sm:text-lg",
-                    isDark ? "text-slate-400" : "text-slate-600",
+                    isDark ? "text-slate-300" : "text-slate-600",
                   )}
                 >
                   Jumpstart your workflow with hand-crafted, fully reactive compositions or orchestrate every layout element from ground zero in spatial freeform.
@@ -364,7 +370,7 @@ export default function TemplateShowcaseSection({ isDark = false }: { isDark?: b
                       : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50",
                   )}
                 >
-                  <ChevronLeft className="h-5 w-5" />
+                  <ChevronLeft className="h-5 w-5" aria-hidden="true" />
                 </button>
                 <button
                   type="button"
@@ -380,7 +386,7 @@ export default function TemplateShowcaseSection({ isDark = false }: { isDark?: b
                       : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50",
                   )}
                 >
-                  <ChevronRight className="h-5 w-5" />
+                  <ChevronRight className="h-5 w-5" aria-hidden="true" />
                 </button>
               </div>
             </header>
@@ -436,7 +442,7 @@ export default function TemplateShowcaseSection({ isDark = false }: { isDark?: b
                           <span className="h-2.5 w-2.5 rounded-full bg-amber-500/80" />
                           <span className="h-2.5 w-2.5 rounded-full bg-emerald-500/80" />
                         </div>
-                        <span className="font-mono text-xs text-slate-500">Canvas · Artboard</span>
+                        <span className="font-mono text-xs text-slate-300">Canvas · Artboard</span>
                       </div>
                       <div className="my-auto space-y-3 py-4">
                         <div className="h-7 w-3/4 animate-pulse rounded-lg border border-indigo-500/30 bg-indigo-500/20" />
@@ -445,7 +451,7 @@ export default function TemplateShowcaseSection({ isDark = false }: { isDark?: b
                           {['Section', 'Grid', 'Embed'].map((label) => (
                             <div
                               key={label}
-                              className="flex h-[4.5rem] items-center justify-center rounded-xl border border-dashed border-slate-700 bg-slate-800/40 text-xs text-slate-500"
+                              className="flex h-[4.5rem] items-center justify-center rounded-xl border border-dashed border-slate-700 bg-slate-800/40 text-xs text-slate-300"
                             >
                               + {label}
                             </div>
@@ -601,7 +607,7 @@ export default function TemplateShowcaseSection({ isDark = false }: { isDark?: b
                           <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
                             <div className="min-w-0">
                               <p className="text-xs font-bold text-slate-800">Integrated Stripe Checkout</p>
-                              <p className="text-xs text-slate-500">Digital &amp; physical delivery workflows</p>
+                              <p className="text-xs text-slate-600">Digital &amp; physical delivery workflows</p>
                             </div>
                             <span className="shrink-0 text-xs font-bold text-blue-600">Active →</span>
                           </div>
@@ -695,20 +701,20 @@ export default function TemplateShowcaseSection({ isDark = false }: { isDark?: b
                     <div className="template-mockup-scroll absolute inset-0 h-[140%] overflow-hidden">
                       <div className="w-full pb-28 text-[#2c2118]">
                         <div className="flex items-center justify-between border-b border-amber-900/10 bg-[#efe6d8] px-5 py-3.5 text-xs sm:px-6">
-                          <span className="font-bold tracking-wider text-amber-800">AURELIA BISTRO</span>
-                          <span className="rounded-full bg-amber-900/10 px-2.5 py-1 text-amber-900/70">Reserve Table</span>
+                          <span className="font-bold tracking-wider text-amber-900">AURELIA BISTRO</span>
+                          <span className="rounded-full bg-amber-900/10 px-2.5 py-1 text-amber-950">Reserve Table</span>
                         </div>
                         <div className="px-5 py-5 sm:px-6">
-                          <span className="font-mono text-xs font-semibold uppercase tracking-widest text-amber-700">
+                          <span className="font-mono text-xs font-semibold uppercase tracking-widest text-amber-900">
                             Artisanal Dining
                           </span>
                           <h4 className="mt-1 mb-2 text-2xl font-black tracking-tight">Farm-to-Table Gastronomy</h4>
-                          <p className="mb-4 text-xs leading-relaxed text-amber-950/60">
+                          <p className="mb-4 text-xs leading-relaxed text-[#2c2118]/85">
                             Handcrafted seasonal menus, curated natural wine pairings and private salon bookings.
                           </p>
                           <div className="relative mb-4 flex h-36 flex-col justify-end rounded-2xl border border-amber-900/10 bg-gradient-to-t from-[#c4a574] via-[#d4b896] to-[#e8d9c0] p-4">
                             <div className="text-xs font-bold text-[#2c2118]">Tasting Experience</div>
-                            <div className="text-xs text-[#2c2118]/70">Chef de Cuisine Tasting Menu · 7 Courses</div>
+                            <div className="text-xs text-[#2c2118]/90">Chef de Cuisine Tasting Menu · 7 Courses</div>
                           </div>
                           <div className="space-y-2">
                             <div className="flex items-center justify-between rounded-xl border border-amber-900/10 bg-white/70 p-2.5 text-xs">
@@ -727,7 +733,7 @@ export default function TemplateShowcaseSection({ isDark = false }: { isDark?: b
                       <div className="flex items-center justify-between gap-3">
                         <div className="min-w-0">
                           <h3 className="truncate text-lg font-bold tracking-tight text-white sm:text-xl">Cafe &amp; Bistro</h3>
-                          <p className="text-xs text-white/55">Menus, reservations &amp; dining</p>
+                          <p className="text-xs text-white/80">Menus, reservations &amp; dining</p>
                         </div>
                         <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-white transition-colors group-hover:bg-amber-600">
                           <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

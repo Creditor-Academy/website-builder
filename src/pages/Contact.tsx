@@ -181,7 +181,7 @@ export default function Contact() {
             {["Features", "Templates", "Resources"].map((item) => (
               <Link key={item} to={internalPath(`/${item.toLowerCase()}`)} className={cn(
                 "relative group inline-flex min-h-11 items-center transition-colors",
-                isDark ? "text-slate-300 hover:text-white" : "text-slate-600 hover:text-slate-900"
+                isDark ? "text-slate-300 hover:text-white" : "text-slate-700 hover:text-slate-900"
               )}>
                 {item}
                 <span className="absolute bottom-2 left-0 w-0 h-[2px] bg-blue-500 transition-all group-hover:w-full rounded-full"></span>
@@ -193,12 +193,12 @@ export default function Contact() {
               type="button"
               aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
               onClick={() => setTheme(isDark ? 'light' : 'dark')}
-              className={cn("inline-flex h-11 w-11 items-center justify-center rounded-full transition-colors", isDark ? "hover:bg-slate-800 text-slate-300" : "hover:bg-slate-200 text-slate-600")}
+              className={cn("inline-flex h-11 w-11 items-center justify-center rounded-full transition-colors", isDark ? "hover:bg-slate-800 text-slate-300" : "hover:bg-slate-200 text-slate-700")}
             >
-              {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+              {isDark ? <Sun className="w-4 h-4" aria-hidden="true" /> : <Moon className="w-4 h-4" aria-hidden="true" />}
             </button>
 
-            <Link to="/login" className={cn("inline-flex min-h-11 items-center", isDark ? "text-slate-300 hover:text-white" : "text-slate-600 hover:text-slate-900")}>Log in</Link>
+            <Link to="/login" className={cn("inline-flex min-h-11 items-center", isDark ? "text-slate-300 hover:text-white" : "text-slate-700 hover:text-slate-900")}>Log in</Link>
           </div>
 
           <button
@@ -279,7 +279,7 @@ export default function Contact() {
             <motion.h1
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="text-blue-500 font-bold text-5xl md:text-7xl tracking-tighter uppercase mb-6"
+              className={cn("font-bold text-5xl md:text-7xl tracking-tighter uppercase mb-6", isDark ? "text-blue-400" : "text-blue-700")}
             >
               Get in touch
             </motion.h1>
@@ -288,7 +288,7 @@ export default function Contact() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.2 }}
-              className={cn("text-xl md:text-2xl max-w-2xl mx-auto leading-relaxed", isDark ? "text-slate-400" : "text-slate-600")}
+              className={cn("text-xl md:text-2xl max-w-2xl mx-auto leading-relaxed", isDark ? "text-slate-300" : "text-slate-600")}
             >
               Have a question or a project in mind? Our team is ready to help you turn your vision into reality.
             </motion.p>
@@ -314,13 +314,13 @@ export default function Contact() {
                 >
                   <div className={cn(
                     "w-14 h-14 rounded-2xl flex items-center justify-center mb-6",
-                    isDark ? "bg-blue-500/10 text-blue-400" : "bg-blue-50 text-blue-600"
+                    isDark ? "bg-blue-500/10 text-blue-400" : "bg-blue-50 text-blue-700"
                   )}>
                     {method.icon}
                   </div>
                   <h3 className={cn("text-2xl font-black mb-2", isDark ? "text-white" : "text-slate-900")}>{method.title}</h3>
-                  <p className={cn("text-lg font-bold mb-2", isDark ? "text-blue-400" : "text-blue-600")}>{method.value}</p>
-                  <p className={cn("font-medium", isDark ? "text-slate-400" : "text-slate-500")}>{method.description}</p>
+                  <p className={cn("text-lg font-bold mb-2", isDark ? "text-blue-400" : "text-blue-700")}>{method.value}</p>
+                  <p className={cn("font-medium", isDark ? "text-slate-300" : "text-slate-600")}>{method.description}</p>
                 </motion.div>
               ))}
 
@@ -346,20 +346,21 @@ export default function Contact() {
               <div className="relative z-10 mb-12">
                 <h2 className={cn("text-4xl md:text-5xl font-black mb-4", isDark ? "text-white" : "text-slate-900")}>Send a Message</h2>
                 <div className="flex items-center gap-4 text-sm font-bold">
-                  <div className="flex items-center gap-1.5 text-green-500">
-                    <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+                  <div className={cn("flex items-center gap-1.5", isDark ? "text-emerald-400" : "text-emerald-700")}>
+                    <div className={cn("w-2 h-2 rounded-full animate-pulse", isDark ? "bg-emerald-400" : "bg-emerald-700")} aria-hidden="true" />
                     Support Form
                   </div>
                   <div className={cn("h-4 w-px", isDark ? "bg-slate-700" : "bg-slate-200")} />
-                  <div className={isDark ? "text-slate-400" : "text-slate-500"}>We'll get back to you as soon as possible</div>
+                  <div className={isDark ? "text-slate-300" : "text-slate-600"}>We'll get back to you as soon as possible</div>
                 </div>
               </div>
 
               <form onSubmit={handleSubmit} className="relative z-10 space-y-8">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                   <div className="space-y-3">
-                    <label className={cn("text-sm font-black uppercase tracking-widest ml-1", isDark ? "text-slate-500" : "text-slate-400")}>Full Name</label>
+                    <label htmlFor="contact-name" className={cn("text-sm font-black uppercase tracking-widest ml-1 block", isDark ? "text-slate-300" : "text-slate-700")}>Full Name</label>
                     <input 
+                      id="contact-name"
                       type="text" 
                       placeholder="John Doe" 
                       value={formData.name}
@@ -369,14 +370,15 @@ export default function Contact() {
                       className={cn(
                         "w-full h-16 px-8 rounded-2xl border-2 outline-none transition-all font-bold text-lg",
                         isDark 
-                          ? "bg-slate-950/50 border-white/5 focus:border-blue-500/50 text-white placeholder:text-slate-700" 
-                          : "bg-slate-50 border-transparent focus:border-blue-500 text-slate-900 placeholder:text-slate-300"
+                          ? "bg-slate-950/50 border-white/5 focus:border-blue-500/50 text-white placeholder:text-slate-400" 
+                          : "bg-slate-50 border-transparent focus:border-blue-500 text-slate-900 placeholder:text-slate-500"
                       )}
                     />
                   </div>
                   <div className="space-y-3">
-                    <label className={cn("text-sm font-black uppercase tracking-widest ml-1", isDark ? "text-slate-500" : "text-slate-400")}>Email Address</label>
+                    <label htmlFor="contact-email" className={cn("text-sm font-black uppercase tracking-widest ml-1 block", isDark ? "text-slate-300" : "text-slate-700")}>Email Address</label>
                     <input 
+                      id="contact-email"
                       type="email" 
                       placeholder="john@example.com" 
                       value={formData.email}
@@ -386,16 +388,17 @@ export default function Contact() {
                       className={cn(
                         "w-full h-16 px-8 rounded-2xl border-2 outline-none transition-all font-bold text-lg",
                         isDark 
-                          ? "bg-slate-950/50 border-white/5 focus:border-blue-500/50 text-white placeholder:text-slate-700" 
-                          : "bg-slate-50 border-transparent focus:border-blue-500 text-slate-900 placeholder:text-slate-300"
+                          ? "bg-slate-950/50 border-white/5 focus:border-blue-500/50 text-white placeholder:text-slate-400" 
+                          : "bg-slate-50 border-transparent focus:border-blue-500 text-slate-900 placeholder:text-slate-500"
                       )}
                     />
                   </div>
                 </div>
 
                 <div className="space-y-3">
-                  <label className={cn("text-sm font-black uppercase tracking-widest ml-1", isDark ? "text-slate-500" : "text-slate-400")}>How can we help?</label>
+                  <label htmlFor="contact-subject" className={cn("text-sm font-black uppercase tracking-widest ml-1 block", isDark ? "text-slate-300" : "text-slate-700")}>How can we help?</label>
                   <select 
+                    id="contact-subject"
                     value={formData.subject}
                     onChange={(e) => setFormData((prev) => ({ ...prev, subject: e.target.value }))}
                     disabled={isSubmitting}
@@ -414,8 +417,9 @@ export default function Contact() {
                 </div>
 
                 <div className="space-y-3">
-                  <label className={cn("text-sm font-black uppercase tracking-widest ml-1", isDark ? "text-slate-500" : "text-slate-400")}>Message</label>
+                  <label htmlFor="contact-message" className={cn("text-sm font-black uppercase tracking-widest ml-1 block", isDark ? "text-slate-300" : "text-slate-700")}>Message</label>
                   <textarea 
+                    id="contact-message"
                     rows={6}
                     placeholder="Tell us about your project..." 
                     value={formData.message}
@@ -425,8 +429,8 @@ export default function Contact() {
                     className={cn(
                       "w-full p-8 rounded-3xl border-2 outline-none transition-all font-bold text-lg resize-none",
                       isDark 
-                        ? "bg-slate-950/50 border-white/5 focus:border-blue-500/50 text-white placeholder:text-slate-700" 
-                        : "bg-slate-50 border-transparent focus:border-blue-500 text-slate-900 placeholder:text-slate-300"
+                        ? "bg-slate-950/50 border-white/5 focus:border-blue-500/50 text-white placeholder:text-slate-400" 
+                        : "bg-slate-50 border-transparent focus:border-blue-500 text-slate-900 placeholder:text-slate-500"
                     )}
                   />
                 </div>

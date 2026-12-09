@@ -61,7 +61,7 @@ export default function ResetPassword() {
           <div className="text-center py-4">
             <CheckCircle2 className="w-16 h-16 text-emerald-500 mx-auto mb-4" />
             <h1 className="text-2xl font-bold text-slate-900 mb-2">Password Reset!</h1>
-            <p className="text-slate-500 text-sm mb-6">Your password has been updated successfully.</p>
+            <p className="text-slate-600 text-sm mb-6">Your password has been updated successfully.</p>
             <button
               onClick={() => navigate("/login")}
               className="w-full bg-slate-950 hover:bg-slate-800 text-white font-medium py-4 rounded-xl transition-all"
@@ -72,37 +72,43 @@ export default function ResetPassword() {
         ) : (
           <>
             <h1 className="text-2xl font-bold text-slate-900 mb-2">Set new password</h1>
-            <p className="text-slate-500 text-sm mb-6">Enter your new password below.</p>
+            <p className="text-slate-600 text-sm mb-6">Enter your new password below.</p>
 
             <div className="space-y-4">
               <div className="relative">
                 <input
                   type={showPassword ? "text" : "password"}
+                  aria-label="New password"
                   placeholder="New password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && handleReset()}
-                  className="w-full bg-slate-100 rounded-xl px-5 py-4 pr-12 text-slate-900 placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-slate-900 transition-all"
+                  className="w-full bg-slate-100 rounded-xl px-5 py-4 pr-12 text-slate-900 placeholder:text-slate-600 outline-none focus:ring-2 focus:ring-slate-900 transition-all"
                 />
-                <Eye
+                <button
+                  type="button"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 cursor-pointer hover:text-slate-600"
-                />
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-600 hover:text-slate-800"
+                >
+                  <Eye className="w-5 h-5" aria-hidden="true" />
+                </button>
               </div>
 
               <input
                 type={showPassword ? "text" : "password"}
+                aria-label="Confirm new password"
                 placeholder="Confirm new password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleReset()}
-                className="w-full bg-slate-100 rounded-xl px-5 py-4 text-slate-900 placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-slate-900 transition-all"
+                className="w-full bg-slate-100 rounded-xl px-5 py-4 text-slate-900 placeholder:text-slate-600 outline-none focus:ring-2 focus:ring-slate-900 transition-all"
               />
             </div>
 
             {error && (
-              <p className="text-red-500 text-xs font-medium mt-4 flex items-center gap-1">
-                <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="currentColor">
+              <p className="text-red-600 text-xs font-medium mt-4 flex items-center gap-1">
+                <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
                   <path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zm0 3.5a.75.75 0 0 1 .75.75v3a.75.75 0 0 1-1.5 0v-3A.75.75 0 0 1 8 4.5zm0 6.5a.875.875 0 1 1 0-1.75A.875.875 0 0 1 8 11z" />
                 </svg>
                 {error}
@@ -117,7 +123,7 @@ export default function ResetPassword() {
               {loading ? "Resetting..." : "Reset Password"}
             </button>
 
-            <p className="text-center text-sm text-slate-500 mt-4">
+            <p className="text-center text-sm text-slate-600 mt-4">
               Remember your password?{" "}
               <Link to="/login" className="text-slate-900 font-semibold hover:underline">Login</Link>
             </p>

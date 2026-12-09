@@ -149,7 +149,7 @@ export default function PrivacyPolicy() {
                     Who We Are
                   </h2>
                 </div>
-                <p className={cn("text-base leading-relaxed sm:text-lg", isDark ? "text-slate-400" : "text-slate-600")}>
+                <p className={cn("text-base leading-relaxed sm:text-lg", isDark ? "text-slate-300" : "text-slate-600")}>
                   Web Studio provides high-end residential and commercial landscape care and digital
                   architecture solutions. Your privacy isn&apos;t just a legal requirement for us—it&apos;s a
                   core value.
@@ -189,7 +189,7 @@ export default function PrivacyPolicy() {
                       <h4 className={cn("mb-2 font-bold", isDark ? "text-white" : "text-slate-900")}>
                         {item.title}
                       </h4>
-                      <p className={cn("text-sm", isDark ? "text-slate-400" : "text-slate-500")}>
+                      <p className={cn("text-sm", isDark ? "text-slate-300" : "text-slate-600")}>
                         {item.desc}
                       </p>
                     </div>
@@ -211,7 +211,7 @@ export default function PrivacyPolicy() {
                     How We Use Your Info
                   </h2>
                 </div>
-                <p className={cn("text-base leading-relaxed sm:text-lg", isDark ? "text-slate-400" : "text-slate-600")}>
+                <p className={cn("text-base leading-relaxed sm:text-lg", isDark ? "text-slate-300" : "text-slate-600")}>
                   We process your information to deliver our services effectively, maintain security,
                   and improve your user experience. We{" "}
                   <span className={cn("font-bold", isDark ? "text-white" : "text-slate-900")}>never sell</span>{" "}
@@ -268,7 +268,7 @@ export default function PrivacyPolicy() {
                   <h3 className={cn("mb-4 text-xl font-bold tracking-tight sm:text-2xl", isDark ? "text-white" : "text-slate-900")}>
                     {sec.title}
                   </h3>
-                  <p className={cn("leading-relaxed", isDark ? "text-slate-400" : "text-slate-600")}>
+                  <p className={cn("leading-relaxed", isDark ? "text-slate-300" : "text-slate-600")}>
                     {sec.content}
                   </p>
                 </div>
@@ -280,7 +280,7 @@ export default function PrivacyPolicy() {
               >
                 <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-blue-600/20 blur-3xl" />
                 <h2 className="relative z-10 mb-4 text-2xl font-bold sm:text-3xl">Questions?</h2>
-                <p className="relative z-10 mb-8 text-slate-400">
+                <p className="relative z-10 mb-8 text-slate-300">
                   Our privacy team is ready to help you with any data-related concerns.
                 </p>
                 <a
@@ -323,8 +323,8 @@ export default function PrivacyPolicy() {
                               ? "bg-white/10 text-white"
                               : "bg-sky-50 text-sky-700 shadow-sm"
                             : isDark
-                              ? "text-slate-400 hover:bg-white/5 hover:text-white"
-                              : "text-slate-400 hover:bg-slate-50 hover:text-slate-700",
+                              ? "text-slate-300 hover:bg-white/5 hover:text-white"
+                              : "text-slate-600 hover:bg-slate-50 hover:text-slate-900",
                         )}
                       >
                         <span className="flex items-center gap-3">
@@ -347,7 +347,7 @@ export default function PrivacyPolicy() {
                 <div className="rounded-[1.75rem] bg-[#0F172A] p-8 text-white shadow-xl sm:rounded-[2rem]">
                   <ShieldCheck className="mb-4 h-10 w-10 text-sky-400" />
                   <h4 className="mb-2 text-xl font-bold">Your data is safe.</h4>
-                  <p className="text-sm leading-relaxed text-slate-400">
+                  <p className="text-sm leading-relaxed text-slate-300">
                     We comply with global standards including GDPR and CCPA.
                   </p>
                   <Link

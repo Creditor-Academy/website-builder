@@ -49,7 +49,7 @@ export default function Guides() {
                 />
               </Link>
               <div className="flex flex-1 flex-col p-6">
-                <p className={cn("text-xs font-semibold uppercase tracking-wide", isDark ? "text-sky-400" : "text-blue-600")}>
+                <p className={cn("text-xs font-semibold uppercase tracking-wide", isDark ? "text-sky-400" : "text-blue-700")}>
                   {guide.category} · {guide.readTime}
                 </p>
                 <h2 className="mt-2 text-xl font-bold leading-snug">
@@ -57,17 +57,17 @@ export default function Guides() {
                     {guide.title}
                   </Link>
                 </h2>
-                <p className={cn("mt-3 flex-1 text-sm leading-relaxed", isDark ? "text-slate-400" : "text-slate-600")}>
+                <p className={cn("mt-3 flex-1 text-sm leading-relaxed", isDark ? "text-slate-300" : "text-slate-600")}>
                   {guide.description}
                 </p>
                 <Link
                   to={internalPath(`/guides/${guide.slug}`)}
                   className={cn(
                     "mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-semibold",
-                    isDark ? "text-sky-400" : "text-blue-600",
+                    isDark ? "text-sky-400" : "text-blue-700",
                   )}
                 >
-                  Read the guide <ArrowRight className="h-4 w-4" />
+                  Read the guide <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
               </div>
             </li>

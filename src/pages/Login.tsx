@@ -65,7 +65,7 @@ const LoginForm = ({
     <div className="w-full max-w-[400px] flex flex-col justify-center h-full mx-auto">
       <div className="mb-10 text-left">
         <h2 className="text-slate-950 text-[2.5rem] font-bold tracking-tight mb-2">Welcome Back!</h2>
-        <p className="text-slate-500 text-sm font-medium">Log in to start creating stunning websites with ease.</p>
+        <p className="text-slate-600 text-sm font-medium">Log in to start creating stunning websites with ease.</p>
       </div>
 
       <form
@@ -88,7 +88,7 @@ const LoginForm = ({
               setLoginData({ ...loginData, email: e.target.value });
               if (loginError) setLoginError("");
             }}
-            className="w-full bg-white border border-slate-200 rounded-xl py-4 px-4 text-slate-900 placeholder:text-slate-400 focus:border-slate-400 focus:ring-1 focus:ring-slate-400 transition-all outline-none"
+            className="w-full bg-white border border-slate-200 rounded-xl py-4 px-4 text-slate-900 placeholder:text-slate-500 focus:border-slate-400 focus:ring-1 focus:ring-slate-400 transition-all outline-none"
           />
         </div>
 
@@ -106,7 +106,7 @@ const LoginForm = ({
                 setLoginData({ ...loginData, password: e.target.value });
                 if (loginError) setLoginError("");
               }}
-              className={`w-full bg-white border rounded-xl py-4 pl-4 pr-12 text-slate-900 placeholder:text-slate-400 focus:ring-1 transition-all outline-none ${
+              className={`w-full bg-white border rounded-xl py-4 pl-4 pr-12 text-slate-900 placeholder:text-slate-500 focus:ring-1 transition-all outline-none ${
                 loginError
                   ? "border-red-400 focus:border-red-400 focus:ring-red-400"
                   : "border-slate-200 focus:border-slate-400 focus:ring-slate-400"
@@ -119,15 +119,15 @@ const LoginForm = ({
                 e.preventDefault();
                 setShowPassword(!showPassword);
               }}
-              className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 focus:outline-none"
+              className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-600 hover:text-slate-800 focus:outline-none"
             >
-              {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+              {showPassword ? <EyeOff className="w-5 h-5" aria-hidden="true" /> : <Eye className="w-5 h-5" aria-hidden="true" />}
             </button>
           </div>
 
           {loginError && (
-            <p className="text-red-500 text-xs font-medium mt-2 flex items-center gap-1">
-              <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="currentColor">
+            <p className="text-red-600 text-xs font-medium mt-2 flex items-center gap-1">
+              <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
                 <path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zm0 3.5a.75.75 0 0 1 .75.75v3a.75.75 0 0 1-1.5 0v-3A.75.75 0 0 1 8 4.5zm0 6.5a.875.875 0 1 1 0-1.75A.875.875 0 0 1 8 11z" />
               </svg>
               {loginError}
@@ -136,7 +136,7 @@ const LoginForm = ({
         </div>
 
         <div className="flex items-center justify-between pt-2">
-          <label className="flex items-center gap-2 cursor-pointer text-sm font-medium text-slate-500 select-none">
+          <label className="flex items-center gap-2 cursor-pointer text-sm font-medium text-slate-600 select-none">
             <input
               type="checkbox"
               checked={rememberMe}
@@ -145,7 +145,7 @@ const LoginForm = ({
             />
             Remember Me
           </label>
-          <button type="button" onClick={onForgotPassword} className="text-sm font-medium text-slate-400 hover:text-slate-800 transition-colors">Forgot Password?</button>
+          <button type="button" onClick={onForgotPassword} className="text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors">Forgot Password?</button>
         </div>
       </div>
 
@@ -160,7 +160,7 @@ const LoginForm = ({
 
       <div className="relative flex items-center justify-center mb-8">
         <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-slate-100"></div></div>
-        <span className="relative px-4 bg-white text-xs text-slate-400">Or continue with</span>
+        <span className="relative px-4 bg-white text-xs text-slate-600">Or continue with</span>
       </div>
 
       <button type="button" onClick={onGoogleLogin} className="flex items-center justify-center gap-3 py-4 w-full bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors font-medium text-slate-700 active:scale-[0.98]">
@@ -168,7 +168,7 @@ const LoginForm = ({
         Continue with Google
       </button>
 
-      <p className="text-slate-500 text-center text-sm mt-8 hidden md:block">
+      <p className="text-slate-600 text-center text-sm mt-8 hidden md:block">
         Don't have an account?{" "}
         <button onClick={() => setIsSignup(true)} className="text-slate-950 font-bold hover:underline">
           Sign up here
@@ -203,11 +203,11 @@ function getPasswordStrength(password: string): PasswordStrength {
   const effectiveLength = password.length + digitCount;
 
   if (effectiveLength < 8) {
-    return { level: 1, label: "Weak",   color: "bg-red-400",    bars: "w-1/3", textColor: "text-red-400" };
+    return { level: 1, label: "Weak",   color: "bg-red-500",    bars: "w-1/3", textColor: "text-red-600" };
   } else if (effectiveLength < 12) {
-    return { level: 2, label: "Good",   color: "bg-yellow-400", bars: "w-2/3", textColor: "text-yellow-500" };
+    return { level: 2, label: "Good",   color: "bg-amber-500",  bars: "w-2/3", textColor: "text-amber-700" };
   } else {
-    return { level: 3, label: "Strong", color: "bg-green-500",  bars: "w-full", textColor: "text-green-500" };
+    return { level: 3, label: "Strong", color: "bg-emerald-600", bars: "w-full", textColor: "text-emerald-700" };
   }
 }
 
@@ -233,13 +233,14 @@ const SignupForm = ({
     <div className="w-full max-w-[400px] flex flex-col justify-center h-full mx-auto">
       <div className="mb-10 text-left">
         <h2 className="text-slate-950 text-[2.5rem] font-bold tracking-tight mb-2">Create Account</h2>
-        <p className="text-slate-500 text-sm font-medium">Start building your masterpiece today.</p>
+        <p className="text-slate-600 text-sm font-medium">Start building your masterpiece today.</p>
       </div>
 
       <div className="space-y-4 mb-8">
         <div className="relative group">
-          <label className="text-xs font-bold text-slate-800 mb-1 block">Full Name</label>
+          <label htmlFor="signup-name" className="text-xs font-bold text-slate-800 mb-1 block">Full Name</label>
           <input
+            id="signup-name"
             type="text"
             placeholder="John Doe"
             value={signupData.name}
@@ -248,13 +249,14 @@ const SignupForm = ({
               setSignupData({ ...signupData, name: e.target.value });
               if (signupError) setSignupError("");
             }}
-            className="w-full bg-white border border-slate-200 rounded-xl py-4 px-4 text-slate-900 placeholder:text-slate-400 focus:border-slate-400 focus:ring-1 focus:ring-slate-400 transition-all outline-none"
+            className="w-full bg-white border border-slate-200 rounded-xl py-4 px-4 text-slate-900 placeholder:text-slate-500 focus:border-slate-400 focus:ring-1 focus:ring-slate-400 transition-all outline-none"
           />
         </div>
 
         <div className="relative group">
-          <label className="text-xs font-bold text-slate-800 mb-1 block">Email</label>
+          <label htmlFor="signup-email" className="text-xs font-bold text-slate-800 mb-1 block">Email</label>
           <input
+            id="signup-email"
             type="email"
             value={signupData.email}
             onKeyDown={handleKey}
@@ -262,14 +264,15 @@ const SignupForm = ({
               setSignupData({ ...signupData, email: e.target.value });
               if (signupError) setSignupError("");
             }}
-            className="w-full bg-white border border-slate-200 rounded-xl py-4 px-4 text-slate-900 placeholder:text-slate-400 focus:border-slate-400 focus:ring-1 focus:ring-slate-400 transition-all outline-none"
+            className="w-full bg-white border border-slate-200 rounded-xl py-4 px-4 text-slate-900 placeholder:text-slate-500 focus:border-slate-400 focus:ring-1 focus:ring-slate-400 transition-all outline-none"
           />
         </div>
 
         <div className="relative group">
-          <label className="text-xs font-bold text-slate-800 mb-1 block">Password</label>
+          <label htmlFor="signup-password" className="text-xs font-bold text-slate-800 mb-1 block">Password</label>
           <div className="relative">
             <input
+              id="signup-password"
               type={showSignupPassword ? "text" : "password"}
               value={signupData.password}
               onKeyDown={handleKey}
@@ -277,7 +280,7 @@ const SignupForm = ({
                 setSignupData({ ...signupData, password: e.target.value });
                 if (signupError) setSignupError("");
               }}
-              className={`w-full bg-white border rounded-xl py-4 pl-4 pr-12 text-slate-900 placeholder:text-slate-400 focus:ring-1 transition-all outline-none ${
+              className={`w-full bg-white border rounded-xl py-4 pl-4 pr-12 text-slate-900 placeholder:text-slate-500 focus:ring-1 transition-all outline-none ${
                 signupError
                   ? "border-red-400 focus:border-red-400 focus:ring-red-400"
                   : "border-slate-200 focus:border-slate-400 focus:ring-slate-400"
@@ -290,9 +293,9 @@ const SignupForm = ({
                 e.preventDefault();
                 setShowSignupPassword(!showSignupPassword);
               }}
-              className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 focus:outline-none"
+              className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-600 hover:text-slate-800 focus:outline-none"
             >
-              {showSignupPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+              {showSignupPassword ? <EyeOff className="w-5 h-5" aria-hidden="true" /> : <Eye className="w-5 h-5" aria-hidden="true" />}
             </button>
           </div>
 
@@ -311,8 +314,8 @@ const SignupForm = ({
           )}
 
           {signupError && (
-            <p className="text-red-500 text-xs font-medium mt-2 flex items-center gap-1">
-              <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="currentColor">
+            <p className="text-red-600 text-xs font-medium mt-2 flex items-center gap-1">
+              <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
                 <path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zm0 3.5a.75.75 0 0 1 .75.75v3a.75.75 0 0 1-1.5 0v-3A.75.75 0 0 1 8 4.5zm0 6.5a.875.875 0 1 1 0-1.75A.875.875 0 0 1 8 11z" />
               </svg>
               {signupError}
@@ -331,7 +334,7 @@ const SignupForm = ({
 
       <div className="relative flex items-center justify-center mb-8">
         <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-slate-100"></div></div>
-        <span className="relative px-4 bg-white text-xs text-slate-400">Or continue with</span>
+        <span className="relative px-4 bg-white text-xs text-slate-600">Or continue with</span>
       </div>
 
       <button type="button" onClick={onGoogleLogin} className="flex items-center justify-center gap-3 py-4 w-full bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors font-medium text-slate-700 active:scale-[0.98]">
@@ -339,7 +342,7 @@ const SignupForm = ({
         Continue with Google
       </button>
 
-      <p className="text-slate-500 text-center text-sm mt-8 hidden md:block">
+      <p className="text-slate-600 text-center text-sm mt-8 hidden md:block">
         Joined us before?{" "}
         <button onClick={() => setIsSignup(false)} className="text-slate-950 font-bold hover:underline">
           Login here
@@ -536,11 +539,12 @@ export default function LoginSignup() {
         initial={{ scale: 1 }}
         animate={{ scale: 1.05 }}
         transition={{ duration: 20, repeat: Infinity, repeatType: "mirror" }}
+        aria-hidden="true"
         className="absolute inset-0 overflow-hidden"
       >
         <img
           src={loginbg}
-          alt="Background behind the Athena Web Studio sign-in form"
+          alt=""
           width={1408}
           height={768}
           decoding="async"
@@ -570,7 +574,7 @@ export default function LoginSignup() {
             {!isSignup ? (
               <motion.div key="m-login" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }}>
                 <LoginForm {...loginProps} />
-                <p className="text-slate-500 text-center text-sm mt-8 block md:hidden">
+                <p className="text-slate-600 text-center text-sm mt-8 block md:hidden">
                   Don't have an account?{" "}
                   <button onClick={() => setIsSignup(true)} className="text-slate-950 font-bold hover:underline">Sign up here</button>
                 </p>
@@ -578,7 +582,7 @@ export default function LoginSignup() {
             ) : (
               <motion.div key="m-signup" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}>
                 <SignupForm {...signupProps} />
-                <p className="text-slate-500 text-center text-sm mt-8 block md:hidden">
+                <p className="text-slate-600 text-center text-sm mt-8 block md:hidden">
                   Joined us before?{" "}
                   <button onClick={() => setIsSignup(false)} className="text-slate-950 font-bold hover:underline">Login here</button>
                 </p>
@@ -665,7 +669,7 @@ export default function LoginSignup() {
               className="bg-white rounded-3xl p-8 w-full max-w-md shadow-2xl"
             >
               <h3 className="text-2xl font-bold text-slate-900 mb-2">Reset your password</h3>
-              <p className="text-slate-500 text-sm mb-6">Enter your email address and we'll send you a link to reset your password.</p>
+              <p className="text-slate-600 text-sm mb-6">Enter your email address and we'll send you a link to reset your password.</p>
 
               <input
                 type="email"
@@ -673,12 +677,12 @@ export default function LoginSignup() {
                 value={forgotEmail}
                 onChange={(e) => setForgotEmail(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleForgotPassword()}
-                className="w-full bg-slate-100 rounded-xl px-5 py-4 text-slate-900 placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-slate-900 transition-all mb-4"
+                className="w-full bg-slate-100 rounded-xl px-5 py-4 text-slate-900 placeholder:text-slate-600 outline-none focus:ring-2 focus:ring-slate-900 transition-all mb-4"
               />
 
               {forgotError && (
-                <p className="text-red-500 text-xs font-medium mb-4 flex items-center gap-1">
-                  <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="currentColor">
+                <p className="text-red-600 text-xs font-medium mb-4 flex items-center gap-1">
+                  <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
                     <path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zm0 3.5a.75.75 0 0 1 .75.75v3a.75.75 0 0 1-1.5 0v-3A.75.75 0 0 1 8 4.5zm0 6.5a.875.875 0 1 1 0-1.75A.875.875 0 0 1 8 11z" />
                   </svg>
                   {forgotError}
