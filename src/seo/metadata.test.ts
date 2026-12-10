@@ -242,3 +242,25 @@ describe("home Organization schema", () => {
     }
   });
 });
+
+describe("individual guide articles SEO metadata", () => {
+  const guidePages = SEO_PAGES.filter((entry) => entry.path.startsWith("/guides/"));
+
+  it("renders article og:type, post-specific og/twitter image, and canonical per guide without duplicates", () => {
+    expect(guidePages.length).toBeGreaterThanOrEqual(2);
+    for (const entry of guidePages.slice(0, 2)) {
+      const head = renderHead(entry, entry.path);
+      const expectedCanonical = `https://webstudio.lmsathena.com${entry.path}/`;
+      const expectedImage = `https://webstudio.lmsathena.com${entry.article!.image}`;
+      expect(head.match(/<title /g)).toHaveLength(1);
+      expect(head.match(/name="description"/g)).toHaveLength(1);
+      expect(head.match(/rel="canonical"/g)).toHaveLength(1);
+      expect(head.match(/property="og:url"/g)).toHaveLength(1);
+      expect(head).toContain(`content="article"`);
+      expect(head).toContain(`href="${expectedCanonical}"`);
+      expect(head).toContain(`property="og:url" data-rh="true" content="${expectedCanonical}"`);
+      expect(head).toContain(`property="og:image" data-rh="true" content="${expectedImage}"`);
+      expect(head).toContain(`name="twitter:image" data-rh="true" content="${expectedImage}"`);
+    }
+  });
+});
