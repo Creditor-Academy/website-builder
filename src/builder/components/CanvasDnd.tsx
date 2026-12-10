@@ -22,8 +22,8 @@ import { findNode, isFreePositioned } from '@/builder/tree';
 import { normalizePageSections } from '@/builder/adapter';
 import { parseDragId, resolveDropAction, type BuilderDragData, type CanvasDragData, type PaletteDragData } from '@/builder/dnd';
 import { calculateDropPosition, calculatedDropToTarget, canDrop, closestSibling, indexAlongAxis, refineElementDrop, sameCalculatedDrop, sortCanvasCollisions, type CalculatedDrop, type DropOver, type DropSource, type SiblingRect } from '@/builder/canvas/drop';
-import { clientPointInElement, overlaySpaceFromElements, parentLocalToOverlay, rectToParentLocal } from '@/builder/canvas/coordinates';
-import { computeAlignmentGuides, type AlignmentGuide, type GuideBox } from '@/builder/canvas/guides';
+import { clientPointInElement } from '@/builder/canvas/coordinates';
+import { collectSnapDomContext, snapNonOverlappingBox, type AlignmentGuide } from '@/builder/canvas/guides';
 import { defaultFreeSize, estimatedElementHeight } from '@/builder/freeMove';
 import { createElementByCatalog } from '@/builder/defaults';
 import { CanvasDndContext, type CanvasDndState } from './CanvasDndContext';
@@ -237,6 +237,9 @@ function targetContainerElement(dropTarget: { parentKind?: string; parentId?: st
   if (dropTarget.parentKind === 'section' && dropTarget.parentId) {
     return document.querySelector(`[data-canvas-node="${dropTarget.parentId}"] [data-canvas-kind="container"]`) as HTMLElement | null;
   }
+  if (dropTarget.parentKind === 'page') {
+    return document.getElementById('canvas-root');
+  }
   return null;
 }
 
@@ -252,50 +255,19 @@ function computePaletteSnap(
   const rawAt = clientPointInElement(pointer.x, pointer.y, containerEl, zoom);
   const sample = createElementByCatalog(item.catalogId || item.elementType, containerEl.dataset.canvasNode || 'box', 0);
   const size = defaultFreeSize(sample);
-  const width = parseFloat(String(size.width || 480)) || 480;
+  const width = Math.min(parseFloat(String(size.width || 480)) || 480, Math.max(120, containerEl.clientWidth - 48));
   const height = estimatedElementHeight({ ...sample, styles: { ...sample.styles, ...(size.height ? { height: size.height } : {}) } });
 
-  const siblings: GuideBox[] = Array.from(containerEl.querySelectorAll('[data-canvas-kind="element"]')).map((node) => {
-    const el = node as HTMLElement;
-    return {
-      id: el.dataset.canvasNode || '',
-      x: el.offsetLeft,
-      y: el.offsetTop,
-      width: el.offsetWidth,
-      height: el.offsetHeight,
-    };
-  });
-  const containerBox: GuideBox = {
-    id: containerEl.dataset.canvasNode || 'container',
-    x: 0,
-    y: 0,
-    width: containerEl.clientWidth,
-    height: containerEl.clientHeight,
-  };
   const pageRoot = document.getElementById('canvas-root');
   const overlayEl = pageRoot?.parentElement?.querySelector('[class*="z-50"][class*="inset-0"]') as HTMLElement | null;
-  const space = overlayEl ? overlaySpaceFromElements(containerEl, overlayEl) : null;
-  const pageBox =
-    pageRoot && space
-      ? { id: 'canvas-root', ...rectToParentLocal(pageRoot.getBoundingClientRect(), space.parent) }
-      : null;
-
-  const snapped = computeAlignmentGuides(
+  const ctx = collectSnapDomContext(containerEl, 'element', [], null, overlayEl, zoom);
+  const snapped = snapNonOverlappingBox(
     { id: 'palette-preview', x: rawAt.x, y: rawAt.y, width, height },
-    pageBox ? [...siblings, containerBox] : siblings,
-    pageBox || containerBox,
-    { snapToGrid: true, grid: 8 }
+    ctx.siblings,
+    ctx.parentBox,
+    { extraTargets: ctx.pageBox ? [ctx.pageBox] : [], grid: 8 }
   );
-  const guides = space
-    ? snapped.guides.map((guide) => ({
-        ...guide,
-        position: parentLocalToOverlay(guide.position, guide.axis, space),
-      }))
-    : snapped.guides.map((guide) => ({
-        ...guide,
-        position: guide.position * ((zoom || 100) / 100),
-      }));
-  return { at: { x: snapped.x, y: snapped.y }, guides };
+  return { at: { x: snapped.x, y: snapped.y }, guides: ctx.toOverlayGuides(snapped.guides) };
 }
 
 export function CanvasDndProvider({ children }: { children: ReactNode }) {

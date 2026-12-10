@@ -5,6 +5,7 @@ import { isLayoutSurface } from '@/builder/freeMove';
 import { normalizePageSections } from '@/builder/adapter';
 import { applyResizeDelta, boxToStylePatch, getResizeConfig, type Box, type ResizeHandle } from './resize';
 import { clientDeltaToCanvas } from './coordinates';
+import { collectSnapDomContext, snapAndClampResize } from './guides';
 import { useCanvasEngine } from './CanvasEngineContext';
 import { requestOverlayMeasure, useOverlayBox } from './useOverlayBox';
 import { growOffsetParents } from '@/builder/freeMove';
@@ -59,7 +60,7 @@ function applyLiveBox(node: HTMLElement, box: Box, free: boolean) {
 }
 
 export function CanvasResize() {
-  const { previewMode, setResizePreview, setInteracting, setGuides, liveGeometryRef } = useCanvasEngine();
+  const { previewMode, setResizePreview, setInteracting, setGuides, liveGeometryRef, overlayRef } = useCanvasEngine();
   const selectedId = useBuilderStore((state) => state.editor.selectedNodeId);
   const selectedIds = useBuilderStore((state) => state.editor.selectedNodeIds);
   const selectedKind = useBuilderStore((state) => state.editor.selectedKind);
@@ -121,7 +122,34 @@ export function CanvasResize() {
       const drag = dragRef.current;
       if (!drag) return;
       const delta = clientDeltaToCanvas(moveEvent.clientX - drag.origin.x, moveEvent.clientY - drag.origin.y, zoomPercent);
-      const next = applyResizeDelta(drag.start, drag.handle, delta, config);
+      const rawNext = applyResizeDelta(drag.start, drag.handle, delta, config);
+      const moving = document.querySelector(`[data-canvas-node="${selectedId}"]`) as HTMLElement | null;
+      const parent = moving?.offsetParent as HTMLElement | null;
+      let next = rawNext;
+      if (moving && parent && drag.free) {
+        const ctx = collectSnapDomContext(
+          parent,
+          drag.kind === 'container' ? 'container' : 'element',
+          [selectedId],
+          moving,
+          overlayRef.current,
+          zoomPercent
+        );
+        const snapped = snapAndClampResize(
+          drag.start,
+          rawNext,
+          drag.handle,
+          ctx.siblings,
+          ctx.parentBox,
+          config,
+          selectedId,
+          ctx.pageBox ? [ctx.pageBox] : []
+        );
+        next = snapped.box;
+        setGuides(ctx.toOverlayGuides(snapped.guides));
+      } else {
+        setGuides([]);
+      }
       drag.last = next;
       setResizePreview({ nodeId: selectedId, box: next });
       liveGeometryRef.current[selectedId] = {
@@ -130,7 +158,6 @@ export function CanvasResize() {
         width: next.width,
         height: next.height,
       };
-      const moving = document.querySelector(`[data-canvas-node="${selectedId}"]`) as HTMLElement | null;
       if (moving) {
         applyLiveBox(moving, next, drag.free);
         growOffsetParents(moving);
