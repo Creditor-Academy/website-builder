@@ -768,5 +768,19 @@ describe('Web Studio reported bug fixes', () => {
     const left = parseFloat(String(dropped.styles.left || 0));
     const width = parseFloat(String(dropped.styles.width || 0));
     expect(left + width).toBeLessThanOrEqual(1280);
+
+    // Copy + paste near the bottom grows the Blank Canvas section and avoids sibling overlap
+    useBuilderStore.getState().copyCanvasNode(droppedId);
+    const pastedId = useBuilderStore.getState().pasteCanvasNode();
+    expect(pastedId).toBeTruthy();
+    const afterPastePage = useBuilderStore.getState().getActivePage()!;
+    const surfaceAfterPaste = afterPastePage.sections[0].children[0];
+    const pasted = surfaceAfterPaste.children.find((c) => c.id === pastedId)!;
+    const pastedLeft = parseFloat(String(pasted.styles.left || 0));
+    const pastedTop = parseFloat(String(pasted.styles.top || 0));
+    const pastedWidth = parseFloat(String(pasted.styles.width || 0));
+    expect(pastedLeft + pastedWidth).toBeLessThanOrEqual(1280);
+    expect(pastedTop).toBeGreaterThanOrEqual(parseFloat(String(dropped.styles.top || 0)) + 20);
+    expect(parseFloat(String(afterPastePage.sections[0].styles.minHeight || 0))).toBeGreaterThanOrEqual(pastedTop);
   });
 });

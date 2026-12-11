@@ -1,7 +1,10 @@
 import { useEffect } from 'react';
 import useBuilderStore from '@/store/useBuilderStore';
 import { findNode, getFreePosition, isFreePositioned } from '@/builder/tree';
+import { estimatedElementHeight, isLayoutSurface } from '@/builder/freeMove';
 import { normalizePageSections } from '@/builder/adapter';
+import { DEVICE_WIDTHS, type CanvasElement } from '@/builder/types';
+import { collectSnapDomContext, nudgeNonOverlappingBox } from './guides';
 import { useCanvasEngine } from './CanvasEngineContext';
 
 function isTypingTarget(target: EventTarget | null) {
@@ -111,17 +114,61 @@ export function CanvasKeyboard() {
         const step = event.shiftKey ? 10 : 1;
         const dx = event.key === 'ArrowLeft' ? -step : event.key === 'ArrowRight' ? step : 0;
         const dy = event.key === 'ArrowUp' ? -step : event.key === 'ArrowDown' ? step : 0;
+        const singleFree = selectedIds.length === 1;
         const items = selectedIds.flatMap((id) => {
           if (id === 'navbar' && page.navbar) {
             const navStyles = (page.navbar.styles || {}) as { left?: string; top?: string };
             const x = parseFloat(String(navStyles.left || 0)) || 0;
             const y = parseFloat(String(navStyles.top || 0)) || 0;
-            return [{ id, position: { x: x + dx, y: y + dy } }];
+            return [{ id, position: { x: Math.max(0, x + dx), y: Math.max(0, y + dy) } }];
           }
           const found = findNode(sections, id);
           if (!found || found.node.locked || !isFreePositioned(found.node)) return [];
           const current = getFreePosition(found.node);
-          return [{ id, position: { ...current, x: current.x + dx, y: current.y + dy } }];
+          const nodeEl = document.querySelector(`[data-canvas-node="${id}"]`) as HTMLElement | null;
+          const parentEl = nodeEl?.offsetParent as HTMLElement | null;
+          const surfaceWidth =
+            parentEl?.clientWidth ||
+            (found.container && !isLayoutSurface(found.container)
+              ? parseFloat(String(found.container.styles?.width || '')) || DEVICE_WIDTHS.desktop
+              : DEVICE_WIDTHS.desktop);
+          const width = nodeEl?.offsetWidth || current.width || parseFloat(String(found.node.styles?.width || '')) || 320;
+          const height =
+            nodeEl?.offsetHeight ||
+            current.height ||
+            (found.kind === 'element' ? estimatedElementHeight(found.node as CanvasElement) : 160);
+
+          if (!singleFree) {
+            const nextX = Math.max(0, Math.min(current.x + dx, Math.max(0, surfaceWidth - width)));
+            const nextY = Math.max(0, current.y + dy);
+            return [{ id, position: { ...current, x: nextX, y: nextY } }];
+          }
+
+          const domSiblings =
+            nodeEl && parentEl
+              ? collectSnapDomContext(parentEl, found.kind, [id], nodeEl, null, 100).siblings
+              : (found.kind === 'element' && found.container
+                  ? (found.container.children || []).filter((c) => c.id !== id && isFreePositioned(c))
+                  : []
+                ).map((sib) => {
+                  const sp = getFreePosition(sib);
+                  return {
+                    id: sib.id,
+                    x: sp.x,
+                    y: sp.y,
+                    width: sp.width || parseFloat(String(sib.styles?.width || '')) || 320,
+                    height: sp.height || estimatedElementHeight(sib as CanvasElement),
+                  };
+                });
+
+          const nudged = nudgeNonOverlappingBox(
+            { id, x: current.x, y: current.y, width, height },
+            dx,
+            dy,
+            domSiblings,
+            { id: 'bounds', x: 0, y: 0, width: surfaceWidth, height: parentEl?.clientHeight || 800 }
+          );
+          return [{ id, position: { ...current, x: nudged.x, y: nudged.y } }];
         });
         if (items.length) {
           event.preventDefault();

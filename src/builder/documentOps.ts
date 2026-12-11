@@ -620,9 +620,13 @@ export function pasteClipboard(
             : [];
       const w = pos.width || parseFloat(String(loc.node.styles?.width || '')) || 320;
       const h = estimatedElementHeight(loc.node as CanvasElement);
+      const isSurface = loc.container ? isLayoutSurface(loc.container) || String(loc.container.styles?.width || '') === '100%' : true;
+      const rawW = loc.container ? parseFloat(String(loc.container.styles?.width || '')) : NaN;
+      const containerW = isSurface || !Number.isFinite(rawW) || rawW <= 0 ? DEVICE_WIDTHS.desktop : rawW;
+      const clampedX = Math.max(0, Math.min(pos.x, Math.max(0, containerW - w)));
       const origin = siblings.length
-        ? resolveNonOverlappingOrigin({ x: pos.x, y: pos.y + h + 20, width: w, height: h }, siblings)
-        : { x: pos.x + 24, y: pos.y + 24 };
+        ? resolveNonOverlappingOrigin({ x: clampedX, y: pos.y + h + 20, width: w, height: h }, siblings)
+        : { x: Math.max(0, Math.min(pos.x + 24, Math.max(0, containerW - w))), y: pos.y + 24 };
       sections = applyFreePosition({ ...page, sections }, result.selectId, device, {
         ...pos,
         x: origin.x,
@@ -633,6 +637,7 @@ export function pasteClipboard(
   }
 
   if (!newIds.length) return null;
+  sections = growSurfacesToFit(sections);
   return {
     sections,
     selectId: newIds[newIds.length - 1],
