@@ -14,7 +14,7 @@ import {
 } from '@/lib/defaultPageData';
 import { resolveStyles } from './styles';
 import { explodePrebuiltSection } from './prebuiltToCanvas';
-import { resolveNonOverlappingOrigin, resolveResponsiveContainerLayout } from './freeMove';
+import { estimatedElementHeight, resolveNonOverlappingOrigin, resolveResponsiveContainerLayout } from './freeMove';
 import { addElementToPage } from './documentOps';
 import { createButtonElement, createHeadingElement, createParagraphElement } from './defaults';
 import { computeAlignmentGuides } from './canvas/guides';
@@ -640,5 +640,133 @@ describe('Web Studio reported bug fixes', () => {
     expect(b1Box.top).toBeGreaterThanOrEqual(pBox.top + pBox.height + 12);
     expect(b1Box.width).toBeGreaterThanOrEqual(200);
     expect(b1Box.styles.whiteSpace).toBe('nowrap');
+  });
+
+  it('exits inline contenteditable mode when previewMode turns true', () => {
+    const heading = {
+      ...createHeadingElement('cnt-prev', 0),
+      id: 'h-prev',
+      content: { text: 'Editable Heading', tag: 'h1' },
+    };
+    const section = {
+      id: 'sec-prev',
+      kind: 'canvas' as const,
+      type: 'custom',
+      name: 'Hero',
+      visible: true,
+      styles: { minHeight: '240px' },
+      children: [
+        {
+          id: 'cnt-prev',
+          kind: 'container' as const,
+          parentId: 'sec-prev',
+          name: 'Surface',
+          order: 0,
+          content: {},
+          styles: { position: 'relative' as const, width: '100%' },
+          properties: { placement: 'flow', role: 'surface' },
+          visibility: { desktop: true, tablet: true, mobile: true },
+          children: [heading],
+        },
+      ],
+    };
+
+    const setEditingNodeId = vi.fn();
+    const makeEngine = (previewMode: boolean): CanvasEngineValue => ({
+      previewMode,
+      hoveredNodeId: null,
+      setHoveredNodeId: vi.fn(),
+      editingNodeId: 'h-prev',
+      setEditingNodeId,
+      viewportRef: { current: null },
+      frameRef: { current: null },
+      overlayRef: { current: null },
+      scalerRef: { current: null },
+      zoom: 100,
+      device: 'desktop',
+      resizePreview: null,
+      setResizePreview: vi.fn(),
+      guides: [],
+      setGuides: vi.fn(),
+      interacting: false,
+      setInteracting: vi.fn(),
+      liveGeometryRef: { current: {} },
+      clickSuppressRef: { current: false },
+    });
+
+    const { rerender } = render(
+      <MemoryRouter>
+        <BuilderProvider>
+          <DndContext>
+            <CanvasEngineContext.Provider value={makeEngine(false)}>
+              <CanvasRenderer pageId="p-prev" sections={[section as any]} navbar={null} footer={null} globalStyles={{}} />
+            </CanvasEngineContext.Provider>
+          </DndContext>
+        </BuilderProvider>
+      </MemoryRouter>
+    );
+    expect(document.querySelector('[contenteditable="true"]')).toBeTruthy();
+
+    rerender(
+      <MemoryRouter>
+        <BuilderProvider>
+          <DndContext>
+            <CanvasEngineContext.Provider value={makeEngine(true)}>
+              <CanvasRenderer pageId="p-prev" sections={[section as any]} navbar={null} footer={null} globalStyles={{}} />
+            </CanvasEngineContext.Provider>
+          </DndContext>
+        </BuilderProvider>
+      </MemoryRouter>
+    );
+    expect(document.querySelector('[contenteditable="true"]')).toBeNull();
+  });
+
+  it('never overlaps siblings when duplicating or dropping elements onto a Blank Canvas surface', () => {
+    const blank = getBlankPage();
+    useBuilderStore.setState({
+      websites: [
+        {
+          id: 'w-blank-ops',
+          name: 'Blank Ops',
+          status: 'Draft',
+          lastEdited: new Date().toISOString(),
+          pages: [blank as any],
+          activePageId: blank.id,
+          templateId: 'blank',
+        },
+      ],
+      activeWebsiteId: 'w-blank-ops',
+      activePageId: blank.id,
+      history: [[blank as any]],
+      historyIndex: 0,
+    });
+
+    const h1 = useBuilderStore.getState().addCanvasElement('text', 'heading');
+    expect(h1).toBeTruthy();
+    const dupId = useBuilderStore.getState().duplicateCanvasNode(h1!);
+    expect(dupId).toBeTruthy();
+
+    const pageAfter = useBuilderStore.getState().getActivePage()!;
+    const surfaceChildren = pageAfter.sections[0]?.children?.[0]?.children || [];
+    expect(surfaceChildren.length).toBe(2);
+    const [first, second] = surfaceChildren;
+    const firstTop = parseFloat(String(first.styles.top || 0));
+    const firstHeight = estimatedElementHeight(first);
+    const secondTop = parseFloat(String(second.styles.top || 0));
+    expect(secondTop).toBeGreaterThanOrEqual(firstTop + firstHeight + 16);
+
+    // Dropping near the right edge clamps inside 1280px desktop surface width
+    const droppedId = useBuilderStore.getState().addPaletteItem(
+      { source: 'palette', itemKind: 'element', elementType: 'form', catalogId: 'form', name: 'Form' },
+      { parentId: pageAfter.sections[0].children[0].id, parentKind: 'container', index: 2, edge: 'inside', accepts: ['element'] },
+      undefined,
+      { x: 1180, y: 120 }
+    );
+    expect(droppedId).toBeTruthy();
+    const afterDrop = useBuilderStore.getState().getActivePage()!.sections[0].children[0].children;
+    const dropped = afterDrop.find((c) => c.id === droppedId)!;
+    const left = parseFloat(String(dropped.styles.left || 0));
+    const width = parseFloat(String(dropped.styles.width || 0));
+    expect(left + width).toBeLessThanOrEqual(1280);
   });
 });

@@ -13,6 +13,7 @@ import MarketingNav from "@/components/landing/MarketingNav";
 import Footer from "@/pages/Footer";
 import HomeBuildFaq from "@/components/landing/HomeBuildFaq";
 import LandingCta from "@/components/landing/LandingCta";
+import TemplatesScroll from "@/components/landing/TemplatesScroll";
 import FeaturesCards from "@/components/ui/feature-shader-cards";
 import Index from "@/pages/Index";
 import Features from "@/pages/Features";
@@ -158,5 +159,20 @@ describe("Public pages accessibility (alt text, landmarks, controls, and contras
   it("ensures VerifyEmail error state renders accessible heading and status copy", () => {
     renderWithProviders(<VerifyEmail />, "/verify-email");
     expect(screen.getByRole("heading", { name: /verification failed/i })).toBeInTheDocument();
+  });
+
+  it("ensures TemplatesScroll links to /templates/ and /login instead of dead anchors or no-op buttons", () => {
+    renderWithProviders(<TemplatesScroll isDark={false} />, "/");
+    const browseLink = screen.getByRole("link", { name: /browse all 120\+ templates/i });
+    const blueprintLink = screen.getByRole("link", { name: /use active blueprint/i });
+    expect(browseLink).toHaveAttribute("href", "/templates/");
+    expect(blueprintLink).toHaveAttribute("href", "/login");
+  });
+
+  it("ensures Contact page uses consistent shared MarketingNav with Pricing and Login", () => {
+    renderWithProviders(<Contact />, "/contact/");
+    const pricingLinks = screen.getAllByRole("link", { name: "Pricing" });
+    expect(pricingLinks.some((el) => el.getAttribute("href") === "/pricing/")).toBe(true);
+    expect(screen.getByRole("link", { name: "Login" })).toHaveAttribute("href", "/login");
   });
 });

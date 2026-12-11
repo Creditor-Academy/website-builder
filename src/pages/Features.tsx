@@ -73,7 +73,7 @@ export default function FeaturesPage() {
 
       <MarketingNav isDark={isDark} setTheme={setTheme} activeItem="Features" />
 
-      <main className="w-full">
+      <main id="main-content" tabIndex={-1} className="w-full">
         {/* ================= HERO ================= */}
         <section className="relative flex min-h-[100svh] items-center justify-center overflow-hidden bg-slate-950 px-0 pb-12 pt-28 sm:pb-16 sm:pt-32">
           {/* Tilted scrolling image columns */}

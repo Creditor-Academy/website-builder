@@ -56,7 +56,7 @@ export type SeoPage = {
   /** File written under dist/ at build time. */
   file: string;
   /** Guide articles: adds BlogPosting + FAQPage JSON-LD and a three-level breadcrumb. */
-  article?: { datePublished: string; image: string; keyword: string; faq: { question: string; answer: string }[] };
+  article?: { datePublished: string; image: string; imageAlt?: string; keyword: string; faq: { question: string; answer: string }[] };
   /** Parent page for the breadcrumb, for example the guides index. */
   parent?: { name: string; path: string };
 };
@@ -224,6 +224,7 @@ export const SEO_PAGES: SeoPage[] = [
       article: {
         datePublished: guide.date,
         image: guide.image,
+        imageAlt: guide.imageAlt,
         keyword: guide.keyword,
         faq: guide.faq,
       },
@@ -479,11 +480,40 @@ export function renderFallbackBody(page: SeoPage): string {
   return `<main><h1>${escapeHtml(page.heading)}</h1><p>${escapeHtml(page.description)}</p></main>`;
 }
 
+/** Resolve Open Graph type, social image URL, and image alt text with site defaults as fallback. */
+export function resolveSocialMedia(page: SeoPage): {
+  ogType: "article" | "website";
+  ogImage: string;
+  ogImageAlt: string;
+  isDefaultOgImage: boolean;
+} {
+  if (page.article) {
+    const rawImage = page.article.image?.trim() || "";
+    const ogImage = rawImage
+      ? rawImage.startsWith("http://") || rawImage.startsWith("https://")
+        ? rawImage
+        : absoluteUrl(rawImage)
+      : OG_IMAGE_URL;
+    return {
+      ogType: "article",
+      ogImage,
+      ogImageAlt: page.article.imageAlt?.trim() || page.heading || OG_IMAGE_ALT,
+      isDefaultOgImage: ogImage === OG_IMAGE_URL,
+    };
+  }
+  return {
+    ogType: "website",
+    ogImage: OG_IMAGE_URL,
+    ogImageAlt: OG_IMAGE_ALT,
+    isDefaultOgImage: true,
+  };
+}
+
 /** Head fragment injected into each built HTML file. Tags use data-rh so Helmet replaces them. */
 export function renderHead(page: SeoPage, canonicalPath: string | null, preloadHero = false): string {
   const canonical = canonicalPath ? absoluteUrl(canonicalPath) : null;
   const json = JSON.stringify(buildJsonLd(page, canonicalPath)).replace(/</g, "\\u003c");
-  const image = OG_IMAGE_URL;
+  const { ogType, ogImage, ogImageAlt, isDefaultOgImage } = resolveSocialMedia(page);
   const lines = [
     `<title data-rh="true">${escapeHtml(page.title)}</title>`,
     `<meta name="description" data-rh="true" content="${escapeHtml(page.description)}" />`,
@@ -495,22 +525,26 @@ export function renderHead(page: SeoPage, canonicalPath: string | null, preloadH
   lines.push(
     `<meta property="og:title" data-rh="true" content="${escapeHtml(page.title)}" />`,
     `<meta property="og:description" data-rh="true" content="${escapeHtml(page.description)}" />`,
-    `<meta property="og:type" data-rh="true" content="website" />`,
+    `<meta property="og:type" data-rh="true" content="${ogType}" />`,
   );
   if (canonical) {
     lines.push(`<meta property="og:url" data-rh="true" content="${escapeHtml(canonical)}" />`);
   }
+  lines.push(`<meta property="og:image" data-rh="true" content="${escapeHtml(ogImage)}" />`);
+  if (isDefaultOgImage) {
+    lines.push(
+      `<meta property="og:image:width" data-rh="true" content="${OG_IMAGE_WIDTH}" />`,
+      `<meta property="og:image:height" data-rh="true" content="${OG_IMAGE_HEIGHT}" />`,
+    );
+  }
   lines.push(
-    `<meta property="og:image" data-rh="true" content="${image}" />`,
-    `<meta property="og:image:width" data-rh="true" content="${OG_IMAGE_WIDTH}" />`,
-    `<meta property="og:image:height" data-rh="true" content="${OG_IMAGE_HEIGHT}" />`,
-    `<meta property="og:image:alt" data-rh="true" content="${escapeHtml(OG_IMAGE_ALT)}" />`,
+    `<meta property="og:image:alt" data-rh="true" content="${escapeHtml(ogImageAlt)}" />`,
     `<meta property="og:site_name" data-rh="true" content="Athena Web Studio" />`,
     `<meta name="twitter:card" data-rh="true" content="summary_large_image" />`,
     `<meta name="twitter:title" data-rh="true" content="${escapeHtml(page.title)}" />`,
     `<meta name="twitter:description" data-rh="true" content="${escapeHtml(page.description)}" />`,
-    `<meta name="twitter:image" data-rh="true" content="${image}" />`,
-    `<meta name="twitter:image:alt" data-rh="true" content="${escapeHtml(OG_IMAGE_ALT)}" />`,
+    `<meta name="twitter:image" data-rh="true" content="${escapeHtml(ogImage)}" />`,
+    `<meta name="twitter:image:alt" data-rh="true" content="${escapeHtml(ogImageAlt)}" />`,
   );
   if (preloadHero) {
     lines.push(

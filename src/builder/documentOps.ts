@@ -33,7 +33,7 @@ import {
   validateMove,
 } from './tree';
 import { patchResponsiveStyles } from './styles';
-import type { CanvasContainer, CanvasElement, CanvasSection, DeviceId, DropTarget, ElementType, FreePosition, NodeKind } from './types';
+import { DEVICE_WIDTHS, type CanvasContainer, type CanvasElement, type CanvasSection, type DeviceId, type DropTarget, type ElementType, type FreePosition, type NodeKind } from './types';
 
 export interface CanvasClipboard {
   kind: 'section' | 'container' | 'element';
@@ -98,28 +98,26 @@ function fitPlacementInContainer(
   element: CanvasElement,
   at?: { x: number; y: number }
 ): CanvasElement {
-  const containerWidth = parseFloat(String(container.styles?.width || ''));
+  const isSurface = isLayoutSurface(container) || String(container.styles?.width || '') === '100%';
+  const rawWidth = parseFloat(String(container.styles?.width || ''));
+  const containerWidth = isSurface || !Number.isFinite(rawWidth) || rawWidth <= 0 ? DEVICE_WIDTHS.desktop : rawWidth;
   const siblings = container.children || [];
   const defaultSize = defaultFreeSize(element);
-  const elWidth = parseFloat(String(element.styles.width && element.styles.width !== '100%' ? element.styles.width : defaultSize.width || 480)) || 480;
   const elHeight = estimatedElementHeight({ ...element, styles: { ...element.styles, ...(defaultSize.height ? { height: defaultSize.height } : {}) } });
+  const pad = isSurface ? 24 : Math.min(32, Math.max(16, parseFloat(String(container.styles?.padding || '')) || 24));
+  const baseOrigin = isSurface ? { x: 64, y: 64 } : { x: pad, y: pad };
+  const defaultOrigin = nextFreeOrigin(siblings, baseOrigin);
 
-  if (isLayoutSurface(container) || !Number.isFinite(containerWidth) || containerWidth <= 0) {
-    const base = at || nextFreeOrigin(siblings);
-    const origin = resolveNonOverlappingOrigin({ x: base.x, y: base.y, width: elWidth, height: elHeight }, siblings);
-    return withFreePlacement(element, origin);
-  }
-  const pad = Math.min(32, Math.max(16, parseFloat(String(container.styles?.padding || '')) || 24));
-  const defaultOrigin = nextFreeOrigin(siblings, { x: pad, y: pad });
+  const placedWidth = parseFloat(String(element.styles.width && element.styles.width !== '100%' ? element.styles.width : defaultSize.width || ''));
+  const maxAllowedW = Math.max(120, Math.round(containerWidth - pad * 2));
+  const clampedWidth = Number.isFinite(placedWidth) ? Math.min(placedWidth, maxAllowedW) : maxAllowedW;
   const rawOrigin = at
     ? {
-        x: Math.max(pad, Math.min(Math.round(at.x), Math.max(pad, containerWidth - pad - 120))),
+        x: Math.max(pad, Math.min(Math.round(at.x), Math.max(pad, containerWidth - pad - clampedWidth))),
         y: Math.max(pad, Math.round(at.y)),
       }
     : defaultOrigin;
-  const maxWidth = Math.max(120, Math.round(containerWidth - rawOrigin.x - pad));
-  const placedWidth = parseFloat(String(element.styles.width && element.styles.width !== '100%' ? element.styles.width : defaultSize.width || ''));
-  const clampedWidth = Number.isFinite(placedWidth) ? Math.min(placedWidth, maxWidth) : maxWidth;
+
   const origin = resolveNonOverlappingOrigin({ x: rawOrigin.x, y: rawOrigin.y, width: clampedWidth, height: elHeight }, siblings);
   const placed = withFreePlacement(element, origin);
   const freePos = (placed.properties?.freePosition || {}) as FreePosition;
@@ -441,20 +439,29 @@ function offsetDuplicatedNode(sections: CanvasSection[], id: string): CanvasSect
   const found = findNode(sections, id);
   if (!found || !isFreePositioned(found.node)) return sections;
   const pos = getFreePosition(found.node);
-  const x = pos.x + DUPLICATE_OFFSET.x;
-  const y = pos.y + DUPLICATE_OFFSET.y;
+  const siblings =
+    found.kind === 'element' && found.container
+      ? (found.container.children || []).filter((child) => child.id !== id)
+      : found.kind === 'container' && found.section
+        ? (found.section.children || []).filter((child) => child.id !== id)
+        : [];
+  const width = pos.width || parseFloat(String(found.node.styles?.width || '')) || 320;
+  const height = estimatedElementHeight(found.node as CanvasElement);
+  const origin = siblings.length
+    ? resolveNonOverlappingOrigin({ x: pos.x + DUPLICATE_OFFSET.x, y: pos.y + DUPLICATE_OFFSET.y, width, height }, siblings)
+    : { x: pos.x + DUPLICATE_OFFSET.x, y: pos.y + DUPLICATE_OFFSET.y };
   return growSurfacesToFit(
     updateNodeById(sections, id, {
       styles: {
         ...found.node.styles,
         position: 'absolute',
-        left: `${Math.round(x)}px`,
-        top: `${Math.round(y)}px`,
+        left: `${Math.round(origin.x)}px`,
+        top: `${Math.round(origin.y)}px`,
       },
       properties: {
         ...found.node.properties,
         placement: 'absolute',
-        freePosition: { ...pos, x, y },
+        freePosition: { ...pos, x: origin.x, y: origin.y },
       },
     })
   );
@@ -605,10 +612,21 @@ export function pasteClipboard(
     const loc = findNode(sections, result.selectId);
     if (loc && isFreePositioned(loc.node)) {
       const pos = getFreePosition(loc.node);
+      const siblings =
+        loc.kind === 'element' && loc.container
+          ? (loc.container.children || []).filter((child) => child.id !== result.selectId)
+          : loc.kind === 'container' && loc.section
+            ? (loc.section.children || []).filter((child) => child.id !== result.selectId)
+            : [];
+      const w = pos.width || parseFloat(String(loc.node.styles?.width || '')) || 320;
+      const h = estimatedElementHeight(loc.node as CanvasElement);
+      const origin = siblings.length
+        ? resolveNonOverlappingOrigin({ x: pos.x, y: pos.y + h + 20, width: w, height: h }, siblings)
+        : { x: pos.x + 24, y: pos.y + 24 };
       sections = applyFreePosition({ ...page, sections }, result.selectId, device, {
         ...pos,
-        x: pos.x + 24,
-        y: pos.y + 24,
+        x: origin.x,
+        y: origin.y,
       });
     }
     newIds.push(result.selectId);

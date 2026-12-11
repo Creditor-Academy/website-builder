@@ -259,4 +259,34 @@ describe('TextFormattingToolbar', () => {
     const toolbarLeft = parseInt(toolbar.style.left, 10);
     expect(toolbarLeft).toBeGreaterThanOrEqual(272);
   });
+
+  it('hides immediately when previewMode switches from false to true during inline editing', () => {
+    const editable = document.createElement('h1');
+    editable.setAttribute('contenteditable', 'true');
+    editable.textContent = 'Inline editing text';
+    editable.getBoundingClientRect = () => ({
+      left: 400,
+      top: 300,
+      right: 700,
+      bottom: 350,
+      width: 300,
+      height: 50,
+      x: 400,
+      y: 300,
+      toJSON: () => {},
+    });
+    document.body.appendChild(editable);
+    editable.focus();
+
+    render(<TextFormattingToolbar />);
+    expect(document.querySelector('[data-text-toolbar]')).toBeTruthy();
+
+    act(() => {
+      useBuilderStore.setState((state) => ({
+        editor: { ...state.editor, previewMode: true },
+      }));
+    });
+
+    expect(document.querySelector('[data-text-toolbar]')).toBeNull();
+  });
 });

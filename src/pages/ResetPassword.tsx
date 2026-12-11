@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams, Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Eye, CheckCircle2 } from "lucide-react";
 import { BrandLogo } from "@/components/Common/BrandLogo";
+import { SkipToContent } from "@/components/Common/SkipToContent";
 import { resetPassword } from "../api/auth";
 
 export default function ResetPassword() {
@@ -45,7 +46,8 @@ export default function ResetPassword() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4">
+    <main id="main-content" tabIndex={-1} className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4">
+      <SkipToContent />
       <Link to="/" className="mb-10">
         <BrandLogo
           imgClassName="h-10 w-10"
@@ -63,6 +65,7 @@ export default function ResetPassword() {
             <h1 className="text-2xl font-bold text-slate-900 mb-2">Password Reset!</h1>
             <p className="text-slate-600 text-sm mb-6">Your password has been updated successfully.</p>
             <button
+              type="button"
               onClick={() => navigate("/login")}
               className="w-full bg-slate-950 hover:bg-slate-800 text-white font-medium py-4 rounded-xl transition-all"
             >
@@ -89,7 +92,7 @@ export default function ResetPassword() {
                   type="button"
                   aria-label={showPassword ? "Hide password" : "Show password"}
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-600 hover:text-slate-800"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 rounded-md text-slate-600 hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2"
                 >
                   <Eye className="w-5 h-5" aria-hidden="true" />
                 </button>
@@ -116,6 +119,7 @@ export default function ResetPassword() {
             )}
 
             <button
+              type="button"
               onClick={handleReset}
               disabled={loading}
               className="w-full bg-slate-950 hover:bg-slate-800 text-white font-medium py-4 rounded-xl transition-all mt-6 disabled:opacity-50"
@@ -130,6 +134,6 @@ export default function ResetPassword() {
           </>
         )}
       </motion.div>
-    </div>
+    </main>
   );
 }

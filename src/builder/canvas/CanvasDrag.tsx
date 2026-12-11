@@ -3,21 +3,12 @@ import useBuilderStore from '@/store/useBuilderStore';
 import { findNode, getFreePosition, isFreePositioned } from '@/builder/tree';
 import { normalizePageSections } from '@/builder/adapter';
 import { selectedIdsOf } from '@/builder/selection';
-import { clientDeltaToCanvas, overlaySpaceFromElements, parentLocalToOverlay, rectToParentLocal } from './coordinates';
-import { computeAlignmentGuides, type GuideBox } from './guides';
+import { growOffsetParents } from '@/builder/freeMove';
+import { clientDeltaToCanvas } from './coordinates';
+import { collectSnapDomContext, snapNonOverlappingBox } from './guides';
 import { useCanvasEngine } from './CanvasEngineContext';
 import { requestOverlayMeasure } from './useOverlayBox';
 import { preserveNavbarFlowSlot } from './navbarSlot';
-
-function localBox(node: HTMLElement): GuideBox {
-  return {
-    id: node.dataset.canvasNode || '',
-    x: node.offsetLeft,
-    y: node.offsetTop,
-    width: node.offsetWidth,
-    height: node.offsetHeight,
-  };
-}
 
 export function useFreePositionDrag(nodeId: string, enabled: boolean, options?: { group?: boolean }) {
   const { setGuides, setInteracting, zoom, liveGeometryRef, overlayRef } = useCanvasEngine();
@@ -96,45 +87,34 @@ export function useFreePositionDrag(nodeId: string, enabled: boolean, options?: 
       const parent = moving?.offsetParent as HTMLElement | null;
       if (moving && parent) {
         const nodeKind = moving.dataset.canvasKind || 'element';
-        const siblings: GuideBox[] = Array.from(parent.querySelectorAll(`[data-canvas-kind="${nodeKind}"]`))
-          .filter((child) => {
-            const el = child as HTMLElement;
-            return !origin.items.some((entry) => entry.id === el.dataset.canvasNode) && !moving.contains(el) && !el.contains(moving);
-          })
-          .map((child) => localBox(child as HTMLElement));
-        const parentBox: GuideBox = {
-          id: parent.dataset.canvasNode || 'parent',
-          x: 0,
-          y: 0,
-          width: parent.clientWidth,
-          height: parent.clientHeight,
-        };
-        const overlay = overlayRef.current;
-        const pageRoot = document.getElementById('canvas-root');
-        const space = overlay ? overlaySpaceFromElements(parent, overlay) : null;
-        const pageBox =
-          pageRoot && space
-            ? { id: 'canvas-root', ...rectToParentLocal(pageRoot.getBoundingClientRect(), space.parent) }
-            : null;
-        const snapped = computeAlignmentGuides(
-          { id: primary.id, x: primary.startX + delta.x, y: primary.startY + delta.y, width: moving.offsetWidth, height: moving.offsetHeight },
-          pageBox ? [...siblings, parentBox] : siblings,
-          pageBox || parentBox,
-          { snapToGrid: true, grid: 8 }
+        const ctx = collectSnapDomContext(
+          parent,
+          nodeKind,
+          origin.items.map((entry) => entry.id),
+          moving,
+          overlayRef.current,
+          zoom
+        );
+        const snapped = snapNonOverlappingBox(
+          {
+            id: primary.id,
+            x: primary.startX + delta.x,
+            y: primary.startY + delta.y,
+            width: moving.offsetWidth,
+            height: moving.offsetHeight,
+          },
+          origin.items.length === 1 ? ctx.siblings : [],
+          ctx.parentBox,
+          {
+            extraTargets: origin.items.length > 1
+              ? (ctx.pageBox ? [...ctx.siblings, ctx.pageBox] : ctx.siblings)
+              : (ctx.pageBox ? [ctx.pageBox] : []),
+            grid: 8,
+          }
         );
         deltaX = snapped.x - primary.startX;
         deltaY = snapped.y - primary.startY;
-        if (space) {
-          setGuides(
-            snapped.guides.map((guide) => ({
-              ...guide,
-              position: parentLocalToOverlay(guide.position, guide.axis, space),
-            }))
-          );
-        } else {
-          const factor = (zoom || 100) / 100;
-          setGuides(snapped.guides.map((guide) => ({ ...guide, position: guide.position * factor })));
-        }
+        setGuides(ctx.toOverlayGuides(snapped.guides));
       }
 
       const nextItems = origin.items.map((item) => ({ id: item.id, x: item.startX + deltaX, y: item.startY + deltaY }));
@@ -147,6 +127,7 @@ export function useFreePositionDrag(nodeId: string, enabled: boolean, options?: 
         node.style.position = 'absolute';
         node.style.left = `${Math.round(item.x)}px`;
         node.style.top = `${Math.round(item.y)}px`;
+        growOffsetParents(node);
       }
       requestOverlayMeasure();
     };

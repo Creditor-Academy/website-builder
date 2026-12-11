@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { internalPath } from '@/seo/metadata';
 
 const TOTAL_CARDS = 6;
 const AUTO_PLAY_DELAY = 3600;
@@ -17,6 +19,7 @@ export default function TemplateShowcaseSection({ isDark = false }: { isDark?: b
   const currentXRef = useRef(0);
   const hasMovedRef = useRef(false);
   const stageRef = useRef<HTMLDivElement | null>(null);
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   // Responsive window resize listener
   useEffect(() => {
@@ -47,26 +50,44 @@ export default function TemplateShowcaseSection({ isDark = false }: { isDark?: b
     }
   }, []);
 
-  // Keyboard Navigation
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowLeft') {
-        prevSlide();
-        startAutoPlay();
-      } else if (e.key === 'ArrowRight') {
-        nextSlide();
-        startAutoPlay();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [nextSlide, prevSlide, startAutoPlay]);
-
   // Autoplay setup
   useEffect(() => {
     startAutoPlay();
     return () => stopAutoPlay();
   }, [startAutoPlay, stopAutoPlay]);
+
+  const handleStageKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      prevSlide();
+      stopAutoPlay();
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      nextSlide();
+      stopAutoPlay();
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      setActiveIndex(0);
+      stopAutoPlay();
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      setActiveIndex(TOTAL_CARDS - 1);
+      stopAutoPlay();
+    }
+  };
+
+  const handleTabKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, idx: number) => {
+    let targetIdx: number | null = null;
+    if (e.key === 'ArrowRight') targetIdx = (idx + 1) % TOTAL_CARDS;
+    else if (e.key === 'ArrowLeft') targetIdx = (idx - 1 + TOTAL_CARDS) % TOTAL_CARDS;
+    else if (e.key === 'Home') targetIdx = 0;
+    else if (e.key === 'End') targetIdx = TOTAL_CARDS - 1;
+    if (targetIdx === null) return;
+    e.preventDefault();
+    setActiveIndex(targetIdx);
+    stopAutoPlay();
+    tabRefs.current[targetIdx]?.focus();
+  };
 
   // Drag & Swipe Handlers
   const handleDragStart = (clientX: number) => {
@@ -395,8 +416,19 @@ export default function TemplateShowcaseSection({ isDark = false }: { isDark?: b
             {/* BEGIN: 3D Coverflow Deck Stage */}
             <div
               ref={stageRef}
-              className="perspective-stage relative w-full max-w-full select-none overflow-hidden pb-6 pt-2 sm:pb-8 sm:pt-4"
+              role="region"
+              aria-roledescription="carousel"
+              aria-label="Template showcase (use Left and Right arrow keys to change slide)"
+              tabIndex={0}
+              className="perspective-stage relative w-full max-w-full select-none overflow-hidden rounded-2xl pb-6 pt-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 sm:pb-8 sm:pt-4"
               id="carousel-stage"
+              onKeyDown={handleStageKeyDown}
+              onFocusCapture={stopAutoPlay}
+              onBlurCapture={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                  startAutoPlay();
+                }
+              }}
               onMouseEnter={stopAutoPlay}
               onMouseLeave={() => {
                 if (!isDraggingRef.current) startAutoPlay();
@@ -810,10 +842,15 @@ export default function TemplateShowcaseSection({ isDark = false }: { isDark?: b
                 {Array.from({ length: TOTAL_CARDS }).map((_, idx) => (
                   <button
                     key={idx}
+                    ref={(el) => {
+                      tabRefs.current[idx] = el;
+                    }}
                     role="tab"
+                    tabIndex={idx === activeIndex ? 0 : -1}
                     aria-selected={idx === activeIndex}
                     aria-label={`Go to slide ${idx + 1}${idx === activeIndex ? ' (active)' : ''}`}
                     className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full"
+                    onKeyDown={(e) => handleTabKeyDown(e, idx)}
                     onClick={() => {
                       setActiveIndex(idx);
                       startAutoPlay();
@@ -833,19 +870,19 @@ export default function TemplateShowcaseSection({ isDark = false }: { isDark?: b
                 ))}
               </div>
               <div className="flex w-full flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-end sm:gap-4">
-                <a
+                <Link
                   className={cn("group inline-flex min-h-11 items-center justify-center gap-1.5 px-3 py-2 text-center text-xs font-semibold transition-colors sm:justify-start sm:text-left sm:text-sm", isDark ? "text-slate-300 hover:text-indigo-400" : "text-slate-700 hover:text-indigo-600")}
-                  href="#templates-library"
+                  to={internalPath('/templates')}
                 >
                   Browse All 120+ Templates{' '}
-                  <span className="transition-transform group-hover:translate-x-1">→</span>
-                </a>
-                <button
-                  className="inline-flex min-h-11 items-center justify-center rounded-xl bg-slate-900 px-5 py-2.5 text-xs font-semibold text-white shadow-sm transition-all duration-200 hover:scale-[1.02] hover:bg-indigo-600 active:scale-[0.98] sm:text-sm"
-                  type="button"
+                  <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">→</span>
+                </Link>
+                <Link
+                  className="inline-flex min-h-11 items-center justify-center rounded-xl bg-slate-900 px-5 py-2.5 text-xs font-semibold text-white shadow-sm transition-all duration-200 hover:scale-[1.02] hover:bg-indigo-600 active:scale-[0.98] dark:border dark:border-slate-700 sm:text-sm"
+                  to="/login"
                 >
                   Use Active Blueprint
-                </button>
+                </Link>
               </div>
             </div>
             {/* END: Carousel Navigation Indicators */}

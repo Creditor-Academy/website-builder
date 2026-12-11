@@ -472,10 +472,12 @@ export const CanvasElementView = memo(function CanvasElementView({
       }
       return <Tag style={css} dangerouslySetInnerHTML={{ __html: sanitizeHTML(html) }} />;
     }
-    case 'image':
+    case 'image': {
+      const rawSrc = String(element.content.src || '');
+      const imgSrc = rawSrc.includes('photo-1522542550221-31fd8575f44a') ? '/assets/monitor.webp' : rawSrc;
       return (
         <img
-          src={String(element.content.src || '')}
+          src={imgSrc}
           alt={String(element.content.alt || '')}
           draggable={false}
           loading="lazy"
@@ -484,6 +486,7 @@ export const CanvasElementView = memo(function CanvasElementView({
           className="block h-full w-full max-w-full object-cover"
         />
       );
+    }
     case 'button':
       return (
         <a

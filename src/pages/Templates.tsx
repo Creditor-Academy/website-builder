@@ -115,7 +115,7 @@ const Templates = () => {
     >
       <MarketingNav isDark={isDark} setTheme={setTheme} activeItem="Templates" />
 
-      <main className="w-full">
+      <main id="main-content" tabIndex={-1} className="w-full">
       {/* ================= HERO SECTION ================= */}
       <section className="relative flex min-h-[70svh] items-center justify-center overflow-hidden bg-slate-950 pb-16 pt-28 sm:min-h-[75svh] sm:pb-20 sm:pt-32">
         <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden>
@@ -125,7 +125,7 @@ const Templates = () => {
             width={640}
             height={640}
             decoding="async"
-            fetchPriority="high"
+            {...({ fetchpriority: "high" } as React.ImgHTMLAttributes<HTMLImageElement>)}
             className="h-full w-full object-cover opacity-35"
           />
           <motion.div
@@ -182,6 +182,7 @@ const Templates = () => {
               <button
                 key={cat}
                 type="button"
+                aria-pressed={selectedCategory === cat}
                 onClick={() => setSelectedCategory(cat)}
                 className={cn(
                   "min-h-11 rounded-full px-5 py-2.5 text-sm font-semibold transition-all active:scale-95 sm:px-6",
@@ -232,11 +233,11 @@ const Templates = () => {
                       decoding="async"
                       className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover/card:scale-105"
                     />
-                    <div className="absolute inset-0 flex items-center justify-center bg-[#0F172A]/0 opacity-0 backdrop-blur-0 transition-all duration-500 group-hover/card:bg-[#0F172A]/40 group-hover/card:opacity-100 group-hover/card:backdrop-blur-sm">
+                    <div className="absolute inset-0 flex items-center justify-center bg-[#0F172A]/0 opacity-0 backdrop-blur-0 transition-all duration-500 group-hover/card:bg-[#0F172A]/40 group-hover/card:opacity-100 group-hover/card:backdrop-blur-sm group-focus-within/card:bg-[#0F172A]/40 group-focus-within/card:opacity-100 group-focus-within/card:backdrop-blur-sm">
                       <button
                         type="button"
                         onClick={() => navigate("/login")}
-                        className="translate-y-3 rounded-full bg-white px-6 py-3 text-sm font-semibold text-[#0F172A] shadow-xl transition-all duration-500 hover:bg-slate-100 group-hover/card:translate-y-0"
+                        className="translate-y-3 rounded-full bg-white px-6 py-3 text-sm font-semibold text-[#0F172A] shadow-xl transition-all duration-500 hover:bg-slate-100 group-hover/card:translate-y-0 group-focus-within/card:translate-y-0"
                       >
                         Start with This
                       </button>

@@ -83,6 +83,12 @@ function CE({ as: Tag = 'span' as any, value, onSave, isEditing, style, classNam
   );
 }
 
+const BROKEN_MOBILE_APP_URL = 'photo-1522542550221-31fd8575f44a';
+function resolveGalleryImageUrl(url?: string) {
+  if (!url) return '';
+  return url.includes(BROKEN_MOBILE_APP_URL) ? '/assets/monitor.webp' : url;
+}
+
 const ACCENTS = ['#E11D48', '#0891B2', '#059669', '#7C3AED', '#D97706', '#0F766E'];
 
 // ── Shared overlay for grid/masonry items ─────────────────────────────────
@@ -174,7 +180,7 @@ function GridVariant({ images, content, isEditing, onContentChange }: any) {
             }}
           >
             <img
-              src={image.url}
+              src={resolveGalleryImageUrl(image.url)}
               alt={image.title || `Gallery image ${index + 1}`}
               className="gl-item-img"
               style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
@@ -210,7 +216,7 @@ function MasonryVariant({ images, content, isEditing, onContentChange }: any) {
           }}
         >
           <img
-            src={image.url}
+            src={resolveGalleryImageUrl(image.url)}
             alt={image.title || `Gallery image ${index + 1}`}
             className="gl-item-img"
             style={{ width: '100%', height: 'auto', display: 'block', objectFit: 'cover' }}
@@ -275,7 +281,7 @@ function CarouselVariant({ images, content, isEditing, onContentChange }: any) {
               {/* image */}
               <div style={{ height: 220, overflow: 'hidden', position: 'relative' }}>
                 <img
-                  src={image.url} alt={image.title}
+                  src={resolveGalleryImageUrl(image.url)} alt={image.title}
                   className="gl-car-img"
                   style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
                 />

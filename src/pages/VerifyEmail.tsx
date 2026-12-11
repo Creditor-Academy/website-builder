@@ -3,6 +3,7 @@ import { useSearchParams, Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { CheckCircle2, XCircle } from "lucide-react";
 import { BrandLogo } from "@/components/Common/BrandLogo";
+import { SkipToContent } from "@/components/Common/SkipToContent";
 import Loading from "@/components/Common/LoadingUI";
 import { verifyEmail } from "../api/auth";
 
@@ -38,7 +39,8 @@ export default function VerifyEmail() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4">
+    <main id="main-content" tabIndex={-1} className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4">
+      <SkipToContent />
       <Link to="/" className="mb-10">
         <BrandLogo
           imgClassName="h-10 w-10"
@@ -78,6 +80,6 @@ export default function VerifyEmail() {
           </div>
         )}
       </motion.div>
-    </div>
+    </main>
   );
 }

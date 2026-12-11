@@ -178,7 +178,7 @@ const Resources = () => {
     >
       <MarketingNav isDark={isDark} setTheme={setTheme} activeItem="Resources" />
 
-      <main className="w-full">
+      <main id="main-content" tabIndex={-1} className="w-full">
       {/* ================= HERO SECTION ================= */}
       <section className="relative flex min-h-[70svh] items-center justify-center overflow-hidden bg-slate-950 pb-16 pt-28 sm:min-h-[75svh] sm:pb-20 sm:pt-32">
         <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden>
@@ -187,7 +187,7 @@ const Resources = () => {
             alt=""
             width={1024}
             height={1024}
-            fetchPriority="high"
+            {...({ fetchpriority: "high" } as React.ImgHTMLAttributes<HTMLImageElement>)}
             decoding="async"
             className="h-full w-full object-cover opacity-40 brightness-[0.55]"
           />
