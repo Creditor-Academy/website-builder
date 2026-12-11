@@ -6,12 +6,12 @@ import { findNode, getFreePosition, isFreePositioned } from '@/builder/tree';
 import { isLayoutSurface } from '@/builder/freeMove';
 import { normalizePageSections } from '@/builder/adapter';
 import { unionRects } from '@/builder/selection';
+import { DEVICE_WIDTHS } from '@/builder/types';
+import { alignBoxesNonOverlapping, collectSnapDomContext, type AlignMode } from './guides';
 import { useCanvasEngine } from './CanvasEngineContext';
 import { useOverlayBox, useOverlayBoxes } from './useOverlayBox';
 import { navbarLinkId } from './CanvasNavbar';
 import { toolbarPosition } from './toolbar';
-
-type AlignMode = 'left' | 'center' | 'right' | 'top' | 'middle' | 'bottom';
 
 function alignSelected(ids: string[], mode: AlignMode) {
   const page = useBuilderStore.getState().getActivePage();
@@ -24,25 +24,24 @@ function alignSelected(ids: string[], mode: AlignMode) {
     return [{ id, x: node.offsetLeft, y: node.offsetTop, width: node.offsetWidth, height: node.offsetHeight }];
   });
   if (boxes.length < 2) return;
-  const minX = Math.min(...boxes.map((box) => box.x));
-  const maxRight = Math.max(...boxes.map((box) => box.x + box.width));
-  const minY = Math.min(...boxes.map((box) => box.y));
-  const maxBottom = Math.max(...boxes.map((box) => box.y + box.height));
-  const centerX = (minX + maxRight) / 2;
-  const middleY = (minY + maxBottom) / 2;
+
+  const firstNode = document.querySelector(`[data-canvas-node="${boxes[0].id}"]`) as HTMLElement | null;
+  const parent = firstNode?.offsetParent as HTMLElement | null;
+  const firstFound = findNode(sections, boxes[0].id);
+  const ctx =
+    parent && firstFound
+      ? collectSnapDomContext(parent, firstFound.kind, ids, firstNode, null, 100)
+      : {
+          siblings: [],
+          parentBox: { id: 'bounds', x: 0, y: 0, width: DEVICE_WIDTHS.desktop, height: 800 },
+        };
+
+  const aligned = alignBoxesNonOverlapping(boxes, mode, ctx.siblings, ctx.parentBox);
   useBuilderStore.getState().updateFreePositions(
-    boxes.map((box) => {
-      const found = findNode(sections, box.id);
-      const current = found ? getFreePosition(found.node) : { x: box.x, y: box.y };
-      let x = box.x;
-      let y = box.y;
-      if (mode === 'left') x = minX;
-      if (mode === 'center') x = centerX - box.width / 2;
-      if (mode === 'right') x = maxRight - box.width;
-      if (mode === 'top') y = minY;
-      if (mode === 'middle') y = middleY - box.height / 2;
-      if (mode === 'bottom') y = maxBottom - box.height;
-      return { id: box.id, position: { ...current, x, y } };
+    aligned.map((item) => {
+      const found = findNode(sections, item.id);
+      const current = found ? getFreePosition(found.node) : { x: item.x, y: item.y };
+      return { id: item.id, position: { ...current, x: item.x, y: item.y } };
     })
   );
 }

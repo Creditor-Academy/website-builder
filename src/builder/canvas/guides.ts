@@ -16,7 +16,9 @@ export interface AlignmentGuide {
 }
 
 const SNAP_THRESHOLD = 8;
-const COLLISION_GAP = 12;
+export const COLLISION_GAP = 12;
+
+export type AlignMode = 'left' | 'center' | 'right' | 'top' | 'middle' | 'bottom';
 
 export function snapValue(value: number, targets: number[], threshold = SNAP_THRESHOLD): { value: number; snapped: number | null } {
   let best: number | null = null;
@@ -345,6 +347,140 @@ export function snapAndClampResize(
     box: { x: Math.round(x), y: Math.round(y), width: Math.round(width), height: Math.round(height) },
     guides,
   };
+}
+
+/**
+ * Nudges a free-positioned box by `(dx, dy)` while staying within container bounds
+ * and never overlapping sibling elements.
+ */
+export function nudgeNonOverlappingBox(
+  moving: GuideBox,
+  dx: number,
+  dy: number,
+  siblings: GuideBox[],
+  bounds: GuideBox,
+  gap = COLLISION_GAP
+): { x: number; y: number } {
+  const blockers = siblings.filter((b) => b.id !== moving.id && b.width > 0 && b.height > 0);
+  const clampedX = Math.round(clampToHorizontalBounds(moving.x + dx, moving.width, bounds.width));
+  const clampedY = Math.round(Math.max(0, moving.y + dy));
+
+  const collidesAt = (x: number, y: number) =>
+    blockers.find((b) => boxesOverlap({ x, y, width: moving.width, height: moving.height }, b, gap));
+
+  const collider = collidesAt(clampedX, clampedY);
+  if (!collider) {
+    return { x: clampedX, y: clampedY };
+  }
+
+  // Try stopping flush against the collider edge on a larger shift (e.g. Shift+Arrow 10px step),
+  // or jumping past the collider along the pressed direction when clear.
+  const candidates: Array<{ x: number; y: number }> = [];
+  if (dx > 0) {
+    candidates.push(
+      { x: Math.round(clampToHorizontalBounds(collider.x - moving.width - gap, moving.width, bounds.width)), y: clampedY },
+      { x: Math.round(clampToHorizontalBounds(collider.x + collider.width + gap, moving.width, bounds.width)), y: clampedY }
+    );
+  } else if (dx < 0) {
+    candidates.push(
+      { x: Math.round(clampToHorizontalBounds(collider.x + collider.width + gap, moving.width, bounds.width)), y: clampedY },
+      { x: Math.round(clampToHorizontalBounds(collider.x - moving.width - gap, moving.width, bounds.width)), y: clampedY }
+    );
+  }
+  if (dy > 0) {
+    candidates.push(
+      { x: clampedX, y: Math.round(Math.max(0, collider.y - moving.height - gap)) },
+      { x: clampedX, y: Math.round(Math.max(0, collider.y + collider.height + gap)) }
+    );
+  } else if (dy < 0) {
+    candidates.push(
+      { x: clampedX, y: Math.round(Math.max(0, collider.y + collider.height + gap)) },
+      { x: clampedX, y: Math.round(Math.max(0, collider.y - moving.height - gap)) }
+    );
+  }
+
+  for (const cand of candidates) {
+    if (!collidesAt(cand.x, cand.y)) {
+      return cand;
+    }
+  }
+
+  return {
+    x: Math.round(clampToHorizontalBounds(moving.x, moving.width, bounds.width)),
+    y: Math.round(Math.max(0, moving.y)),
+  };
+}
+
+/**
+ * Aligns multi-selected boxes along an axis while keeping all aligned elements inside bounds
+ * and pushing cross-axis positions apart so aligned elements never stack on top of each other.
+ */
+export function alignBoxesNonOverlapping(
+  boxes: GuideBox[],
+  mode: AlignMode,
+  siblings: GuideBox[],
+  bounds: GuideBox,
+  gap = COLLISION_GAP
+): Array<{ id: string; x: number; y: number }> {
+  if (boxes.length < 2) {
+    return boxes.map((b) => ({ id: b.id, x: b.x, y: b.y }));
+  }
+
+  const minX = Math.min(...boxes.map((b) => b.x));
+  const maxRight = Math.max(...boxes.map((b) => b.x + b.width));
+  const minY = Math.min(...boxes.map((b) => b.y));
+  const maxBottom = Math.max(...boxes.map((b) => b.y + b.height));
+  const centerX = (minX + maxRight) / 2;
+  const middleY = (minY + maxBottom) / 2;
+
+  const isHorizontalAlign = mode === 'left' || mode === 'center' || mode === 'right';
+  const sorted = [...boxes].sort((a, b) =>
+    isHorizontalAlign ? a.y - b.y || a.x - b.x : a.x - b.x || a.y - b.y
+  );
+
+  const selectedIds = new Set(boxes.map((b) => b.id));
+  const placed: GuideBox[] = siblings.filter((b) => !selectedIds.has(b.id) && b.width > 0 && b.height > 0);
+  const results = new Map<string, { id: string; x: number; y: number }>();
+
+  for (const box of sorted) {
+    let x = box.x;
+    let y = box.y;
+    if (mode === 'left') x = minX;
+    if (mode === 'center') x = centerX - box.width / 2;
+    if (mode === 'right') x = maxRight - box.width;
+    if (mode === 'top') y = minY;
+    if (mode === 'middle') y = middleY - box.height / 2;
+    if (mode === 'bottom') y = maxBottom - box.height;
+
+    x = clampToHorizontalBounds(x, box.width, bounds.width);
+    y = Math.max(0, y);
+
+    for (let pass = 0; pass < 32; pass++) {
+      const collider = placed.find((other) =>
+        boxesOverlap({ x, y, width: box.width, height: box.height }, other, gap)
+      );
+      if (!collider) break;
+
+      if (isHorizontalAlign) {
+        y = collider.y + collider.height + gap;
+      } else {
+        const pushRight = collider.x + collider.width + gap;
+        if (bounds.width <= 0 || pushRight + box.width <= bounds.width) {
+          x = pushRight;
+        } else {
+          // If out of horizontal room, step down cleanly below the colliding row
+          y = collider.y + collider.height + gap;
+        }
+      }
+    }
+
+    const finalX = Math.round(clampToHorizontalBounds(x, box.width, bounds.width));
+    const finalY = Math.round(Math.max(0, y));
+    placed.push({ id: box.id, x: finalX, y: finalY, width: box.width, height: box.height });
+    results.set(box.id, { id: box.id, x: finalX, y: finalY });
+  }
+
+  return boxes.map((b) => results.get(b.id) || { id: b.id, x: b.x, y: b.y });
 }
 
 export interface SnapDomContext {

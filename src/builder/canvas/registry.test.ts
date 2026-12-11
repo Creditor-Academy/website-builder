@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { ELEMENT_REGISTRY, getElementDefinition, nodeAcceptsChild } from './registry';
-import { boxesOverlap, computeAlignmentGuides, snapAndClampResize, snapNonOverlappingBox, snapToGrid } from './guides';
+import {
+  alignBoxesNonOverlapping,
+  boxesOverlap,
+  computeAlignmentGuides,
+  nudgeNonOverlappingBox,
+  snapAndClampResize,
+  snapNonOverlappingBox,
+  snapToGrid,
+} from './guides';
 
 describe('element registry', () => {
   it('defines core elements and parent rules', () => {
@@ -57,5 +65,64 @@ describe('alignment guides', () => {
     );
     expect(res.box.x + res.box.width).toBeLessThan(sibling.x);
     expect(boxesOverlap(res.box, sibling)).toBe(false);
+  });
+
+  it('prevents keyboard arrow nudging from leaving bounds or overlapping siblings', () => {
+    const sibling = { id: 'b', x: 300, y: 64, width: 200, height: 100 };
+    const bounds = { id: 'page', x: 0, y: 0, width: 1280, height: 800 };
+    const nudgedLeft = nudgeNonOverlappingBox(
+      { id: 'a', x: 4, y: 8, width: 120, height: 48 },
+      -10,
+      -20,
+      [],
+      bounds
+    );
+    expect(nudgedLeft).toEqual({ x: 0, y: 0 });
+
+    const nudgedRight = nudgeNonOverlappingBox(
+      { id: 'a', x: 180, y: 64, width: 100, height: 80 },
+      40,
+      0,
+      [sibling],
+      bounds
+    );
+    expect(boxesOverlap({ x: nudgedRight.x, y: nudgedRight.y, width: 100, height: 80 }, sibling, 4)).toBe(false);
+  });
+
+  it('aligns multiple selected boxes without stacking them on top of each other', () => {
+    const bounds = { id: 'page', x: 0, y: 0, width: 1280, height: 800 };
+    const alignedLeft = alignBoxesNonOverlapping(
+      [
+        { id: 'a', x: 64, y: 100, width: 200, height: 60 },
+        { id: 'b', x: 340, y: 100, width: 200, height: 60 },
+      ],
+      'left',
+      [],
+      bounds
+    );
+    const first = { ...alignedLeft[0], width: 200, height: 60 };
+    const second = { ...alignedLeft[1], width: 200, height: 60 };
+    expect(first.x).toBe(64);
+    expect(second.x).toBe(64);
+    expect(boxesOverlap(first, second, 4)).toBe(false);
+
+    const alignedTop = alignBoxesNonOverlapping(
+      [
+        { id: 'c', x: 64, y: 80, width: 180, height: 60 },
+        { id: 'd', x: 64, y: 220, width: 180, height: 60 },
+      ],
+      'top',
+      [],
+      bounds
+    );
+    expect(alignedTop[0].y).toBe(80);
+    expect(alignedTop[1].y).toBe(80);
+    expect(
+      boxesOverlap(
+        { ...alignedTop[0], width: 180, height: 60 },
+        { ...alignedTop[1], width: 180, height: 60 },
+        4
+      )
+    ).toBe(false);
   });
 });
