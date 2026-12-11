@@ -559,7 +559,10 @@ export function renderSitemap(pages: SeoPage[] = indexablePages()): string {
   const urls = pages
     .map((entry) => {
       const freq = entry.path === "/" ? "weekly" : "monthly";
-      return `  <url>\n    <loc>${absoluteUrl(entry.path)}</loc>\n    <changefreq>${freq}</changefreq>\n  </url>`;
+      const lastmod = entry.article?.datePublished
+        ? `\n    <lastmod>${escapeHtml(entry.article.datePublished)}</lastmod>`
+        : "";
+      return `  <url>\n    <loc>${absoluteUrl(entry.path)}</loc>${lastmod}\n    <changefreq>${freq}</changefreq>\n  </url>`;
     })
     .join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;

@@ -4,7 +4,7 @@ import path from "path";
 import fs from "node:fs";
 import { componentTagger } from "lovable-tagger";
 import { renderGtmBody, renderGtmHead } from "./src/seo/gtm";
-import { APP_SHELL, NOT_FOUND_PAGE, SEO_PAGES, renderFallbackBody, renderHead, renderSitemap } from "./src/seo/metadata";
+import { APP_SHELL, NOT_FOUND_PAGE, SEO_PAGES, renderFallbackBody, renderHead, renderSitemap, resolveSocialMedia } from "./src/seo/metadata";
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
@@ -130,6 +130,7 @@ function prerenderSeoPlugin(): Plugin {
             path: page.path,
             file: page.file,
             title: page.title,
+            ogImage: resolveSocialMedia(page).ogImage,
           })),
           notFound: {
             path: "/seo-audit-missing-page",
