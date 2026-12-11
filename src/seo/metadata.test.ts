@@ -166,7 +166,10 @@ describe("Web Studio guides", () => {
   it("lists the guides in the sitemap", () => {
     const xml = renderSitemap();
     expect(xml).toContain("https://webstudio.lmsathena.com/guides/");
-    for (const entry of guidePages) expect(xml).toContain(`https://webstudio.lmsathena.com${entry.path}/`);
+    for (const entry of guidePages) {
+      expect(xml).toContain(`https://webstudio.lmsathena.com${entry.path}/`);
+      expect(xml).toContain(`<lastmod>${entry.article!.datePublished}</lastmod>`);
+    }
   });
 
   it("puts the FAQ on the home page JSON-LD", () => {

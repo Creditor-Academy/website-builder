@@ -287,8 +287,9 @@ async function verify(gtmId) {
       gtmId,
       minWords: entry.path.startsWith("/guides/") ? 400 : marketing.has(entry.path) || entry.path === "/guides" ? 80 : 12,
     });
-    if (!html.includes("https://webstudio.lmsathena.com/og/web-studio-home.jpg")) {
-      throw new Error(`${entry.path} is missing the web-studio-home.jpg social image`);
+    const expectedSocialImage = entry.ogImage || "https://webstudio.lmsathena.com/og/web-studio-home.jpg";
+    if (!html.includes(expectedSocialImage)) {
+      throw new Error(`${entry.path} is missing the ${expectedSocialImage} social image`);
     }
     for (const slug of slashPages) {
       // The quote must follow the path. href="/features/" is the canonical form
