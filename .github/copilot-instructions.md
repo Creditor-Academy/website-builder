@@ -36,7 +36,7 @@ Athena Web Studio (Website Builder): multi-tenant no-code website builder, one o
 Read these before any task, and build only what they and the sprint task describe:
 - `docs/product/vision.md`: why this product exists and where it fits
 - `docs/product/features.md`: feature status, scope and what is missing
-- `docs/product/setup.md`: setup and the coding → QA → PR → merge workflow
+- `docs/product/setup.md`: local setup (install, env var names, run, test) and the coding → QA → PR → merge workflow
 - `docs/product/overview.md`: repo map, Sprint 4 tasks and owners, do-nots
 
 If a request conflicts with these docs or the sprint, stop and ask the Team Lead or PM.

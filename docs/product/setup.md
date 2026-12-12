@@ -2,7 +2,44 @@
 
 > Summarised from the product owner's project documents (Dec 2026). Public repo: only non-sensitive product information is included. If code and this doc disagree, ask the PM.
 
-> Local setup commands: see README and the Quick Start section of `AGENTS.md`.
+## Local setup
+
+> Derived from the repo's own files (README, package.json, lockfiles, env example, config, CI). Env vars are listed by NAME only: never commit values or paste them into prompts. "(verify)" = inferred, not confirmed by running it.
+
+**Stack:** React 18 + TypeScript + Vite 5 (SWC), Tailwind 3, shadcn/ui, Zustand, Vitest.
+
+**Prerequisites:** Node.js 18+ and npm 9+ (README); build verified on Node 24.
+
+**Clone and install**
+```bash
+git clone https://github.com/Creditor-Academy/website-builder.git && cd website-builder
+npm ci
+cp .env.example .env.local
+```
+
+**Environment variables (names only)**
+- `VITE_API_BASE_URL`: base URL of the Web Studio backend API, e.g. http://localhost:5000/api/v1. **If unset the app falls back to a built-in default API**, so set it for local work
+- `VITE_SITE_HOST`: host used for generated sites
+- `PEXELS_API_KEY`: stock-photo key used only by the dev proxy (server-side, not shipped to the browser)
+- `VITE_GTM_ID`: public analytics container id; **the production build fails at the prerender step without it** (seen when verifying)
+
+**Services:** The Web Studio backend API (private companion service) on port 5000.
+
+**Migrations and seed data:** None.
+
+**Run in dev:** `npm run dev` (port 8080).
+
+**Build, test, lint:** `npm run build` (vite build then `scripts/prerender.mjs`; needs `VITE_GTM_ID`), `npm run build:dev`, `npm test` (`vitest run`), `npm run lint`, `npm run preview`. `npm run check:pexels` reads `.env.local`.
+
+**Default ports:** Dev 8080; backend 5000.
+
+**Depends on / used by:** Web Studio backend API.
+
+**Common pitfalls**
+- Unset `VITE_API_BASE_URL` silently targets a hosted API.
+- `nginx.conf` and `docs/nginx-live-server-seo.md` describe static hosting rules (real 404s, trailing-slash redirects).
+- Do not commit `.env.local` or paste keys into prompts.
+
 
 ## Delivery workflow: coding → QA → PR → merge
 
