@@ -4,7 +4,7 @@ import path from "path";
 import fs from "node:fs";
 import { componentTagger } from "lovable-tagger";
 import { renderGtmBody, renderGtmHead } from "./src/seo/gtm";
-import { APP_SHELL, NOT_FOUND_PAGE, SEO_PAGES, renderFallbackBody, renderHead, renderSitemap, resolveSocialMedia } from "./src/seo/metadata";
+import { APP_SHELL, NOT_FOUND_PAGE, SEO_PAGES, renderFallbackBody, renderHead, renderRssFeed, renderSitemap, resolveSocialMedia } from "./src/seo/metadata";
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
@@ -123,6 +123,7 @@ function prerenderSeoPlugin(): Plugin {
       writePage(APP_SHELL, null);
       writePage(NOT_FOUND_PAGE, null);
       fs.writeFileSync(path.join(dist, "sitemap.xml"), renderSitemap());
+      fs.writeFileSync(path.join(dist, "rss.xml"), renderRssFeed());
       fs.writeFileSync(
         path.join(dist, "seo-manifest.json"),
         JSON.stringify({
