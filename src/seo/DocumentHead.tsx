@@ -5,6 +5,8 @@ import {
   buildJsonLd,
   OG_IMAGE_HEIGHT,
   OG_IMAGE_WIDTH,
+  RSS_FEED_TITLE,
+  RSS_FEED_URL,
   resolveSeo,
   resolveSocialMedia,
 } from "./metadata";
@@ -23,6 +25,9 @@ export default function DocumentHead() {
       <meta name="description" content={page.description} />
       <meta name="robots" content={page.robots} />
       {canonical ? <link rel="canonical" href={canonical} /> : null}
+      {page.robots.startsWith("index") ? (
+        <link rel="alternate" type="application/rss+xml" title={RSS_FEED_TITLE} href={RSS_FEED_URL} />
+      ) : null}
       <meta property="og:title" content={page.title} />
       <meta property="og:description" content={page.description} />
       <meta property="og:type" content={ogType} />

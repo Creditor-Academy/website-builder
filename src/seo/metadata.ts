@@ -1,4 +1,4 @@
-import { GUIDES } from "../content/guides";
+import { GUIDES, type Guide } from "../content/guides";
 import { HOME_FAQ } from "./homeFaq";
 
 export const SITE_ORIGIN = "https://webstudio.lmsathena.com";
@@ -25,6 +25,9 @@ export const OG_IMAGE_URL = `${SITE_ORIGIN}${OG_IMAGE_PATH}`;
 export const OG_IMAGE_WIDTH = 1200;
 export const OG_IMAGE_HEIGHT = 630;
 export const OG_IMAGE_ALT = "Athena Web Studio visual canvas with a sample website and its template gallery";
+export const RSS_FEED_PATH = "/rss.xml";
+export const RSS_FEED_URL = `${SITE_ORIGIN}${RSS_FEED_PATH}`;
+export const RSS_FEED_TITLE = "Athena Web Studio Guides & Blog";
 
 /** Authenticated app routes stay on the SPA shell and are not indexable. */
 export const APP_PREFIXES = [
@@ -522,6 +525,11 @@ export function renderHead(page: SeoPage, canonicalPath: string | null, preloadH
   if (canonical) {
     lines.push(`<link rel="canonical" data-rh="true" href="${escapeHtml(canonical)}" />`);
   }
+  if (page.robots.startsWith("index")) {
+    lines.push(
+      `<link rel="alternate" type="application/rss+xml" data-rh="true" title="${escapeHtml(RSS_FEED_TITLE)}" href="${escapeHtml(RSS_FEED_URL)}" />`,
+    );
+  }
   lines.push(
     `<meta property="og:title" data-rh="true" content="${escapeHtml(page.title)}" />`,
     `<meta property="og:description" data-rh="true" content="${escapeHtml(page.description)}" />`,
@@ -566,4 +574,51 @@ export function renderSitemap(pages: SeoPage[] = indexablePages()): string {
     })
     .join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
+}
+
+function toRfc2822Date(isoDate: string): string {
+  const parsed = new Date(`${isoDate}T00:00:00Z`);
+  if (Number.isNaN(parsed.getTime())) {
+    throw new Error(`Invalid guide date for RSS pubDate: ${isoDate}`);
+  }
+  return parsed.toUTCString();
+}
+
+/** Render an RSS 2.0 feed for all published guide/blog articles, newest first. */
+export function renderRssFeed(guides: readonly Guide[] = GUIDES): string {
+  const sorted = [...guides].sort((a, b) => b.date.localeCompare(a.date));
+  const lastBuildDate = sorted.length > 0 ? toRfc2822Date(sorted[0]!.date) : new Date().toUTCString();
+  const guidesUrl = absoluteUrl("/guides");
+
+  const items = sorted
+    .map((guide) => {
+      const articleUrl = absoluteUrl(`/guides/${guide.slug}`);
+      return [
+        "    <item>",
+        `      <title>${escapeHtml(guide.title)}</title>`,
+        `      <link>${escapeHtml(articleUrl)}</link>`,
+        `      <guid isPermaLink="true">${escapeHtml(articleUrl)}</guid>`,
+        `      <pubDate>${toRfc2822Date(guide.date)}</pubDate>`,
+        `      <category>${escapeHtml(guide.category)}</category>`,
+        `      <description>${escapeHtml(guide.description)}</description>`,
+        "    </item>",
+      ].join("\n");
+    })
+    .join("\n");
+
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">',
+    "  <channel>",
+    `    <title>${escapeHtml(RSS_FEED_TITLE)}</title>`,
+    `    <link>${escapeHtml(guidesUrl)}</link>`,
+    "    <description>Step-by-step guides on building, designing, and publishing websites without coding on Athena Web Studio.</description>",
+    "    <language>en-us</language>",
+    `    <lastBuildDate>${lastBuildDate}</lastBuildDate>`,
+    `    <atom:link href="${escapeHtml(RSS_FEED_URL)}" rel="self" type="application/rss+xml" />`,
+    items,
+    "  </channel>",
+    "</rss>",
+    "",
+  ].join("\n");
 }

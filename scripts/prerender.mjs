@@ -268,6 +268,42 @@ async function verify(gtmId) {
     if (!loc.endsWith("/")) throw new Error(`sitemap URL has no trailing slash (canonical form): ${loc}`);
   }
 
+  const rssPath = path.join(dist, "rss.xml");
+  if (!fs.existsSync(rssPath)) throw new Error("rss.xml is missing from dist");
+  const rss = fs.readFileSync(rssPath, "utf8");
+  if (!rss.includes('<rss version="2.0"') || !rss.includes("<channel>")) {
+    throw new Error("rss.xml is missing RSS 2.0 root/channel elements");
+  }
+  if (!rss.includes('<atom:link href="https://webstudio.lmsathena.com/rss.xml" rel="self" type="application/rss+xml"')) {
+    throw new Error("rss.xml is missing self atom:link");
+  }
+  const rssItems = [...rss.matchAll(/<item>([\s\S]*?)<\/item>/g)].map((m) => m[1]);
+  if (rssItems.length === 0) throw new Error("rss.xml has no <item> entries");
+  for (const itemXml of rssItems) {
+    const linkMatch = itemXml.match(/<link>([^<]+)<\/link>/);
+    const guidMatch = itemXml.match(/<guid isPermaLink="true">([^<]+)<\/guid>/);
+    const pubDateMatch = itemXml.match(/<pubDate>([^<]+)<\/pubDate>/);
+    const titleMatch = itemXml.match(/<title>([^<]+)<\/title>/);
+    const descMatch = itemXml.match(/<description>([^<]+)<\/description>/);
+    if (!titleMatch?.[1]?.trim() || !descMatch?.[1]?.trim()) {
+      throw new Error("rss.xml item is missing title or description");
+    }
+    if (!linkMatch?.[1]?.startsWith("https://webstudio.lmsathena.com/guides/") || !linkMatch[1].endsWith("/")) {
+      throw new Error(`rss.xml item link is not canonical: ${linkMatch?.[1]}`);
+    }
+    if (guidMatch?.[1] !== linkMatch[1]) {
+      throw new Error(`rss.xml item guid does not match link: ${guidMatch?.[1]}`);
+    }
+    if (!pubDateMatch?.[1] || Number.isNaN(Date.parse(pubDateMatch[1]))) {
+      throw new Error(`rss.xml item has invalid pubDate: ${pubDateMatch?.[1]}`);
+    }
+  }
+  for (const [, loc] of sitemap.matchAll(/<loc>(https:\/\/webstudio\.lmsathena\.com\/guides\/[^<]+\/)<\/loc>/g)) {
+    if (!rss.includes(`<link>${loc}</link>`)) {
+      throw new Error(`rss.xml is missing guide article ${loc}`);
+    }
+  }
+
   const marketing = new Set(["/", "/features", "/templates", "/resources", "/contact", "/privacy-policy", "/terms-of-service", "/pricing"]);
   const slashPages = ["features", "templates", "resources", "contact", "privacy-policy", "terms-of-service", "pricing", "services", "about", "blog", "careers", "help", "status", "start", "guides"];
   for (const guideFile of ["ws-visual-canvas.webp", "ws-templates-library.webp", "ws-mobile-view.webp"]) {
@@ -290,6 +326,9 @@ async function verify(gtmId) {
     const expectedSocialImage = entry.ogImage || "https://webstudio.lmsathena.com/og/web-studio-home.jpg";
     if (!html.includes(expectedSocialImage)) {
       throw new Error(`${entry.path} is missing the ${expectedSocialImage} social image`);
+    }
+    if (indexable && (!html.includes('type="application/rss+xml"') || !html.includes("https://webstudio.lmsathena.com/rss.xml"))) {
+      throw new Error(`${entry.path} is missing the RSS auto-discovery <link>`);
     }
     for (const slug of slashPages) {
       // The quote must follow the path. href="/features/" is the canonical form
@@ -355,7 +394,11 @@ async function verify(gtmId) {
     }
     const asset = await fetchText(hosted.origin, "/assets/missing-file.png");
     if (asset.status !== 404) throw new Error("missing asset should be a real 404");
-    console.log("verified titles, canonicals, one h1, GTM id, sitemap, and HTTP 404");
+    const rssRes = await fetchText(hosted.origin, "/rss.xml");
+    if (rssRes.status !== 200 || !rssRes.html.includes('<rss version="2.0"')) {
+      throw new Error(`/rss.xml returned ${rssRes.status}, expected 200 RSS XML`);
+    }
+    console.log("verified titles, canonicals, one h1, GTM id, sitemap, rss.xml, and HTTP 404");
   } finally {
     await new Promise((resolve) => hosted.server.close(resolve));
   }

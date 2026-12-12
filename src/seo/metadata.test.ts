@@ -10,10 +10,12 @@ import {
   ORGANIZATION_URL,
   SEO_PAGES,
   OG_IMAGE_URL,
+  RSS_FEED_URL,
   buildJsonLd,
   indexablePages,
   internalPath,
   renderHead,
+  renderRssFeed,
   renderSitemap,
   resolveSeo,
 } from "./metadata";
@@ -265,5 +267,87 @@ describe("individual guide articles SEO metadata", () => {
       expect(head).toContain(`property="og:image" data-rh="true" content="${expectedImage}"`);
       expect(head).toContain(`name="twitter:image" data-rh="true" content="${expectedImage}"`);
     }
+  });
+});
+
+describe("blog and guides RSS feed", () => {
+  const guidePages = SEO_PAGES.filter((entry) => entry.path.startsWith("/guides/"));
+
+  it("renders a valid RSS 2.0 feed with every guide article and canonical URLs", () => {
+    const xml = renderRssFeed();
+    expect(xml).toContain('<?xml version="1.0" encoding="UTF-8"?>');
+    expect(xml).toContain('<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">');
+    expect(xml).toContain(`<atom:link href="${RSS_FEED_URL}" rel="self" type="application/rss+xml" />`);
+    expect(xml).toContain("<link>https://webstudio.lmsathena.com/guides/</link>");
+
+    const itemMatches = [...xml.matchAll(/<item>[\s\S]*?<\/item>/g)];
+    expect(itemMatches).toHaveLength(guidePages.length);
+
+    for (const entry of guidePages) {
+      const canonical = `https://webstudio.lmsathena.com${entry.path}/`;
+      expect(xml).toContain(`<link>${canonical}</link>`);
+      expect(xml).toContain(`<guid isPermaLink="true">${canonical}</guid>`);
+    }
+
+    for (const match of itemMatches) {
+      const pubDate = match[0].match(/<pubDate>([^<]+)<\/pubDate>/)?.[1];
+      expect(pubDate).toBeTruthy();
+      expect(Number.isNaN(Date.parse(pubDate!))).toBe(false);
+    }
+  });
+
+  it("escapes XML special characters and orders newest articles first", () => {
+    const xml = renderRssFeed([
+      {
+        slug: "older-post",
+        title: "Older & Unescaped <Post>",
+        metaTitle: "Older",
+        description: 'Desc with "quotes" & tags',
+        keyword: "older",
+        date: "2026-10-01",
+        readTime: "3 min",
+        category: "SEO & Growth",
+        image: "/images/guides/ws-visual-canvas.webp",
+        imageAlt: "Older",
+        intro: [],
+        sections: [],
+        checklistHeading: "Checklist",
+        checklist: [],
+        faq: [],
+        cta: { text: "Go", href: "/", label: "Go" },
+        related: [],
+      },
+      {
+        slug: "newer-post",
+        title: "Newer Post",
+        metaTitle: "Newer",
+        description: "Newer description",
+        keyword: "newer",
+        date: "2026-12-10",
+        readTime: "4 min",
+        category: "Design",
+        image: "/images/guides/ws-visual-canvas.webp",
+        imageAlt: "Newer",
+        intro: [],
+        sections: [],
+        checklistHeading: "Checklist",
+        checklist: [],
+        faq: [],
+        cta: { text: "Go", href: "/", label: "Go" },
+        related: [],
+      },
+    ]);
+    expect(xml).toContain("<title>Older &amp; Unescaped &lt;Post&gt;</title>");
+    expect(xml).toContain("<description>Desc with &quot;quotes&quot; &amp; tags</description>");
+    expect(xml.indexOf("newer-post")).toBeLessThan(xml.indexOf("older-post"));
+  });
+
+  it("adds RSS auto-discovery link on indexable pages and omits it on noindex shells", () => {
+    const homeHead = renderHead(SEO_PAGES[0]!, "/");
+    expect(homeHead).toContain(`type="application/rss+xml"`);
+    expect(homeHead).toContain(`href="${RSS_FEED_URL}"`);
+
+    const appHead = renderHead(APP_SHELL, null);
+    expect(appHead).not.toContain('type="application/rss+xml"');
   });
 });
