@@ -12,6 +12,7 @@ import {
     getRestaurantPage,
     getBlogPage,
     ensureNavLinkedPages,
+    fixPlaceholderLinksInPages,
     normalizeInternalSlug,
 } from '@/lib/defaultPageData';
 import { builderWebsiteToTemplatePayload, templateToBuilderWebsite } from '@/lib/templateBuilder';
@@ -82,6 +83,16 @@ let _saveTimer: ReturnType<typeof setTimeout> | null = null;
 const _inFlightSaves = new Map<string, Promise<void>>();
 const _queuedSavePromises = new Map<string, Promise<void>>();
 let _lastHistoryGroup: string | null = null;
+const TOUR_STORAGE_KEY = 'athena_guided_tour_done';
+
+function isGuidedTourDone(): boolean {
+    try {
+        return typeof window !== 'undefined' && window.localStorage?.getItem(TOUR_STORAGE_KEY) === '1';
+    } catch {
+        return false;
+    }
+}
+
 const SAVE_DEBOUNCE_MS = 800;
 const MAX_HISTORY = 50;
 
@@ -113,7 +124,18 @@ const TEMPLATE_MAP: Record<string, () => any> = {
 
 function createLocalWebsite(id: string, name = 'Untitled website', template = 'blank'): Website {
     const templateFn = TEMPLATE_MAP[template] || TEMPLATE_MAP.blank;
-    const homePage: Page = { ...templateFn(), schemaVersion: SCHEMA_VERSION };
+    const rawHome = templateFn();
+    const homePage: Page = {
+        ...rawHome,
+        meta: {
+            ...(rawHome.meta || {}),
+            title: rawHome.meta?.title === 'Home' ? name : (rawHome.meta?.title || name),
+            description: rawHome.meta?.description?.trim()
+                ? rawHome.meta.description
+                : `${name} — Built with Athena Web Studio`,
+        },
+        schemaVersion: SCHEMA_VERSION,
+    };
     return {
         id,
         name,
@@ -345,6 +367,7 @@ export interface BuilderStore {
     saveActiveWebsite: () => Promise<void>;
     flushSaveActiveWebsite: () => Promise<void>;
     ensureWebsiteNavPages: () => void;
+    fixWebsitePlaceholderLinks: () => void;
     updatePageSEO: (pageId: string, seoUpdates: Partial<PageMeta>) => void;
     updateWebsitePages: (newPages: Page[], options?: { recordHistory?: boolean; historyGroup?: string }) => void;
     addSection: (section: any, index?: number) => void;
@@ -595,11 +618,9 @@ const useBuilderStore = create<BuilderStore>()(
                         historyIndex: 0,
                         editor: {
                             ...state.editor,
-                            tour: {
-                                isActive: true,
-                                step: 0,
-                                isFinished: false,
-                            }
+                            tour: isGuidedTourDone()
+                                ? { isActive: false, step: 0, isFinished: true }
+                                : { isActive: true, step: 0, isFinished: false }
                         }
                     }));
                     return newWebsite.id;
@@ -607,7 +628,18 @@ const useBuilderStore = create<BuilderStore>()(
 
                 const isLocalTemplate = Boolean(TEMPLATE_MAP[template]);
                 const templateFn = TEMPLATE_MAP[template] || TEMPLATE_MAP.blank;
-                const homePage = { ...templateFn(), schemaVersion: SCHEMA_VERSION };
+                const rawHome = templateFn();
+                const homePage = {
+                    ...rawHome,
+                    meta: {
+                        ...(rawHome.meta || {}),
+                        title: rawHome.meta?.title === 'Home' ? name : (rawHome.meta?.title || name),
+                        description: rawHome.meta?.description?.trim()
+                            ? rawHome.meta.description
+                            : `${name} — Built with Athena Web Studio`,
+                    },
+                    schemaVersion: SCHEMA_VERSION,
+                };
                 const initialContent = toWebsiteContent({
                     pages: [homePage],
                     activePageId: homePage.id,
@@ -648,11 +680,9 @@ const useBuilderStore = create<BuilderStore>()(
                         historyIndex: 0,
                         editor: {
                             ...state.editor,
-                            tour: {
-                                isActive: true,
-                                step: 0,
-                                isFinished: false,
-                            }
+                            tour: isGuidedTourDone()
+                                ? { isActive: false, step: 0, isFinished: true }
+                                : { isActive: true, step: 0, isFinished: false }
                         }
                     }));
                     return w.id;
@@ -796,6 +826,13 @@ const useBuilderStore = create<BuilderStore>()(
                 if (nextPages.length !== website.pages.length) {
                     get().updateWebsitePages(nextPages);
                 }
+            },
+
+            fixWebsitePlaceholderLinks: () => {
+                const website = get().getActiveWebsite();
+                if (!website) return;
+                const nextPages = fixPlaceholderLinksInPages(website.pages);
+                get().updateWebsitePages(nextPages);
             },
 
             selectWebsite: async (id) => {

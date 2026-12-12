@@ -107,8 +107,23 @@ function withGrownHeight<T extends { styles?: CanvasStyles | Record<string, any>
 
 export function growSurfacesToFit(sections: CanvasSection[]): CanvasSection[] {
   return sections.map((section) => {
-    let children = (section.children || []).map((container) => {
+    const rawChildren = section.children || [];
+    const hasInitialContent = rawChildren.some((container) => (container.children || []).length > 0 || isFreePositioned(container));
+    const wasPlaceholder = Boolean(section.properties?.placeholder);
+    const shouldShrinkPlaceholder = wasPlaceholder && hasInitialContent;
+
+    let children = rawChildren.map((container) => {
       const needed = childrenBottom(container.children || []);
+      if (shouldShrinkPlaceholder && (container.children || []).length > 0) {
+        const compactMin = Math.max(MIN_SECTION_HEIGHT, needed > 0 ? Math.round(needed + 40) : MIN_SECTION_HEIGHT);
+        return {
+          ...container,
+          styles: {
+            ...container.styles,
+            minHeight: `${compactMin}px`,
+          },
+        };
+      }
       return needed > 0 ? withGrownHeight(container, needed, { pad: 40 }) : container;
     });
 
@@ -141,7 +156,21 @@ export function growSurfacesToFit(sections: CanvasSection[]): CanvasSection[] {
     );
     const hasContent = children.some((container) => (container.children || []).length > 0 || isFreePositioned(container));
     const sectionMin = hasContent ? MIN_SECTION_HEIGHT : MIN_CANVAS_HEIGHT;
-    const grownSection = withGrownHeight({ ...section, children }, needed, { pad: 40, min: sectionMin });
+    const baseSection = shouldShrinkPlaceholder
+      ? {
+          ...section,
+          styles: {
+            ...section.styles,
+            minHeight: `${Math.max(MIN_SECTION_HEIGHT, Math.round(needed + 40))}px`,
+          },
+          properties: {
+            ...section.properties,
+            placeholder: undefined,
+          },
+          children,
+        }
+      : { ...section, children };
+    const grownSection = withGrownHeight(baseSection, needed, { pad: 40, min: sectionMin });
     if (mobileNeeded > 0) {
       const currentMobileMin = px(grownSection.responsiveStyles?.mobile?.minHeight);
       const nextMobileMin = Math.max(currentMobileMin, MIN_SECTION_HEIGHT, Math.round(mobileNeeded));

@@ -25,6 +25,7 @@ import GradientButton from '@/components/ui/GradientButton';
 import { DashboardPageShell, dashboardFilterPillClass, dashboardSearchInputClass, dashboardFilterScrollClass, dashboardToolbarClass, dashboardTableWrapClass } from '@/components/dashboard/DashboardPageShell';
 import { dashboardPanelClass } from '@/components/dashboard/DashboardCard';
 import Loading from '@/components/Common/LoadingUI';
+import { SkeletonImage } from '@/components/ui/SkeletonImage';
 
 export default function AdminTemplates() {
   const navigate = useNavigate();
@@ -204,10 +205,11 @@ export default function AdminTemplates() {
                   <TableCell className="px-4 py-3">
                     <div className="flex items-center gap-3">
                       {template.image ? (
-                        <img
+                        <SkeletonImage
                           src={template.image}
                           alt={template.name}
-                          className="w-10 h-10 rounded-xl object-cover border border-slate-100"
+                          wrapperClassName="w-10 h-10 shrink-0 rounded-xl border border-slate-100"
+                          className="w-full h-full rounded-xl object-cover"
                         />
                       ) : (
                         <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold text-sm border border-indigo-100/50">

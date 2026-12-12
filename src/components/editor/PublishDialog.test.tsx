@@ -37,7 +37,7 @@ vi.mock('@/api/client', () => ({
 
 describe('PublishDialog', () => {
   beforeEach(() => {
-    vi.clearAllMocks();
+    vi.resetAllMocks();
     useBuilderStore.setState((state) => ({
       editor: { ...state.editor, saveStatus: 'saved' },
       websites: [
@@ -71,7 +71,7 @@ describe('PublishDialog', () => {
     );
 
     const input = screen.getByLabelText('Web Studio subdomain');
-    fireEvent.change(input, { target: { value: 'first project' } });
+    fireEvent.change(input, { target: { value: 'taken-site' } });
 
     const publishBtn = screen.getByRole('button', { name: /Publish Website/i });
     fireEvent.click(publishBtn);
@@ -81,6 +81,21 @@ describe('PublishDialog', () => {
         screen.getByText('Subdomain can only contain lowercase letters, numbers, and hyphens')
       ).toBeInTheDocument();
     });
+  });
+
+  it('validates invalid subdomains live on input and disables Publish Website button', () => {
+    render(
+      <PublishDialog open={true} onOpenChange={() => {}} websiteId="site-1" />
+    );
+
+    const input = screen.getByLabelText('Web Studio subdomain');
+    fireEvent.change(input, { target: { value: 'first project' } });
+
+    expect(
+      screen.getByText('Subdomain can only contain lowercase letters, numbers, and hyphens')
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Publish Website/i })).toBeDisabled();
+    expect(publishService.publishWebsite).not.toHaveBeenCalled();
   });
 
   it('allows updating an already published website without changing the subdomain', async () => {

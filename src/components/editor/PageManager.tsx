@@ -44,19 +44,35 @@ export function PageManager() {
     const [search, setSearch] = useState('');
     const [isAddOpen, setIsAddOpen] = useState(false);
     const [newPageName, setNewPageName] = useState('');
+    const [createPageError, setCreatePageError] = useState('');
     const [renameId, setRenameId] = useState<string | null>(null);
     const [renameValue, setRenameValue] = useState('');
 
     const filteredPages = pages.filter(p => p.name.toLowerCase().includes(search.toLowerCase()));
 
     const handleCreatePage = () => {
-        if (!newPageName.trim()) return;
+        const trimmedName = newPageName.trim();
+        if (!trimmedName) {
+            setCreatePageError('Page title is required.');
+            return;
+        }
+        const slugPart = trimmedName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        if (!slugPart) {
+            setCreatePageError('Enter at least one letter or number for the page title.');
+            return;
+        }
+        const nextSlug = `/${slugPart}`;
+        if (pages.some((p) => (p.slug || '').toLowerCase() === nextSlug)) {
+            setCreatePageError(`A page with URL "${nextSlug}" already exists.`);
+            return;
+        }
         addPage({
-            name: newPageName,
-            slug: `/${newPageName.toLowerCase().replace(/\s+/g, '-')}`,
+            name: trimmedName,
+            slug: nextSlug,
             sections: []
         });
         setNewPageName('');
+        setCreatePageError('');
         setIsAddOpen(false);
     };
 
@@ -168,39 +184,58 @@ export function PageManager() {
                 )}
             </div>
 
-            <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
+            <Dialog
+                open={isAddOpen}
+                onOpenChange={(open) => {
+                    setIsAddOpen(open);
+                    if (!open) {
+                        setCreatePageError('');
+                        setNewPageName('');
+                    }
+                }}
+            >
                 <DialogContent className="max-w-sm rounded-2xl p-6">
                     <DialogHeader>
                         <DialogTitle className="text-lg font-semibold tracking-tight">New Page</DialogTitle>
                     </DialogHeader>
                     <div className="py-4 space-y-4">
                         <div className="space-y-2">
-                            <Label className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest ml-1">Page Title</Label>
+                            <Label htmlFor="new-page-title" className="text-xs font-semibold text-slate-600 uppercase tracking-wider ml-1">Page Title</Label>
                             <Input
+                                id="new-page-title"
                                 placeholder="e.g., Services, Our Story"
                                 value={newPageName}
-                                onChange={(e) => setNewPageName(e.target.value)}
+                                aria-invalid={Boolean(createPageError)}
+                                onChange={(e) => {
+                                    setNewPageName(e.target.value);
+                                    if (createPageError) setCreatePageError('');
+                                }}
                                 onKeyDown={(e) => {
                                     if (e.key === 'Enter') {
                                         e.preventDefault();
                                         handleCreatePage();
                                     }
                                 }}
-                                className="h-11 rounded-lg border-slate-200 bg-slate-50"
+                                className={`h-11 rounded-lg bg-slate-50 ${createPageError ? 'border-rose-400 focus-visible:ring-rose-400' : 'border-slate-200'}`}
                                 autoFocus
                             />
+                            {createPageError && (
+                                <p className="text-xs font-medium text-rose-600" role="alert">
+                                    {createPageError}
+                                </p>
+                            )}
                         </div>
                         <div className="bg-slate-50 p-4 rounded-lg flex gap-3">
                             <div className="w-8 h-8 rounded-md bg-slate-100 flex items-center justify-center shrink-0">
                                 <Globe className="w-4 h-4 text-slate-500" />
                             </div>
-                            <p className="text-[11px] text-slate-600 leading-relaxed">
+                            <p className="text-xs text-slate-600 leading-relaxed">
                                 New pages automatically inherit your site's global Navbar and Footer configurations.
                             </p>
                         </div>
                     </div>
                     <DialogFooter className="gap-2">
-                        <Button variant="ghost" className="rounded-lg flex-1 text-slate-500" onClick={() => setIsAddOpen(false)}>Cancel</Button>
+                        <Button variant="ghost" className="rounded-lg flex-1 text-slate-600" onClick={() => setIsAddOpen(false)}>Cancel</Button>
                         <Button className="rounded-lg flex-1 bg-neutral-900 hover:bg-neutral-800" onClick={handleCreatePage}>Create Page</Button>
                     </DialogFooter>
                 </DialogContent>

@@ -37,6 +37,8 @@ interface LoginFormProps {
   setShowPassword: (v: boolean) => void;
   loginError: string;
   setLoginError: (v: string) => void;
+  fieldErrors: { email?: string; password?: string };
+  setFieldErrors: React.Dispatch<React.SetStateAction<{ email?: string; password?: string }>>;
   rememberMe: boolean;
   setRememberMe: (v: boolean) => void;
   onForgotPassword: () => void;
@@ -53,6 +55,8 @@ const LoginForm = ({
   setShowPassword,
   loginError,
   setLoginError,
+  fieldErrors,
+  setFieldErrors,
   rememberMe,
   setRememberMe,
   onForgotPassword,
@@ -70,6 +74,7 @@ const LoginForm = ({
       </div>
 
       <form
+        noValidate
         onSubmit={(e) => {
           e.preventDefault();
           handleLogin();
@@ -87,10 +92,21 @@ const LoginForm = ({
             value={loginData.email}
             onChange={(e) => {
               setLoginData({ ...loginData, email: e.target.value });
+              if (fieldErrors.email) setFieldErrors((prev) => ({ ...prev, email: undefined }));
               if (loginError) setLoginError("");
             }}
-            className="w-full bg-white border border-slate-200 rounded-xl py-4 px-4 text-slate-900 placeholder:text-slate-500 focus:border-slate-400 focus:ring-1 focus:ring-slate-400 transition-all outline-none"
+            aria-invalid={Boolean(fieldErrors.email)}
+            className={`w-full bg-white border rounded-xl py-4 px-4 text-slate-900 placeholder:text-slate-500 focus:ring-1 transition-all outline-none ${
+              fieldErrors.email
+                ? "border-red-400 focus:border-red-400 focus:ring-red-400"
+                : "border-slate-200 focus:border-slate-400 focus:ring-slate-400"
+            }`}
           />
+          {fieldErrors.email && (
+            <p className="text-red-600 text-xs font-medium mt-1.5" role="alert">
+              {fieldErrors.email}
+            </p>
+          )}
         </div>
 
         <div className="relative group">
@@ -105,10 +121,12 @@ const LoginForm = ({
               value={loginData.password}
               onChange={(e) => {
                 setLoginData({ ...loginData, password: e.target.value });
+                if (fieldErrors.password) setFieldErrors((prev) => ({ ...prev, password: undefined }));
                 if (loginError) setLoginError("");
               }}
+              aria-invalid={Boolean(fieldErrors.password)}
               className={`w-full bg-white border rounded-xl py-4 pl-4 pr-12 text-slate-900 placeholder:text-slate-500 focus:ring-1 transition-all outline-none ${
-                loginError
+                loginError || fieldErrors.password
                   ? "border-red-400 focus:border-red-400 focus:ring-red-400"
                   : "border-slate-200 focus:border-slate-400 focus:ring-slate-400"
               }`}
@@ -125,6 +143,11 @@ const LoginForm = ({
               {showPassword ? <EyeOff className="w-5 h-5" aria-hidden="true" /> : <Eye className="w-5 h-5" aria-hidden="true" />}
             </button>
           </div>
+          {fieldErrors.password && (
+            <p className="text-red-600 text-xs font-medium mt-1.5" role="alert">
+              {fieldErrors.password}
+            </p>
+          )}
 
           {loginError && (
             <p className="text-red-600 text-xs font-medium mt-2 flex items-center gap-1">
@@ -367,6 +390,7 @@ export default function LoginSignup() {
   const [showPassword, setShowPassword] = useState(false);
   const [showSignupPassword, setShowSignupPassword] = useState(false);
   const [loginError, setLoginError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({});
   const [signupError, setSignupError] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
   const [showForgot, setShowForgot] = useState(false);
@@ -445,14 +469,22 @@ export default function LoginSignup() {
 
   const handleLogin = async () => {
     setLoginError("");
+    const nextFieldErrors: { email?: string; password?: string } = {};
+    if (!loginData.email.trim()) nextFieldErrors.email = "Email is required.";
+    if (!loginData.password) nextFieldErrors.password = "Password is required.";
+    if (nextFieldErrors.email || nextFieldErrors.password) {
+      setFieldErrors(nextFieldErrors);
+      return;
+    }
+    setFieldErrors({});
     try {
       setIsLoadingLogin(true);
-      const res = await loginUser(loginData);
+      const res = await loginUser({ ...loginData, email: loginData.email.trim() });
 
       await setStoredUser(res.data.user);
 
       if (rememberMe) {
-        localStorage.setItem("rememberedEmail", loginData.email);
+        localStorage.setItem("rememberedEmail", loginData.email.trim());
         localStorage.setItem("rememberMe", "true");
       } else {
         localStorage.removeItem("rememberedEmail");
@@ -460,9 +492,15 @@ export default function LoginSignup() {
       }
 
       navigate(getDashboardPath(res.data.user));
-    } catch (err) {
+    } catch (err: any) {
       console.error(err);
-      setLoginError(err.response?.data?.message || err.response?.data?.error || "Incorrect email or password.");
+      if (!err?.response) {
+        setLoginError("Unable to reach the server. Please check your connection and try again.");
+      } else if (err.response.status >= 500) {
+        setLoginError("Server error while signing in. Please try again in a moment.");
+      } else {
+        setLoginError(err.response?.data?.message || err.response?.data?.error || "Incorrect email or password.");
+      }
     } finally {
       setIsLoadingLogin(false);
     }
@@ -540,6 +578,8 @@ export default function LoginSignup() {
     setShowPassword,
     loginError,
     setLoginError,
+    fieldErrors,
+    setFieldErrors,
     rememberMe,
     setRememberMe,
     onForgotPassword: openForgotModal,

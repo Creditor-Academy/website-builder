@@ -29,7 +29,7 @@ export function measureOverlayBox(nodeId: string | null, overlay: HTMLElement | 
 }
 
 export function useOverlayBoxes(nodeIds: string[]) {
-  const { overlayRef, previewMode, zoom, interacting, viewportRef } = useCanvasEngine();
+  const { overlayRef, frameRef, previewMode, zoom, device, interacting, viewportRef } = useCanvasEngine();
   const [boxes, setBoxes] = useState<Record<string, OverlayBox>>({});
   const key = nodeIds.join('|');
 
@@ -57,10 +57,19 @@ export function useOverlayBoxes(nodeIds: string[]) {
   useLayoutEffect(() => {
     measure();
     if (!nodeIds.length || previewMode) return;
+    const resizeObserver = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => measure());
+    if (overlayRef.current && resizeObserver) resizeObserver.observe(overlayRef.current);
+    if (frameRef.current && resizeObserver) resizeObserver.observe(frameRef.current);
+    for (const id of nodeIds) {
+      const el = document.querySelector(`[data-canvas-node="${id}"]`);
+      if (el && resizeObserver) resizeObserver.observe(el);
+    }
     const scroller = viewportRef.current;
     scroller?.addEventListener('scroll', measure, { passive: true });
     window.addEventListener('resize', measure);
     window.addEventListener(OVERLAY_MEASURE_EVENT, measure);
+    const settleRaf = requestAnimationFrame(measure);
+    const settleTimer = window.setTimeout(measure, 160);
     let frame = 0;
     if (interacting) {
       const tick = () => {
@@ -70,12 +79,15 @@ export function useOverlayBoxes(nodeIds: string[]) {
       frame = requestAnimationFrame(tick);
     }
     return () => {
+      resizeObserver?.disconnect();
       scroller?.removeEventListener('scroll', measure);
       window.removeEventListener('resize', measure);
       window.removeEventListener(OVERLAY_MEASURE_EVENT, measure);
+      cancelAnimationFrame(settleRaf);
+      window.clearTimeout(settleTimer);
       cancelAnimationFrame(frame);
     };
-  }, [interacting, key, measure, nodeIds.length, previewMode, viewportRef, zoom]);
+  }, [device, frameRef, interacting, key, measure, nodeIds, nodeIds.length, overlayRef, previewMode, viewportRef, zoom]);
 
   return boxes;
 }
@@ -92,7 +104,7 @@ function sameBox(a: OverlayBox | null, b: OverlayBox | null): boolean {
 }
 
 export function useOverlayBox(nodeId: string | null) {
-  const { overlayRef, previewMode, zoom, interacting, viewportRef } = useCanvasEngine();
+  const { overlayRef, frameRef, previewMode, zoom, device, interacting, viewportRef } = useCanvasEngine();
   const [box, setBox] = useState<OverlayBox | null>(null);
 
   const measure = useCallback(() => {
@@ -110,12 +122,16 @@ export function useOverlayBox(nodeId: string | null) {
     const node = document.querySelector(`[data-canvas-node="${nodeId}"]`);
     const resizeObserver = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => measure());
     if (node && resizeObserver) resizeObserver.observe(node);
+    if (overlayRef.current && resizeObserver) resizeObserver.observe(overlayRef.current);
+    if (frameRef.current && resizeObserver) resizeObserver.observe(frameRef.current);
     const mutationObserver = typeof MutationObserver === 'undefined' ? null : new MutationObserver(() => measure());
     if (node && mutationObserver) mutationObserver.observe(node, { attributes: true, attributeFilter: ['style', 'class'] });
     const scroller = viewportRef.current;
     scroller?.addEventListener('scroll', measure, { passive: true });
     window.addEventListener('resize', measure);
     window.addEventListener(OVERLAY_MEASURE_EVENT, measure);
+    const settleRaf = requestAnimationFrame(measure);
+    const settleTimer = window.setTimeout(measure, 160);
     let frame = 0;
     if (interacting) {
       const tick = () => {
@@ -130,9 +146,11 @@ export function useOverlayBox(nodeId: string | null) {
       scroller?.removeEventListener('scroll', measure);
       window.removeEventListener('resize', measure);
       window.removeEventListener(OVERLAY_MEASURE_EVENT, measure);
+      cancelAnimationFrame(settleRaf);
+      window.clearTimeout(settleTimer);
       cancelAnimationFrame(frame);
     };
-  }, [interacting, measure, nodeId, previewMode, viewportRef, zoom]);
+  }, [device, frameRef, interacting, measure, nodeId, overlayRef, previewMode, viewportRef, zoom]);
 
   return box;
 }

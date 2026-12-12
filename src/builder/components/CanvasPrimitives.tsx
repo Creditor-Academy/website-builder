@@ -475,6 +475,7 @@ export const CanvasElementView = memo(function CanvasElementView({
     case 'image': {
       const rawSrc = String(element.content.src || '');
       const imgSrc = rawSrc.includes('photo-1522542550221-31fd8575f44a') ? '/assets/monitor.webp' : rawSrc;
+      const objectFitClass = css.objectFit ? '' : 'object-cover';
       return (
         <img
           src={imgSrc}
@@ -483,7 +484,7 @@ export const CanvasElementView = memo(function CanvasElementView({
           loading="lazy"
           decoding="async"
           style={css}
-          className="block h-full w-full max-w-full object-cover"
+          className={`block h-full w-full max-w-full ${objectFitClass}`.trim()}
         />
       );
     }

@@ -108,9 +108,10 @@ function buttonWidthFor(label: string, maxW = 320): number {
   return Math.max(168, Math.min(maxW, Math.round(label.length * 9.5 + 48)));
 }
 
-function button(parentId: string, order: number, label: string, x: number, y: number): CanvasElement {
+function button(parentId: string, order: number, label: string, x: number, y: number, href?: string): CanvasElement {
   const element = createButtonElement(parentId, order);
-  element.content = { ...element.content, label };
+  const resolvedHref = href && href.trim() && href.trim() !== '#' ? href.trim() : element.content.href;
+  element.content = { ...element.content, label, href: resolvedHref };
   return finish(element, x, y, { width: `${buttonWidthFor(label)}px`, height: '44px' });
 }
 
@@ -201,7 +202,7 @@ function explodeContent(type: string, content: Record<string, unknown>, parentId
     const cta2W = cta2Text ? buttonWidthFor(cta2Text, 280) : 0;
 
     if (cta1Text) {
-      const b1 = button(parentId, order, cta1Text, MARGIN, y);
+      const b1 = button(parentId, order, cta1Text, MARGIN, y, textOf(content.primaryRouteUrl) || '#features-section');
       const tBtnW = Math.min(cta1W, tTextW);
       const mBtnW = Math.min(cta1W, mW);
       b1.responsiveStyles = {
@@ -212,7 +213,7 @@ function explodeContent(type: string, content: Record<string, unknown>, parentId
     }
     if (cta2Text) {
       const b2X = cta1Text ? MARGIN + cta1W + 16 : MARGIN;
-      const b2 = button(parentId, order, cta2Text, b2X, y);
+      const b2 = button(parentId, order, cta2Text, b2X, y, textOf(content.secondaryRouteUrl) || '#call-to-action');
       const tFitsSideBySide = cta1Text && cta1W + 12 + cta2W <= tTextW;
       const tBtnTop = tFitsSideBySide ? tY : cta1Text ? tY + 56 : tY;
       const tBtnLeft = tFitsSideBySide ? T_MARGIN + cta1W + 12 : T_MARGIN;
@@ -572,7 +573,7 @@ function explodeContent(type: string, content: Record<string, unknown>, parentId
       mY += mH + 16;
     }
     if (content.buttonText) {
-      const b = button(parentId, order, textOf(content.buttonText), textX, y);
+      const b = button(parentId, order, textOf(content.buttonText), textX, y, textOf(content.buttonHref || content.ctaLink));
       b.responsiveStyles = {
         tablet: { left: `${tTextX}px`, top: `${tY}px` },
         mobile: { left: '20px', top: `${mY}px` },
@@ -823,6 +824,14 @@ function explodeContent(type: string, content: Record<string, unknown>, parentId
         const tMediaW = avatar ? 96 : tCellW;
         const mMediaW = avatar ? 96 : mW;
         const imgEl = image(parentId, order, entry.src, x, cy, mediaW, entry.cardTitle || 'Image', mediaHeight);
+        if (type === 'logocloud') {
+          imgEl.styles = {
+            ...imgEl.styles,
+            objectFit: 'contain',
+            borderRadius: '0px',
+            backgroundColor: 'transparent',
+          };
+        }
         imgEl.responsiveStyles = {
           tablet: { left: `${tX}px`, top: `${tCy}px`, width: `${tMediaW}px`, height: `${mediaHeight}px` },
           mobile: { left: `${mX}px`, top: `${mCy}px`, width: `${mMediaW}px`, height: `${mediaHeight}px` },

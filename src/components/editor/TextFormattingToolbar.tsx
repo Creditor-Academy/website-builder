@@ -136,13 +136,15 @@ export function TextFormattingToolbar() {
       }
     }
 
+    const effectiveWidth = Math.min(toolbarWidth, Math.max(240, maxRight - minLeft));
+
     // Top boundary: account for top header
     const topHeader = document.querySelector('header') as HTMLElement | null;
     const minTop = topHeader ? topHeader.getBoundingClientRect().bottom + 10 : 64;
 
     const targetCenterX = targetRect.left + targetRect.width / 2;
-    let left = targetCenterX - toolbarWidth / 2;
-    left = Math.max(minLeft, Math.min(left, Math.max(minLeft, maxRight - toolbarWidth)));
+    let left = targetCenterX - effectiveWidth / 2;
+    left = Math.max(minLeft, Math.min(left, Math.max(minLeft, maxRight - effectiveWidth)));
 
     let top = targetRect.top - toolbarHeight - 10;
     if (top < minTop) {
@@ -492,7 +494,7 @@ export function TextFormattingToolbar() {
     <div
       ref={toolbarRef}
       data-text-toolbar=""
-      className="fixed z-50 animate-in fade-in slide-in-from-bottom-2 duration-200"
+      className="fixed z-50 animate-in fade-in slide-in-from-bottom-2 duration-200 max-w-[calc(100vw-24px)]"
       style={{ top: position.top, left: position.left }}
       onMouseDown={(e) => {
         const target = e.target as HTMLElement | null;
@@ -506,7 +508,7 @@ export function TextFormattingToolbar() {
         e.preventDefault();
       }}
     >
-      <div className="bg-white border text-sm font-medium border-gray-200 rounded-xl shadow-xl flex items-center p-1.5 ring-1 ring-black/5 h-12">
+      <div className="bg-white border text-sm font-medium border-gray-200 rounded-xl shadow-xl flex flex-wrap items-center p-1.5 ring-1 ring-black/5 min-h-12 max-w-full gap-y-1">
         {/* Typography */}
         <div className="px-2 flex flex-col justify-center">
           <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-0.5 px-2">Typography</span>

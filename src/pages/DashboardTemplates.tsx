@@ -33,6 +33,7 @@ import {
   DialogFooter,
 } from '@/components/ui/dialog';
 import TemplateFormDialog from '@/components/dashboard/TemplateFormDialog';
+import { SkeletonImage } from '@/components/ui/SkeletonImage';
 import { DashboardPageShell, dashboardFilterPillClass, dashboardSearchInputClass, dashboardFilterScrollClass, dashboardToolbarClass } from '@/components/dashboard/DashboardPageShell';
 import { dashboardHeroPrimaryClass, dashboardHeroSecondaryClass } from '@/components/dashboard/DashboardHeroHeader';
 import {
@@ -415,9 +416,11 @@ export default function DashboardTemplates() {
             >
               <DashboardCardMedia>
                 {template.image ? (
-                  <img
+                  <SkeletonImage
                     src={template.image}
                     alt={template.name}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
                   />
                 ) : (

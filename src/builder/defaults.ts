@@ -1,5 +1,6 @@
 import { v4 as uuidv4 } from 'uuid';
-import { withFreeContainerPlacement, withFreePlacement } from './freeMove';
+import canvasPlaceholderImg from '@/assets/canvas-placeholder.svg';
+import { freeBottom, MIN_SECTION_HEIGHT, withFreeContainerPlacement, withFreePlacement } from './freeMove';
 import { DEFAULT_VISIBILITY, type CanvasContainer, type CanvasElement, type CanvasSection, type ElementType, type FormField } from './types';
 
 function baseNode(name: string, parentId: string | null, order: number) {
@@ -75,8 +76,8 @@ export function createImageElement(parentId: string, order = 0): CanvasElement {
     ...baseNode('Image', parentId, order),
     type: 'image',
     content: {
-      src: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=1200&q=80',
-      alt: 'Image',
+      src: canvasPlaceholderImg,
+      alt: '',
     },
     styles: {
       width: '100%',
@@ -90,7 +91,7 @@ export function createButtonElement(parentId: string, order = 0): CanvasElement 
   return {
     ...baseNode('Button', parentId, order),
     type: 'button',
-    content: { label: 'Get started', href: '#', target: '_self' },
+    content: { label: 'Get started', href: '#contact', target: '_self' },
     styles: {
       display: 'inline-flex',
       alignItems: 'center',
@@ -200,9 +201,9 @@ export function createGalleryElement(parentId: string, order = 0): CanvasElement
     type: 'gallery',
     content: {
       images: [
-        { src: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=800&q=80', alt: 'Gallery image 1' },
-        { src: 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=800&q=80', alt: 'Gallery image 2' },
-        { src: 'https://images.unsplash.com/photo-1551434678-e076c223a692?w=800&q=80', alt: 'Gallery image 3' },
+        { src: canvasPlaceholderImg, alt: 'Gallery image 1' },
+        { src: canvasPlaceholderImg, alt: 'Gallery image 2' },
+        { src: canvasPlaceholderImg, alt: 'Gallery image 3' },
       ],
     },
     styles: {
@@ -356,9 +357,23 @@ export function createCanvasSectionWithCatalog(pageId: string, catalogId: string
   const section = createCanvasSection(pageId, order);
   const container = section.children[0];
   const element = createElementByCatalog(catalogId, container.id, 0);
+  const fittedMin = Math.max(MIN_SECTION_HEIGHT, Math.round(freeBottom(element) + 40));
   return {
     ...section,
     name: element.name,
-    children: [{ ...container, children: [element] }],
+    styles: {
+      ...section.styles,
+      minHeight: `${fittedMin}px`,
+    },
+    children: [
+      {
+        ...container,
+        styles: {
+          ...container.styles,
+          minHeight: `${fittedMin}px`,
+        },
+        children: [element],
+      },
+    ],
   };
 }
