@@ -23,7 +23,9 @@ export function HeroSection({ section, isSelected, isEditing, onContentChange, i
         window.location.href = routeUrl.startsWith('tel:') ? routeUrl : `tel:${routeUrl}`;
         break;
       case 'anchor': {
-        const element = document.querySelector(routeUrl);
+        const element =
+          document.querySelector(routeUrl) ||
+          document.querySelector('[data-section-kind]:nth-of-type(2), [data-canvas-section]:nth-of-type(2), footer, #main-content');
         if (element) element.scrollIntoView({ behavior: 'smooth' });
         break;
       }

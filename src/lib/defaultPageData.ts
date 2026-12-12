@@ -31,6 +31,10 @@ export const createDefaultHeroSection = (variant = 'split') => ({
     subheadline: 'Drag, drop, and design your dream website with our intuitive builder. No coding required.',
     ctaText: 'Get Started Free',
     ctaSecondaryText: 'Watch Demo',
+    primaryRouteType: 'anchor',
+    primaryRouteUrl: '#features-section',
+    secondaryRouteType: 'anchor',
+    secondaryRouteUrl: '#call-to-action',
     imageUrl: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800&q=80',
     videoUrl: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
   },
@@ -77,9 +81,9 @@ export const createDefaultServicesSection = () => ({
     headline: 'Our Services',
     subheadline: 'Comprehensive solutions for your digital presence',
     services: [
-      { id: uuidv4(), imageUrl: 'https://images.unsplash.com/photo-1551434678-e076c223a692?w=600&q=80', title: 'Web Design', description: 'Beautiful, custom designs that capture your brand identity and engage your audience.', link: '#' },
-      { id: uuidv4(), imageUrl: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&q=80', title: 'Development', description: 'Robust, scalable web applications built with modern technologies.', link: '#' },
-      { id: uuidv4(), imageUrl: 'https://images.unsplash.com/photo-1553484771-371a605b060b?w=600&q=80', title: 'SEO Optimization', description: 'Improve your search rankings and drive organic traffic to your website.', link: '#' },
+      { id: uuidv4(), imageUrl: 'https://images.unsplash.com/photo-1551434678-e076c223a692?w=600&q=80', title: 'Web Design', description: 'Beautiful, custom designs that capture your brand identity and engage your audience.', link: '#features-section' },
+      { id: uuidv4(), imageUrl: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&q=80', title: 'Development', description: 'Robust, scalable web applications built with modern technologies.', link: '#features-section' },
+      { id: uuidv4(), imageUrl: 'https://images.unsplash.com/photo-1553484771-371a605b060b?w=600&q=80', title: 'SEO Optimization', description: 'Improve your search rankings and drive organic traffic to your website.', link: '#features-section' },
     ],
   },
   components: [],
@@ -1098,6 +1102,148 @@ export const createPageForSlug = (
     ...(chrome?.globalStyles ? { globalStyles: cloneJson(chrome.globalStyles) } : {}),
     ...(base.globalStyles ? {} : { globalStyles: { ...DEFAULT_GLOBAL_STYLES } }),
   };
+};
+
+export const countPlaceholderLinks = (
+  pages: Array<{
+    navbar?: { links?: Array<{ href?: string }> } | null;
+    footer?: {
+      links?: Array<{ href?: string; url?: string }>;
+      columns?: Array<{ links?: Array<{ href?: string; url?: string }> }>;
+    } | null;
+    sections?: Array<{
+      content?: Record<string, any>;
+      children?: Array<{ children?: Array<{ type?: string; content?: Record<string, any> }> }>;
+    }>;
+  }> = []
+): number => {
+  if (!Array.isArray(pages)) return 0;
+  let count = 0;
+  const isHashOnly = (val: unknown) => typeof val === 'string' && val.trim() === '#';
+  for (const page of pages) {
+    for (const l of page.navbar?.links || []) {
+      if (isHashOnly(l?.href)) count += 1;
+    }
+    for (const l of page.footer?.links || []) {
+      if (isHashOnly(l?.href ?? l?.url)) count += 1;
+    }
+    for (const col of page.footer?.columns || []) {
+      for (const l of col?.links || []) {
+        if (isHashOnly(l?.href ?? l?.url)) count += 1;
+      }
+    }
+    for (const sec of page.sections || []) {
+      if (isHashOnly(sec?.content?.primaryRouteUrl)) count += 1;
+      if (isHashOnly(sec?.content?.secondaryRouteUrl)) count += 1;
+      for (const container of sec?.children || []) {
+        for (const el of container?.children || []) {
+          if (el?.type === 'button' && isHashOnly(el?.content?.href ?? el?.content?.url)) {
+            count += 1;
+          }
+        }
+      }
+    }
+  }
+  return count;
+};
+
+export const fixPlaceholderLinksInPages = <
+  T extends {
+    navbar?: { links?: Array<{ label?: string; text?: string; href?: string }> } | null;
+    footer?: {
+      links?: Array<{ label?: string; text?: string; href?: string; url?: string }>;
+      columns?: Array<{ links?: Array<{ label?: string; text?: string; href?: string; url?: string }> }>;
+    } | null;
+    sections?: Array<{
+      content?: Record<string, any>;
+      children?: Array<{ children?: Array<{ type?: string; content?: Record<string, any> }> }>;
+    }>;
+  }
+>(pages: T[]): T[] => {
+  if (!Array.isArray(pages) || pages.length === 0) return pages;
+  const isHashOnly = (val: unknown) => typeof val === 'string' && val.trim() === '#';
+  const existingSlugs = new Set(
+    pages.map((p: any) => normalizeInternalSlug(p?.slug)).filter((s): s is string => Boolean(s))
+  );
+
+  const resolveByLabel = (label?: unknown, fallback = '#main-content'): string => {
+    const clean = String(label || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    if (clean === 'home') return '/';
+    if (clean === 'top' || clean === 'back-to-top') return '#top';
+    if (clean && existingSlugs.has(`/${clean}`)) return `/${clean}`;
+    if (clean && ['about', 'services', 'pricing', 'contact', 'features', 'start'].includes(clean)) {
+      return `/${clean}`;
+    }
+    return fallback;
+  };
+
+  return pages.map((page) => {
+    let nextPage: any = page;
+
+    if (page.navbar?.links?.some((l) => isHashOnly(l?.href))) {
+      nextPage = {
+        ...nextPage,
+        navbar: {
+          ...page.navbar,
+          links: page.navbar.links.map((l) =>
+            isHashOnly(l?.href) ? { ...l, href: resolveByLabel(l?.label ?? l?.text, '/') } : l
+          ),
+        },
+      };
+    }
+
+    if (page.footer) {
+      const fixFooterLink = (l: any) => {
+        if (!isHashOnly(l?.href ?? l?.url)) return l;
+        const nextHref = resolveByLabel(l?.label ?? l?.text, '#site-footer');
+        return { ...l, ...(l?.url !== undefined ? { url: nextHref } : {}), href: nextHref };
+      };
+      nextPage = {
+        ...nextPage,
+        footer: {
+          ...page.footer,
+          ...(Array.isArray(page.footer.links) ? { links: page.footer.links.map(fixFooterLink) } : {}),
+          ...(Array.isArray(page.footer.columns)
+            ? {
+                columns: page.footer.columns.map((col) => ({
+                  ...col,
+                  links: Array.isArray(col?.links) ? col.links.map(fixFooterLink) : col?.links,
+                })),
+              }
+            : {}),
+        },
+      };
+    }
+
+    if (Array.isArray(page.sections)) {
+      nextPage = {
+        ...nextPage,
+        sections: page.sections.map((sec) => {
+          const content = sec?.content || {};
+          const nextContent = {
+            ...content,
+            ...(isHashOnly(content.primaryRouteUrl) ? { primaryRouteUrl: '#features-section' } : {}),
+            ...(isHashOnly(content.secondaryRouteUrl) ? { secondaryRouteUrl: '#call-to-action' } : {}),
+          };
+          const nextChildren = Array.isArray(sec?.children)
+            ? sec.children.map((c: any) => ({
+                ...c,
+                children: Array.isArray(c?.children)
+                  ? c.children.map((el: any) =>
+                      el?.type === 'button' && isHashOnly(el?.content?.href ?? el?.content?.url)
+                        ? { ...el, content: { ...el.content, href: '#contact' } }
+                        : el
+                    )
+                  : c?.children,
+              }))
+            : sec?.children;
+          return { ...sec, content: nextContent, ...(nextChildren ? { children: nextChildren } : {}) };
+        }),
+      };
+    }
+
+    return nextPage as T;
+  });
 };
 
 export const getMissingNavLinkedSlugs = (

@@ -25,12 +25,29 @@ import { publishService } from '@/services/publishService';
 import { cn } from '@/lib/utils';
 import { SITE_HOST } from '@/api/client';
 import { extractApiErrorMessage } from '@/utils/errorUtils';
-import { getMissingNavLinkedSlugs } from '@/lib/defaultPageData';
+import { countPlaceholderLinks, getMissingNavLinkedSlugs } from '@/lib/defaultPageData';
 const fieldClass =
   'h-11 border border-slate-200 bg-white text-sm text-[#0F172A] shadow-none hover:border-slate-300 hover:shadow-none focus:border-[#0F172A] focus:shadow-none focus-visible:border-[#0F172A] focus-visible:ring-2 focus-visible:ring-[#0F172A]/15';
 
+export function validateSubdomain(raw: string): string | null {
+  if (!raw) return null;
+  if (!/^[a-z0-9-]+$/.test(raw)) {
+    return 'Subdomain can only contain lowercase letters, numbers, and hyphens';
+  }
+  if (raw.startsWith('-') || raw.endsWith('-')) {
+    return 'Subdomain cannot start or end with a hyphen';
+  }
+  if (raw.length < 3) {
+    return 'Subdomain must be at least 3 characters';
+  }
+  if (raw.length > 63) {
+    return 'Subdomain cannot exceed 63 characters';
+  }
+  return null;
+}
+
 export function PublishDialog({ open, onOpenChange, websiteId }) {
-  const { websites, updateWebsite, setSaveStatus, flushSaveActiveWebsite, ensureWebsiteNavPages } = useBuilderStore();
+  const { websites, updateWebsite, setSaveStatus, flushSaveActiveWebsite, ensureWebsiteNavPages, fixWebsitePlaceholderLinks } = useBuilderStore();
   const website = websites.find(w => w.id === websiteId);
   const [isPublishing, setIsPublishing] = useState(false);
   const [publishStatus, setPublishStatus] = useState('idle');
@@ -110,14 +127,19 @@ export function PublishDialog({ open, onOpenChange, websiteId }) {
     [website?.pages]
   );
 
+  const placeholderLinkCount = React.useMemo(
+    () => (website?.pages ? countPlaceholderLinks(website.pages) : 0),
+    [website?.pages]
+  );
+
   React.useEffect(() => {
-    if (missingNavSlugs.length === 0 && confirmDeadLinks) {
+    if (missingNavSlugs.length === 0 && placeholderLinkCount === 0 && confirmDeadLinks) {
       setConfirmDeadLinks(false);
     }
-  }, [missingNavSlugs.length, confirmDeadLinks]);
+  }, [missingNavSlugs.length, placeholderLinkCount, confirmDeadLinks]);
 
   const handlePublish = async (bypassMissingCheck = false) => {
-    if (missingNavSlugs.length > 0 && !bypassMissingCheck) {
+    if ((missingNavSlugs.length > 0 || placeholderLinkCount > 0) && !bypassMissingCheck) {
       setConfirmDeadLinks(true);
       return;
     }
@@ -178,6 +200,7 @@ export function PublishDialog({ open, onOpenChange, websiteId }) {
   const liveHost = `${savedSubdomain || subdomain || 'your-site'}.${SITE_HOST}`;
   const nextHost = `${subdomain || 'your-site'}.${SITE_HOST}`;
   const subdomainLocked = isUpdate && !editingSubdomain;
+  const subdomainError = !subdomainLocked && subdomain ? validateSubdomain(subdomain) : null;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -286,6 +309,43 @@ export function PublishDialog({ open, onOpenChange, websiteId }) {
             </div>
           )}
 
+          {placeholderLinkCount > 0 && (
+            <div className="flex flex-col gap-2 rounded-xl border border-amber-200 bg-amber-50/70 px-3.5 py-2.5 text-xs text-amber-900">
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex items-start gap-2">
+                  <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-700" />
+                  <span>
+                    {confirmDeadLinks && missingNavSlugs.length === 0
+                      ? `Confirm publish: ${placeholderLinkCount} ${placeholderLinkCount === 1 ? 'button or link still uses' : 'buttons or links still use'} a "#" placeholder URL.`
+                      : `${placeholderLinkCount} ${placeholderLinkCount === 1 ? 'button or link still points' : 'buttons or links still point'} to a "#" placeholder URL.`}
+                  </span>
+                </div>
+                <div className="flex shrink-0 items-center gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => fixWebsitePlaceholderLinks?.()}
+                    className="h-7 border-amber-300 bg-white text-xs text-amber-950 hover:bg-amber-100"
+                  >
+                    Fix Placeholder Links
+                  </Button>
+                  {confirmDeadLinks && missingNavSlugs.length === 0 && (
+                    <Button
+                      type="button"
+                      size="sm"
+                      disabled={isPublishing}
+                      onClick={() => handlePublish(true)}
+                      className="h-7 bg-amber-900 text-xs text-white hover:bg-amber-950"
+                    >
+                      Publish Anyway
+                    </Button>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
           <Tabs defaultValue="settings" className="w-full">
             <TabsList className="grid h-9 w-full grid-cols-2 rounded-lg bg-slate-100 p-1">
               <TabsTrigger
@@ -314,12 +374,13 @@ export function PublishDialog({ open, onOpenChange, websiteId }) {
                   value={subdomain}
                   readOnly={subdomainLocked}
                   tabIndex={subdomainLocked ? -1 : 0}
+                  aria-invalid={Boolean(subdomainError)}
                   onChange={(e) => handleSubdomainChange(e.target.value)}
                   className={cn(
                     fieldClass,
                     'min-w-0 flex-1 rounded-lg',
                     subdomainLocked && 'pointer-events-none bg-slate-50 text-slate-600',
-                    publishStatus === 'error' && errorMessage.toLowerCase().includes('subdomain') && 'border-rose-400 focus:border-rose-500 focus-visible:ring-rose-500/15',
+                    (Boolean(subdomainError) || (publishStatus === 'error' && errorMessage.toLowerCase().includes('subdomain'))) && 'border-rose-400 focus:border-rose-500 focus-visible:ring-rose-500/15',
                   )}
                 />
                 <div className="flex h-11 shrink-0 items-center rounded-lg border border-slate-200 bg-slate-50 px-3">
@@ -352,6 +413,11 @@ export function PublishDialog({ open, onOpenChange, websiteId }) {
                   </Button>
                 )}
               </div>
+              {subdomainError && (
+                <p className="text-xs font-medium text-rose-600" role="alert">
+                  {subdomainError}
+                </p>
+              )}
               <p className="text-xs leading-5 text-slate-500">
                 {isUpdate && editingSubdomain && subdomainChanged && (
                   <>Moves from <span className="font-mono text-[#0F172A]">{liveHost}</span> to <span className="font-mono text-[#0F172A]">{nextHost}</span>.</>
@@ -380,6 +446,11 @@ export function PublishDialog({ open, onOpenChange, websiteId }) {
                   publishStatus === 'error' && errorMessage.toLowerCase().includes('domain') && !errorMessage.toLowerCase().includes('subdomain') && 'border-rose-400 focus:border-rose-500 focus-visible:ring-rose-500/15',
                 )}
               />
+              {subdomainError && (
+                <p className="text-xs font-medium text-rose-600" role="alert">
+                  {subdomainError}
+                </p>
+              )}
               <p className="text-xs leading-5 text-slate-500">
                 Point your domain at Web Studio after publishing. SSL is included.
               </p>
@@ -404,7 +475,7 @@ export function PublishDialog({ open, onOpenChange, websiteId }) {
           </Button>
           <Button
             onClick={() => handlePublish(false)}
-            disabled={isPublishing || (!subdomain?.trim() && !customDomain?.trim())}
+            disabled={isPublishing || Boolean(subdomainError) || (!subdomain?.trim() && !customDomain?.trim())}
             className="h-10 w-full bg-[#0F172A] text-white hover:bg-[#1e293b] sm:w-auto"
           >
             {isPublishing ? (

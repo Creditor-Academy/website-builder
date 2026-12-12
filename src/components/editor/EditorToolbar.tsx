@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useBuilder } from '@/contexts/BuilderContext';
 import useBuilderStore from '@/store/useBuilderStore';
 import {
-  Undo2, Redo2, Eye, Download, Play, Share2, Home,
+  Undo2, Redo2, Eye, Download, Play, Sparkles, Home,
   HelpCircle, Palette, MoreVertical, Monitor, Tablet, Smartphone, Minus, Plus,
 } from 'lucide-react';
 import { DEVICE_WIDTHS, ZOOM_PRESETS } from '@/builder/types';
@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from '@/components/ui/tooltip';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { PublishDialog } from './PublishDialog';
+import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import logoMark from '@/assets/logo-mark.png';
 
@@ -23,6 +24,7 @@ export function EditorToolbar({ websiteId = '', onTabChange = (_tab: string) => 
   const { editor, page } = state;
   const store = useBuilderStore();
   const { setTourState, templateEditor, setDevice, setZoom, setEditorState } = store;
+  const { toast } = useToast();
   const isTemplateEditor = Boolean(templateEditor);
   const activeWebsite = store.getActiveWebsite?.() || store.websites?.find((w: { id: string }) => w.id === (websiteId || store.activeWebsiteId));
   const projectLabel = isTemplateEditor
@@ -41,17 +43,29 @@ export function EditorToolbar({ websiteId = '', onTabChange = (_tab: string) => 
     const blob = new Blob([json], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
+    const safeSite = (projectLabel || 'site').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'site';
+    const rawSlug = !page.slug || page.slug === '/' ? 'home' : String(page.slug).replace(/^\/+/, '').replace(/[^a-z0-9]+/gi, '-');
+    const filename = `${safeSite}-${rawSlug || 'page'}.json`;
     a.href = url;
-    a.download = `${page?.slug === '/' ? 'home' : page?.slug}-page.json`;
+    a.download = filename;
+    document.body.appendChild(a);
     a.click();
-    URL.revokeObjectURL(url);
+    a.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast({
+      title: 'Page JSON exported',
+      description: `Downloaded ${filename} for ${page.name || 'this page'}.`,
+    });
   };
 
-  const handleDesignTab = () => {
+  const openDesignSection = (section: 'palettes' | 'fx') => {
     if (onTabChange) {
       onTabChange('design');
       setLeftPanelVisible(true);
     }
+    window.setTimeout(() => {
+      window.dispatchEvent(new CustomEvent('webstudio:focus-design-section', { detail: section }));
+    }, 60);
   };
 
   const goDashboard = () => {
@@ -323,7 +337,7 @@ export function EditorToolbar({ websiteId = '', onTabChange = (_tab: string) => 
                 variant="ghost"
                 size="icon"
                 id="tour-palette"
-                onClick={handleDesignTab}
+                onClick={() => openDesignSection('palettes')}
                 title="Switch Palette"
                 aria-label="Switch Palette"
                 className={cn(iconBtnClass, 'hidden md:inline-flex')}
@@ -331,7 +345,7 @@ export function EditorToolbar({ websiteId = '', onTabChange = (_tab: string) => 
                 <Palette className="h-4 w-4" />
               </Button>
             </TooltipTrigger>
-            <TooltipContent side="bottom" className="border-[#1e293b] bg-[#0F172A] text-white">Switch Palette</TooltipContent>
+            <TooltipContent side="bottom" className="border-[#1e293b] bg-[#0F172A] text-white">Color Palettes</TooltipContent>
           </Tooltip>
 
           <Tooltip>
@@ -340,15 +354,15 @@ export function EditorToolbar({ websiteId = '', onTabChange = (_tab: string) => 
                 variant="ghost"
                 size="icon"
                 id="tour-global-fx"
-                onClick={handleDesignTab}
-                title="Global FX"
+                onClick={() => openDesignSection('fx')}
+                title="Global FX & Surfaces"
                 aria-label="Global FX"
                 className={cn(iconBtnClass, 'hidden lg:inline-flex')}
               >
-                <Share2 className="h-4 w-4" />
+                <Sparkles className="h-4 w-4" />
               </Button>
             </TooltipTrigger>
-            <TooltipContent side="bottom" className="border-[#1e293b] bg-[#0F172A] text-white">Share Project / Global FX</TooltipContent>
+            <TooltipContent side="bottom" className="border-[#1e293b] bg-[#0F172A] text-white">Global FX &amp; Surfaces</TooltipContent>
           </Tooltip>
 
           <Tooltip>
@@ -386,11 +400,11 @@ export function EditorToolbar({ websiteId = '', onTabChange = (_tab: string) => 
               <DropdownMenuItem className="cursor-pointer gap-2 rounded-lg focus:bg-white/10 focus:text-white md:hidden" onClick={handleExport}>
                 <Download className="h-4 w-4" /> Export JSON
               </DropdownMenuItem>
-              <DropdownMenuItem className="cursor-pointer gap-2 rounded-lg focus:bg-white/10 focus:text-white md:hidden" onClick={handleDesignTab}>
-                <Palette className="h-4 w-4" /> Switch Palette
+              <DropdownMenuItem className="cursor-pointer gap-2 rounded-lg focus:bg-white/10 focus:text-white md:hidden" onClick={() => openDesignSection('palettes')}>
+                <Palette className="h-4 w-4" /> Color Palettes
               </DropdownMenuItem>
-              <DropdownMenuItem className="cursor-pointer gap-2 rounded-lg focus:bg-white/10 focus:text-white" onClick={handleDesignTab}>
-                <Share2 className="h-4 w-4" /> Global FX
+              <DropdownMenuItem className="cursor-pointer gap-2 rounded-lg focus:bg-white/10 focus:text-white" onClick={() => openDesignSection('fx')}>
+                <Sparkles className="h-4 w-4" /> Global FX
               </DropdownMenuItem>
               <DropdownMenuItem className="cursor-pointer gap-2 rounded-lg focus:bg-white/10 focus:text-white" onClick={startTour}>
                 <HelpCircle className="h-4 w-4" /> Start Tour

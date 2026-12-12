@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils';
 import { DEVICE_WIDTHS } from '@/builder/types';
 import { CANVAS_HEIGHT_HANDLE, MIN_CANVAS_HEIGHT } from '@/builder/freeMove';
 import { useCanvasEngine } from './CanvasEngineContext';
+import { requestOverlayMeasure } from './useOverlayBox';
 
 const CANVAS_GUTTER = 32;
 
@@ -22,7 +23,8 @@ export function CanvasViewport({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (viewportRef.current && pageId) viewportRef.current.scrollTo({ top: 0 });
-  }, [pageId, viewportRef]);
+    requestOverlayMeasure();
+  }, [pageId, device, viewportRef]);
 
   useEffect(() => {
     if (previewMode || !selectedId) return;
@@ -73,6 +75,7 @@ export function CanvasViewport({ children }: { children: ReactNode }) {
     const syncSize = () => {
       const height = Math.max(node.offsetHeight, parseFloat(node.style.minHeight || '') || 0, MIN_CANVAS_HEIGHT) + CANVAS_HEIGHT_HANDLE;
       setContentHeight((current) => (Math.abs(current - height) < 0.5 ? current : height));
+      requestOverlayMeasure();
     };
     const observer = new ResizeObserver(syncSize);
     observer.observe(node);

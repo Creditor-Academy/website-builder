@@ -3,6 +3,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Sparkles, X, ChevronRight, ChevronLeft, Lightbulb, CheckCircle2 } from 'lucide-react';
 import useBuilderStore from '@/store/useBuilderStore';
 
+const TOUR_STORAGE_KEY = 'athena_guided_tour_done';
+
 const TOUR_STEPS = [
   {
     id: 'welcome',
@@ -15,7 +17,7 @@ const TOUR_STEPS = [
   {
     id: 'sections',
     title: "Start Building",
-    message: "Browse our 500+ pre-designed sections and drag them onto your canvas to get started.",
+    message: "Browse pre-designed sections and elements, then click or drag them onto your canvas to get started.",
     target: '#tour-nav-add',
     mascotState: 'pointing',
     position: 'right'
@@ -23,16 +25,16 @@ const TOUR_STEPS = [
   {
     id: 'canvas',
     title: "Your Canvas",
-    message: "This is where the magic happens. Select any section to edit its content directly.",
+    message: "This is where the magic happens. Select any element or section on the canvas to edit its content directly.",
     target: '#tour-canvas',
     mascotState: 'pointing',
     position: 'left'
   },
   {
-    id: 'add-elements-tab',
-    title: "Add Elements",
-    message: "Customize every detail of your sections. Change colors, layout, and content here.",
-    target: '#tour-nav-edit',
+    id: 'design-tab',
+    title: "Design & Customize",
+    message: "Customize your global colors, typography pairings, and surface FX across every page here.",
+    target: '#tour-nav-design',
     mascotState: 'pointing',
     position: 'right'
   },
@@ -69,41 +71,53 @@ export function GuidedTour() {
 
   const [spotlight, setSpotlight] = useState({ x: 0, y: 0, width: 0, height: 0 });
 
+  const finishTour = () => {
+    try {
+      window.localStorage.setItem(TOUR_STORAGE_KEY, '1');
+    } catch {
+      // ignore storage quota/SSR errors
+    }
+    setTourState({ isActive: false, isFinished: true });
+  };
+
   useEffect(() => {
     if (!tour.isActive || !currentStepData?.target) return;
 
     const updateSpotlight = () => {
-      const element = document.querySelector(currentStepData.target);
+      const element =
+        document.querySelector(currentStepData.target) ||
+        document.querySelector('#tour-canvas');
 
-      if (element) {
-        const rect = element.getBoundingClientRect();
-        setSpotlight({
-          x: rect.left,
-          y: rect.top,
-          width: rect.width,
-          height: rect.height
-        });
-        
-        // Ensure targeted tab is active if needed
-        if (currentStepData.id === 'pages') {
-          const page = useBuilderStore.getState().getActivePage();
-          if (page && page.sections.length > 0) {
-            useBuilderStore.getState().selectSection(page.sections[0].id);
-          }
-        }
+      if (!element) {
+        setSpotlight({ x: 0, y: 0, width: 0, height: 0 });
+        return;
       }
+
+      const rect = element.getBoundingClientRect();
+      const vw = window.innerWidth || 1280;
+      const vh = window.innerHeight || 800;
+      const x = Math.max(0, Math.min(rect.left, vw - 8));
+      const y = Math.max(0, Math.min(rect.top, vh - 8));
+      const width = Math.max(0, Math.min(rect.width, vw - x));
+      const height = Math.max(0, Math.min(rect.height, vh - y));
+
+      setSpotlight({ x, y, width, height });
     };
 
     updateSpotlight();
+    const raf = window.requestAnimationFrame(updateSpotlight);
     window.addEventListener('resize', updateSpotlight);
-    return () => window.removeEventListener('resize', updateSpotlight);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.removeEventListener('resize', updateSpotlight);
+    };
   }, [tour.isActive, tour.step, currentStepData]);
 
   const handleNext = () => {
     if (tour.step < TOUR_STEPS.length - 1) {
       setTourState({ step: tour.step + 1 });
     } else {
-      setTourState({ isActive: false, isFinished: true });
+      finishTour();
     }
   };
 
@@ -115,37 +129,43 @@ export function GuidedTour() {
 
   if (!tour.isActive) return null;
 
+  const hasSpotlight = spotlight.width > 0 && spotlight.height > 0;
+
   return (
     <div className="fixed inset-0 z-[9999] pointer-events-none overflow-hidden">
       {/* Dark Overlay with Spotlight */}
       <div 
         className="absolute inset-0 bg-slate-950/60 backdrop-blur-[2px] transition-all duration-500"
         style={{
-          clipPath: `polygon(
-            0% 0%, 0% 100%, 
-            ${spotlight.x}px 100%, 
-            ${spotlight.x}px ${spotlight.y}px, 
-            ${spotlight.x + spotlight.width}px ${spotlight.y}px, 
-            ${spotlight.x + spotlight.width}px ${spotlight.y + spotlight.height}px, 
-            ${spotlight.x}px ${spotlight.y + spotlight.height}px, 
-            ${spotlight.x}px 100%, 
-            100% 100%, 100% 0%
-          )`
+          clipPath: hasSpotlight
+            ? `polygon(
+                0% 0%, 0% 100%, 
+                ${spotlight.x}px 100%, 
+                ${spotlight.x}px ${spotlight.y}px, 
+                ${spotlight.x + spotlight.width}px ${spotlight.y}px, 
+                ${spotlight.x + spotlight.width}px ${spotlight.y + spotlight.height}px, 
+                ${spotlight.x}px ${spotlight.y + spotlight.height}px, 
+                ${spotlight.x}px 100%, 
+                100% 100%, 100% 0%
+              )`
+            : undefined
         }}
       />
 
       {/* Spotlight Glow */}
-      <motion.div 
-        animate={{ 
-          left: spotlight.x - 10, 
-          top: spotlight.y - 10, 
-          width: spotlight.width + 20, 
-          height: spotlight.height + 20,
-          opacity: [0.5, 0.8, 0.5]
-        }}
-        transition={{ duration: 1.5, repeat: Infinity }}
-        className="absolute border-2 border-primary rounded-xl shadow-[0_0_30px_rgba(59,130,246,0.5)] pointer-events-none"
-      />
+      {hasSpotlight && (
+        <motion.div 
+          animate={{ 
+            left: spotlight.x - 10, 
+            top: spotlight.y - 10, 
+            width: spotlight.width + 20, 
+            height: spotlight.height + 20,
+            opacity: [0.5, 0.8, 0.5]
+          }}
+          transition={{ duration: 1.5, repeat: Infinity }}
+          className="absolute border-2 border-primary rounded-xl shadow-[0_0_30px_rgba(59,130,246,0.5)] pointer-events-none"
+        />
+      )}
 
       {/* Mascot Buildy */}
       <AnimatePresence mode="wait">
@@ -209,7 +229,9 @@ export function GuidedTour() {
       </AnimatePresence>
 
       <button 
-        onClick={() => setTourState({ isActive: false })}
+        type="button"
+        aria-label="Close guided tour"
+        onClick={finishTour}
         className="absolute top-10 right-10 p-3 rounded-full bg-white/10 hover:bg-white/20 text-white backdrop-blur-md border border-white/20 transition-all pointer-events-auto"
       >
         <X className="w-6 h-6" />

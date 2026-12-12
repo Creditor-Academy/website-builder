@@ -192,7 +192,7 @@ export function SiteSettings() {
                                         {isConnecting ? <Loader2 className="w-3 h-3 animate-spin" /> : 'Connect'}
                                     </Button>
                                 </div>
-                                <p className="text-[10px] text-white/60">Add your domain purchased from any registrar (GoDaddy, Namecheap, Squarespace, etc.)</p>
+                                <p className="text-[11px] text-white/75">Add your domain purchased from any registrar (GoDaddy, Namecheap, Squarespace, etc.)</p>
                             </div>
 
                             {/* Connected Domains List */}
@@ -300,14 +300,14 @@ export function SiteSettings() {
                             <div className={cn(cardClass, 'flex cursor-pointer items-center justify-between p-3 transition-colors hover:bg-white/15')}>
                                 <div className="space-y-1">
                                     <p className="text-xs font-bold text-white">Lazy Loading</p>
-                                    <p className="min-w-0 text-[10px] text-white/60">Load images as they enter the viewport</p>
+                                    <p className="min-w-0 text-[11px] text-white/75">Load images as they enter the viewport</p>
                                 </div>
                                 <Switch className={switchClass} checked={lazyLoading} onCheckedChange={setLazyLoading} />
                             </div>
                             <div className={cn(cardClass, 'flex cursor-pointer items-center justify-between p-3 transition-colors hover:bg-white/15')}>
                                 <div className="space-y-1">
                                     <p className="text-xs font-bold text-white">Asset Optimization</p>
-                                    <p className="min-w-0 text-[10px] text-white/60">Compress images and minify code</p>
+                                    <p className="min-w-0 text-[11px] text-white/75">Compress images and minify code</p>
                                 </div>
                                 <Switch className={switchClass} checked={assetOptimization} onCheckedChange={setAssetOptimization} />
                             </div>
@@ -321,17 +321,32 @@ export function SiteSettings() {
                             <h3 className={sectionLabelClass}>Security</h3>
                         </div>
 
-                        <div className={cn(cardClass, 'flex gap-2.5 p-3')}>
-                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/10">
-                                <CheckCircle2 className="w-4 h-4 text-white" />
-                            </div>
-                            <div className="space-y-1">
-                                <p className="text-xs font-bold text-white">SSL certificate active</p>
-                                <p className="text-[10px] font-medium leading-relaxed text-white/60">
-                                    Your site is automatically protected with a 256-bit SSL encryption.
-                                </p>
-                            </div>
-                        </div>
+                        {(() => {
+                            const isSiteLive =
+                                String(activeWebsite?.status || '').toLowerCase() === 'published' ||
+                                Boolean(activeWebsite?.publishedUrl) ||
+                                domains.some((d: any) => String(d?.status || '').toUpperCase() === 'ACTIVE');
+                            return (
+                                <div className={cn(cardClass, 'flex gap-2.5 p-3')}>
+                                    <div className={cn(
+                                        'flex h-8 w-8 shrink-0 items-center justify-center rounded-full',
+                                        isSiteLive ? 'bg-emerald-500/20' : 'bg-white/10'
+                                    )}>
+                                        <CheckCircle2 className={cn('w-4 h-4', isSiteLive ? 'text-emerald-400' : 'text-white/70')} />
+                                    </div>
+                                    <div className="space-y-1">
+                                        <p className="text-xs font-bold text-white">
+                                            {isSiteLive ? 'SSL certificate active' : 'SSL ready on publish'}
+                                        </p>
+                                        <p className="text-[11px] font-medium leading-relaxed text-white/70">
+                                            {isSiteLive
+                                                ? 'Your live site is protected with automatic TLS/SSL encryption.'
+                                                : 'TLS/SSL encryption is provisioned automatically when you publish your website.'}
+                                        </p>
+                                    </div>
+                                </div>
+                            );
+                        })()}
                     </div>
                 </div>
             </div>

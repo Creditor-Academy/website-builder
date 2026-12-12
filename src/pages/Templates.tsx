@@ -16,6 +16,7 @@ import { pageFrameClass, sectionYClass } from "@/components/landing/pageFrame";
 import MarketingReveal from "@/components/landing/MarketingReveal";
 import MarketingNav from "@/components/landing/MarketingNav";
 import LandingCta from "@/components/landing/LandingCta";
+import { SkeletonImage } from "@/components/ui/SkeletonImage";
 
 // Assets
 import Ecommerce from "../assets/Ecomm.webp";
@@ -224,13 +225,14 @@ const Templates = () => {
                   )}
 
                   <div className="relative aspect-[4/3] overflow-hidden">
-                    <img
+                    <SkeletonImage
                       src={template.image}
                       alt={`${template.title} website template preview`}
                       width={template.width}
                       height={template.height}
                       loading="lazy"
                       decoding="async"
+                      skeletonClassName={isDark ? "bg-slate-800" : "bg-slate-200"}
                       className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover/card:scale-105"
                     />
                     <div className="absolute inset-0 flex items-center justify-center bg-[#0F172A]/0 opacity-0 backdrop-blur-0 transition-all duration-500 group-hover/card:bg-[#0F172A]/40 group-hover/card:opacity-100 group-hover/card:backdrop-blur-sm group-focus-within/card:bg-[#0F172A]/40 group-focus-within/card:opacity-100 group-focus-within/card:backdrop-blur-sm">

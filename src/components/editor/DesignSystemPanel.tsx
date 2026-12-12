@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import useBuilderStore from '@/store/useBuilderStore';
 import { Palette, Check, Sparkles, Type } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -34,6 +35,18 @@ export function DesignSystemPanel() {
   const applyTypographyToAllPages = useBuilderStore((state) => state.applyTypographyToAllPages);
   const applyFXToAllPages = useBuilderStore((state) => state.applyFXToAllPages);
   const applyGlobalDesignToAllPages = useBuilderStore((state) => state.applyGlobalDesignToAllPages);
+  const { toast } = useToast();
+  const [appliedConfirmation, setAppliedConfirmation] = useState(false);
+
+  useEffect(() => {
+    const onFocusSection = (event: Event) => {
+      const target = (event as CustomEvent<'palettes' | 'fx'>).detail;
+      const el = document.getElementById(target === 'fx' ? 'design-section-fx' : 'design-section-palettes');
+      el?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+    };
+    window.addEventListener('webstudio:focus-design-section', onFocusSection);
+    return () => window.removeEventListener('webstudio:focus-design-section', onFocusSection);
+  }, []);
 
   const globalStyles = { ...DEFAULTS, ...(page?.globalStyles || {}) };
 
@@ -66,7 +79,7 @@ export function DesignSystemPanel() {
       <div className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto">
         <div className="w-full min-w-0 p-3 space-y-6">
           {/* Color Palettes */}
-          <div>
+          <div id="design-section-palettes">
             <h3 className="px-2 pb-1.5 text-[11px] font-semibold text-slate-800 uppercase tracking-wider">
               <span className="border-b-2 border-[#0F172A] pb-0.5">Color Palettes</span>
             </h3>
@@ -229,7 +242,7 @@ export function DesignSystemPanel() {
           </div>
 
           {/* Global FX Controls */}
-          <div>
+          <div id="design-section-fx">
             <h3 className="px-2 pb-1.5 text-[11px] font-semibold text-slate-800 uppercase tracking-wider">
               <span className="border-b-2 border-[#0F172A] pb-0.5">Surface &amp; FX Controls</span>
             </h3>
@@ -336,10 +349,25 @@ export function DesignSystemPanel() {
       <div className="px-3 py-3 border-t border-slate-100 shrink-0">
         <Button
           type="button"
-          onClick={() => applyGlobalDesignToAllPages(globalStyles)}
-          className="w-full h-10 rounded-lg font-medium bg-[#0F172A] text-white hover:bg-[#1e293b]"
+          onClick={() => {
+            applyGlobalDesignToAllPages(globalStyles);
+            setAppliedConfirmation(true);
+            window.setTimeout(() => setAppliedConfirmation(false), 1800);
+            toast({
+              title: 'Global styles applied',
+              description: 'Colors, typography, and surface FX have been synced across all pages.',
+            });
+          }}
+          className="w-full h-10 rounded-lg font-medium bg-[#0F172A] text-white hover:bg-[#1e293b] gap-1.5"
         >
-          Apply Global Styles
+          {appliedConfirmation ? (
+            <>
+              <Check className="w-4 h-4 text-emerald-400" />
+              Global Styles Applied
+            </>
+          ) : (
+            'Apply Global Styles'
+          )}
         </Button>
       </div>
     </div>
