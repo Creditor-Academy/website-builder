@@ -126,6 +126,20 @@ Repo notes:
 - `.agents/rules/graphify.md` has no YAML frontmatter, so Antigravity silently ignores it. Add `trigger: always_on` or move it into AGENTS.md.
 - An `AGENTS.md` already exists: append the trial section instead of replacing it.
 
+<!-- product-docs:start -->
+## Product documents (what we are building)
+
+Athena Web Studio (Website Builder): multi-tenant no-code website builder, one of the seven Athena products. V1 + V2 is the product (no V3); later joins the shared Athena sign-in, AI credits and plan-based website limits.
+
+Read these before any task, and build only what they and the sprint task describe:
+- `docs/product/vision.md`: why this product exists and where it fits
+- `docs/product/features.md`: feature status, scope and what is missing
+- `docs/product/setup.md`: setup and the coding → QA → PR → merge workflow
+- `docs/product/overview.md`: repo map, Sprint 4 tasks and owners, do-nots
+
+If a request conflicts with these docs or the sprint, stop and ask the Team Lead or PM.
+<!-- product-docs:end -->
+
 ## Working rules (AI Coding Tools Trial, Sprint 4)
 1. Read `docs/ai-tasks/<TASK-CODE>.md` (the one matching the branch name) before editing. If it is missing, create it from `docs/ai-tasks/TEMPLATE.md` and stop for review.
 2. Plan in at most 5 steps; implement one step at a time; change only the files listed in the brief; keep diffs small.

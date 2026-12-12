@@ -1,6 +1,6 @@
 # Athena Web Studio – front end: product overview
 
-> Generated from this repo's README/docs/code, the Sprint 4 plan and the AI Coding Tools Trial playbook. Fuller vision, features and setup docs will live in `docs/product/vision.md`, `features.md` and `setup.md` (pending).
+> Generated from this repo's README/docs/code, the Sprint 4 plan and the AI Coding Tools Trial playbook. Fuller vision, features and setup docs will live in `docs/product/vision.md`, `features.md` and `setup.md` (filled from Farah's project documents, 12 Dec 2026).
 
 ## What it is
 Multi-tenant no-code website builder: visual editor, templates, pages and sections, asset library, forms and messages, publishing to subdomains or custom domains (README, AGENTS.md).
