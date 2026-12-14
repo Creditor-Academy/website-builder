@@ -180,59 +180,42 @@ const Resources = () => {
 
       <main id="main-content" tabIndex={-1} className="w-full">
       {/* ================= HERO SECTION ================= */}
-      <section className="relative flex min-h-[70svh] items-center justify-center overflow-hidden bg-slate-950 pb-16 pt-28 sm:min-h-[75svh] sm:pb-20 sm:pt-32">
-        <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden>
+      <section className="bg-slate-950 pb-16 pt-28 sm:pb-20 sm:pt-32">
+        <div className={cn(pageFrameClass, "grid items-center gap-8 lg:grid-cols-2 lg:gap-12")}>
           <img
             src="/assets/res.webp"
-            alt=""
+            alt="Web Studio editor with a page on the canvas"
             width={1024}
             height={1024}
-            {...({ fetchpriority: "high" } as React.ImgHTMLAttributes<HTMLImageElement>)}
             decoding="async"
-            className="h-full w-full object-cover opacity-40 brightness-[0.55]"
+            sizes="(min-width: 1024px) 36rem, 100vw"
+            className="order-1 aspect-square w-full rounded-2xl object-cover"
           />
-          <motion.div
-            animate={{ scale: [1, 1.08, 1], opacity: [0.25, 0.4, 0.25] }}
-            transition={{ duration: 10, repeat: Infinity }}
-            className="absolute left-1/2 top-1/2 h-[700px] w-[900px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-sky-400/25 blur-[140px]"
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-slate-950/50 via-slate-950/70 to-slate-950" />
-        </div>
-
-        <div className={cn(pageFrameClass, "relative z-10 flex flex-col items-center text-center")}>
-          <motion.h1
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-            className="mb-5 max-w-4xl text-[1.75rem] font-bold leading-[1.2] tracking-tight text-white drop-shadow-sm sm:mb-6 sm:text-4xl sm:leading-[1.18] md:text-[3.25rem] md:leading-[1.15]"
-          >
-            Learn the Web Studio workflow.
-            <span className="mt-2 block text-slate-300 sm:mt-3">
-              From blank canvas to a live published site.
-            </span>
-          </motion.h1>
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.12 }}
-            className="mb-10 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg"
-          >
-            Step-by-step guidance from the product manual—create a project, design on the canvas,
-            manage pages and assets, then publish without writing code.
-          </motion.p>
-          <div className="flex w-full flex-col flex-wrap items-center justify-center gap-3 sm:flex-row sm:gap-4">
-            <a
-              href="#resources-grid"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-slate-950 shadow-xl transition-all hover:bg-slate-200 sm:w-auto"
-            >
-              Browse guides <ArrowRight className="h-4 w-4" />
-            </a>
-            <Link
-              to="/login"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-white/20 bg-white/10 px-6 py-3.5 text-sm font-semibold text-white shadow-sm backdrop-blur-md transition-all hover:bg-white/20 sm:w-auto"
-            >
-              Open the Dashboard
-            </Link>
+          <div className="order-2">
+            <h1 className="mb-5 max-w-4xl text-[1.75rem] font-bold leading-[1.2] tracking-tight text-white sm:mb-6 sm:text-4xl sm:leading-[1.18] md:text-[3.25rem] md:leading-[1.15]">
+              Learn the Web Studio workflow.
+              <span className="mt-2 block text-slate-300 sm:mt-3">
+                From blank canvas to a live published site.
+              </span>
+            </h1>
+            <p className="mb-10 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
+              Step-by-step guidance from the product manual—create a project, design on the canvas,
+              manage pages and assets, then publish without writing code.
+            </p>
+            <div className="flex w-full flex-col flex-wrap items-stretch gap-3 sm:flex-row sm:items-center">
+              <a
+                href="#resources-grid"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-slate-950 shadow-xl transition-all hover:bg-slate-200 sm:w-auto"
+              >
+                Browse guides <ArrowRight className="h-4 w-4" />
+              </a>
+              <Link
+                to="/login"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-white/20 bg-white/10 px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-white/20 sm:w-auto"
+              >
+                Open the Dashboard
+              </Link>
+            </div>
           </div>
         </div>
       </section>
@@ -524,7 +507,6 @@ const Resources = () => {
                         decoding="async"
                         className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                       />
-                      <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[#0F172A]/80 to-transparent" />
                     </div>
                     <div className="flex items-center justify-between gap-3 px-1 pt-5 sm:px-2 sm:pt-6">
                       <div className="min-w-0">

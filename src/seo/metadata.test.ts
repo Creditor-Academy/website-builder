@@ -68,7 +68,7 @@ describe("route SEO metadata", () => {
     expect(head).toContain('"@type":"SoftwareApplication"');
     expect(head).toContain('"name":"Athena Web Studio"');
     expect(head).toContain('"@type":"BreadcrumbList"');
-    expect(head).toContain("/images/hero-canvas.webp");
+    expect(head).toContain("/images/hero-480.avif");
 
     const featuresHead = renderHead(SEO_PAGES.find((p) => p.path === "/features")!, "/features");
     expect(featuresHead).not.toContain("SoftwareApplication");

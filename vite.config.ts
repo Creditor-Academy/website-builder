@@ -44,7 +44,7 @@ export default defineConfig(({ mode }) => {
       }
     }
   },
-  plugins: [react(), mode === "development" && componentTagger(), gtmSnippetPlugin(env.VITE_GTM_ID || process.env.VITE_GTM_ID || ""), prerenderSeoPlugin()].filter(Boolean),
+  plugins: [react(), mode === "development" && componentTagger(), gtmSnippetPlugin(env.VITE_GTM_ID || process.env.VITE_GTM_ID || ""), deferBuiltCssPlugin(), prerenderSeoPlugin()].filter(Boolean),
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
@@ -57,6 +57,7 @@ export default defineConfig(({ mode }) => {
     include: ['src/**/*.test.{ts,tsx}'],
   },
   build: {
+    modulePreload: false,
     rollupOptions: {
       output: {
         manualChunks: {
@@ -84,6 +85,20 @@ function applySeoDocument(html: string, head: string, body: string): string {
   return html
     .replace(SEO_HEAD_PATTERN, `<!--seo:head:start-->\n    ${head}\n    <!--seo:head:end-->`)
     .replace(SEO_BODY_PATTERN, `<!--seo:body:start-->${body}<!--seo:body:end-->`);
+}
+
+/** Let the hero paint before the full stylesheet. Critical hero rules are inlined in index.html. */
+function deferBuiltCssPlugin(): Plugin {
+  return {
+    name: "defer-built-css",
+    enforce: "post",
+    transformIndexHtml(html) {
+      return html.replace(
+        /<link rel="stylesheet" crossorigin href="(\/assets\/[^"]+\.css)">/g,
+        '<link rel="stylesheet" crossorigin href="$1" media="print" onload="this.media=\'all\'"><noscript><link rel="stylesheet" href="$1"></noscript>',
+      );
+    },
+  };
 }
 
 /** Inserts the GTM snippet from VITE_GTM_ID. An empty or invalid id leaves the markers blank. */

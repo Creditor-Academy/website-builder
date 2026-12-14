@@ -231,6 +231,12 @@ async function prerender(origin) {
         // The snippet inserts a gtm.js tag while the page is open. Saving that tag
         // plus the snippet would load the container twice. Keep the snippet only.
         document.querySelectorAll('script[src*="googletagmanager.com/gtm.js"]').forEach((node) => node.remove());
+        // onload flips the deferred stylesheet to media=all. Save it deferred so the
+        // hero can paint before the full CSS file on a real visit.
+        document.querySelectorAll('link[rel="stylesheet"][onload]').forEach((link) => {
+          const href = link.getAttribute("href") || "";
+          if (href.includes("/assets/") && href.endsWith(".css")) link.media = "print";
+        });
       });
       const h1Count = await page.$$eval("h1", (nodes) => nodes.length);
       if (h1Count !== 1) {

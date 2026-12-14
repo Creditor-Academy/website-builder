@@ -572,7 +572,7 @@ export function renderHead(page: SeoPage, canonicalPath: string | null, preloadH
   );
   if (preloadHero) {
     lines.push(
-      `<link rel="preload" as="image" href="/images/hero-canvas.webp" fetchpriority="high" data-rh="true" />`,
+      `<link rel="preload" as="image" href="/images/hero-480.avif" imagesrcset="/images/hero-480.avif 480w, /images/hero-768.avif 768w" imagesizes="(min-width: 1024px) 42rem, 100vw" type="image/avif" fetchpriority="high" data-rh="true" />`,
     );
   }
   lines.push(`<script type="application/ld+json" data-rh="true">${json}</script>`);

@@ -118,59 +118,42 @@ const Templates = () => {
 
       <main id="main-content" tabIndex={-1} className="w-full">
       {/* ================= HERO SECTION ================= */}
-      <section className="relative flex min-h-[70svh] items-center justify-center overflow-hidden bg-slate-950 pb-16 pt-28 sm:min-h-[75svh] sm:pb-20 sm:pt-32">
-        <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden>
+      <section className="bg-slate-950 pb-16 pt-28 sm:pb-20 sm:pt-32">
+        <div className={cn(pageFrameClass, "grid items-center gap-8 lg:grid-cols-2 lg:gap-12")}>
           <img
             src={templatesImg}
-            alt=""
+            alt="Website template previews in the editor"
             width={640}
             height={640}
             decoding="async"
-            {...({ fetchpriority: "high" } as React.ImgHTMLAttributes<HTMLImageElement>)}
-            className="h-full w-full object-cover opacity-35"
+            sizes="(min-width: 1024px) 36rem, 100vw"
+            className="order-1 aspect-video w-full rounded-2xl object-cover"
           />
-          <motion.div
-            animate={{ scale: [1, 1.08, 1], opacity: [0.25, 0.4, 0.25] }}
-            transition={{ duration: 10, repeat: Infinity }}
-            className="absolute left-1/2 top-1/2 h-[700px] w-[900px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-blue-400/25 blur-[140px]"
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-slate-950/50 via-slate-950/70 to-slate-950" />
-        </div>
-
-        <div className={cn(pageFrameClass, "relative z-10 flex flex-col items-center text-center")}>
-          <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-            className="mb-5 max-w-4xl text-[1.75rem] font-bold leading-[1.2] tracking-tight text-white drop-shadow-sm sm:mb-6 sm:text-4xl sm:leading-[1.18] md:text-[3.25rem] md:leading-[1.15]"
-          >
-            Start with a blank canvas or template.
-            <span className="mt-2 block text-slate-300 sm:mt-3">
-              Customize and publish without writing code.
-            </span>
-          </motion.h1>
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.15 }}
-            className="mb-10 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg"
-          >
-            Create a project, pick Blank or a pre-built template, design on the visual canvas, and
-            publish to a Web Studio subdomain—or connect your own domain.
-          </motion.p>
-          <div className="flex w-full flex-col flex-wrap items-center justify-center gap-3 sm:flex-row sm:gap-4">
-            <a
-              href="#templates-grid"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-slate-950 shadow-xl transition-all hover:bg-slate-200 sm:w-auto"
-            >
-              Browse templates <ArrowRight className="h-4 w-4" />
-            </a>
-            <Link
-              to="/login"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-white/20 bg-white/10 px-6 py-3.5 text-sm font-semibold text-white shadow-sm backdrop-blur-md transition-all hover:bg-white/20 sm:w-auto"
-            >
-              Start 7-day trial
-            </Link>
+          <div className="order-2">
+            <h1 className="mb-5 max-w-4xl text-[1.75rem] font-bold leading-[1.2] tracking-tight text-white sm:mb-6 sm:text-4xl sm:leading-[1.18] md:text-[3.25rem] md:leading-[1.15]">
+              Start with a blank canvas or template.
+              <span className="mt-2 block text-slate-300 sm:mt-3">
+                Customize and publish without writing code.
+              </span>
+            </h1>
+            <p className="mb-10 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
+              Create a project, pick Blank or a pre-built template, design on the visual canvas, and
+              publish to a Web Studio subdomain—or connect your own domain.
+            </p>
+            <div className="flex w-full flex-col flex-wrap items-stretch gap-3 sm:flex-row sm:items-center">
+              <a
+                href="#templates-grid"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-slate-950 shadow-xl transition-all hover:bg-slate-200 sm:w-auto"
+              >
+                Browse templates <ArrowRight className="h-4 w-4" />
+              </a>
+              <Link
+                to="/login"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-white/20 bg-white/10 px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-white/20 sm:w-auto"
+              >
+                Start 7-day trial
+              </Link>
+            </div>
           </div>
         </div>
       </section>
@@ -218,13 +201,7 @@ const Templates = () => {
                       : "border-[#E5E7EB] bg-white shadow-[0_8px_32px_rgba(15,23,42,0.06)] hover:shadow-[0_20px_40px_rgba(15,23,42,0.1)]",
                   )}
                 >
-                  {template.popular && (
-                    <div className="absolute left-4 top-4 z-10 flex items-center gap-1.5 rounded-full bg-[#0F172A] px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-white sm:left-5 sm:top-5">
-                      <Sparkles className="h-3 w-3" /> Recommended
-                    </div>
-                  )}
-
-                  <div className="relative aspect-[4/3] overflow-hidden">
+                  <div className="aspect-[4/3] overflow-hidden">
                     <SkeletonImage
                       src={template.image}
                       alt={`${template.title} website template preview`}
@@ -233,22 +210,18 @@ const Templates = () => {
                       loading="lazy"
                       decoding="async"
                       skeletonClassName={isDark ? "bg-slate-800" : "bg-slate-200"}
-                      className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover/card:scale-105"
+                      className="h-full w-full object-cover"
                     />
-                    <div className="absolute inset-0 flex items-center justify-center bg-[#0F172A]/0 opacity-0 backdrop-blur-0 transition-all duration-500 group-hover/card:bg-[#0F172A]/40 group-hover/card:opacity-100 group-hover/card:backdrop-blur-sm group-focus-within/card:bg-[#0F172A]/40 group-focus-within/card:opacity-100 group-focus-within/card:backdrop-blur-sm">
-                      <button
-                        type="button"
-                        onClick={() => navigate("/login")}
-                        className="translate-y-3 rounded-full bg-white px-6 py-3 text-sm font-semibold text-[#0F172A] shadow-xl transition-all duration-500 hover:bg-slate-100 group-hover/card:translate-y-0 group-focus-within/card:translate-y-0"
-                      >
-                        Start with This
-                      </button>
-                    </div>
                   </div>
 
                   <div className="p-6 sm:p-8">
                     <div className="mb-3 flex items-start justify-between gap-3">
                       <h3 className="text-xl font-bold tracking-tight sm:text-2xl">{template.title}</h3>
+                      {template.popular ? (
+                        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#0F172A] px-2.5 py-1 text-xs font-bold uppercase tracking-wider text-white">
+                          <Sparkles className="h-3 w-3" aria-hidden="true" /> Recommended
+                        </span>
+                      ) : null}
                       <span
                         className={cn(
                           "shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold",
@@ -266,6 +239,13 @@ const Templates = () => {
                     >
                       {template.description}
                     </p>
+                    <button
+                      type="button"
+                      onClick={() => navigate("/login")}
+                      className="mt-5 inline-flex min-h-11 items-center rounded-full bg-[#0F172A] px-5 text-sm font-semibold text-white"
+                    >
+                      Start with This
+                    </button>
                   </div>
                 </motion.div>
               ))}
