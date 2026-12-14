@@ -73,3 +73,36 @@ curl -sI https://webstudio.lmsathena.com/<key>.txt | grep -i '^content-type'    
 
 Then in Search Console (property `https://webstudio.lmsathena.com/`) resubmit
 `sitemap.xml`.
+
+## 4. WS-001: sign-in from `/login` must stay on https (QA, 11 Dec 2026)
+
+QA (WS-001, Critical): opening `/login` (no trailing slash) redirected to
+http and sign-in then failed with "Incorrect email or password". On 14 Dec the
+live server still answers `/login` with a redirect to `/login/`, which means
+its `location /` still uses `$uri/` (a directory redirect) instead of the
+repo's rule. Behind the TLS proxy that redirect can come back as `http://`,
+and on http the Secure session and CSRF cookies are not sent.
+
+Add above `location / { ... }` (and apply sections 1 and 3 if not done yet):
+
+```nginx
+location ~ ^/(login|reset-password|verify-email)/?$ {
+    try_files /$1/index.html /app.html;
+}
+```
+
+The frontend now also moves any http page on the public host to https before
+the app starts (`src/lib/httpsGuard.ts`), and keeps an `http://` API base on
+https when the page is on https. That covers a stray redirect, but the server
+rule is the real fix.
+
+Check after `sudo nginx -t && sudo systemctl reload nginx`:
+
+```bash
+curl -sI https://webstudio.lmsathena.com/login  | grep -iE '^(HTTP|location)'   # 200, no location
+curl -sI https://webstudio.lmsathena.com/login/ | grep -iE '^(HTTP|location)'   # 200, no location
+curl -sI http://webstudio.lmsathena.com/login   | grep -iE '^(HTTP|location)'   # 301 to https://... (TLS proxy)
+```
+
+Then sign in on https://webstudio.lmsathena.com/login with the QA account and
+confirm the address bar stays on https and the dashboard opens.
