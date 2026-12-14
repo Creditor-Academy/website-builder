@@ -97,6 +97,7 @@ function HeroProductMockup({ isDark }: { isDark: boolean }) {
                 width={736}
                 height={981}
                 decoding="async"
+                sizes="(min-width: 1024px) 42rem, 100vw"
                 {...({ fetchpriority: "high" } as React.ImgHTMLAttributes<HTMLImageElement>)}
                 className="absolute inset-0 h-full w-full object-cover"
               />
@@ -166,6 +167,9 @@ function HeroProductMockup({ isDark }: { isDark: boolean }) {
             alt={thumb.alt}
             width={thumb.width}
             height={thumb.height}
+            loading="lazy"
+            decoding="async"
+            sizes="48px"
             className="block h-9 w-9 shrink-0 rounded-lg object-cover sm:h-12 sm:w-12 sm:rounded-xl"
           />
         ))}

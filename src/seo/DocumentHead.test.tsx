@@ -49,6 +49,11 @@ describe("DocumentHead dynamic article SEO updates", () => {
     await waitFor(() => {
       expect(document.title).toBe(second.title);
     });
+    const view = window as Window & { dataLayer?: { event?: string; page_title?: string }[] };
+    const views = (view.dataLayer ?? []).filter((entry) => entry.event === "page_view");
+    expect(views.length).toBeGreaterThanOrEqual(2);
+    expect(views[views.length - 1]?.page_title).toBe(second.title);
+    expect(document.title).toBe(second.title);
     expect(document.head.querySelectorAll('meta[name="description"]')).toHaveLength(1);
     expect(document.head.querySelector('meta[name="description"]')?.getAttribute("content")).toBe(second.description);
     expect(document.head.querySelectorAll('link[rel="canonical"]')).toHaveLength(1);

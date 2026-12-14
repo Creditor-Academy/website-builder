@@ -1,6 +1,14 @@
 # Live nginx for webstudio.lmsathena.com: SEO fixes (server team)
 
-`nginx.conf` in this repo has both changes. The live server
+The installable site file is `deploy/nginx/webstudio.conf`. Jenkins runs
+`deploy/install-nginx.sh` after the dist rsync: it backs up the current site
+file, keeps the TLS certificate lines and any `/api/` or `/sites/` proxy
+blocks, runs `nginx -t`, reloads, and restores the backup if that fails.
+It also 301s HTTP and `www` to `https://webstudio.lmsathena.com`, gzips
+JavaScript, and sets an immutable cache on `/assets/`.
+
+`nginx.conf` in this repo has the same location rules for a single HTTP
+server. The live server
 (Jenkins deploys to `/var/www/frontend/website-builder/dist`) needs the same
 lines in its site config, because today it answers
 

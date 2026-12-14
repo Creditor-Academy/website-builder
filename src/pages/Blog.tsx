@@ -1,14 +1,6 @@
-import { WebsiteEditor } from "@/components/editor/WebsiteEditor";
-import { createBlogPage } from "@/lib/defaultPageData";
-import { RouteHeading } from "@/seo/RouteHeading";
+import { Navigate } from "react-router-dom";
 
-const Blog = () => {
-  return (
-    <>
-      <RouteHeading path="/blog" />
-      <WebsiteEditor initialPage={createBlogPage()} />
-    </>
-  );
-};
-
-export default Blog;
+/** The guides library is the published writing. /blog redirects there. */
+export default function Blog() {
+  return <Navigate to="/guides/" replace />;
+}

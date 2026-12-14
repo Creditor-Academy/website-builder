@@ -2,13 +2,14 @@ import React, { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
-  Mail, 
   CheckCircle2, 
   ArrowRight,
   MessageSquare,
   Clock,
-  Globe
+  Globe,
+  MapPin,
 } from "lucide-react";
+import { OFFICE_ADDRESS } from "@/seo/metadata";
 import { cn } from "@/lib/utils";
 import Footer from "./Footer";
 import MarketingNav from "@/components/landing/MarketingNav";
@@ -119,10 +120,10 @@ export default function Contact() {
 
   const contactMethods = [
     { 
-      icon: <Mail className="w-6 h-6" />, 
-      title: "Email Us", 
-      value: "hello@webstudio.lmsathena.com",
-      description: "Send your questions or project inquiries directly to our team.",
+      icon: <MapPin className="w-6 h-6" />, 
+      title: "Office", 
+      value: OFFICE_ADDRESS,
+      description: "Athena LMS, the team behind Athena Web Studio.",
       color: "indigo"
     },
     { 

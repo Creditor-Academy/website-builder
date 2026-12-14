@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Helmet } from "react-helmet-async";
 import { useLocation } from "react-router-dom";
 import {
@@ -18,6 +19,18 @@ export default function DocumentHead() {
   const canonical = canonicalPath ? absoluteUrl(canonicalPath) : undefined;
   const { ogType, ogImage, ogImageAlt, isDefaultOgImage } = resolveSocialMedia(page);
   const jsonLd = buildJsonLd(page, canonicalPath);
+
+  useEffect(() => {
+    document.title = page.title;
+    const host = window as Window & { dataLayer?: Record<string, unknown>[] };
+    const dataLayer = (host.dataLayer = host.dataLayer || []);
+    dataLayer.push({
+      event: "page_view",
+      page_title: document.title,
+      page_path: `${pathname}${window.location.search}`,
+      page_location: window.location.href,
+    });
+  }, [pathname, page.title]);
 
   return (
     <Helmet>

@@ -1,0 +1,50 @@
+# Athena Web Studio
+
+> Athena Web Studio is a no-code website builder. You create a project, design pages on a visual canvas and publish the site to a live web address without writing code. It is part of Athena LMS.
+
+Athena Web Studio is part of Athena LMS. One login, one bill. A 7-day free trial is available. Six tools in one platform.
+
+## Pricing
+
+Web Studio is included with the Athena LMS plans:
+
+- Tier 1: $99 per month
+- Tier 2: $299 per month
+- Enterprise: $799 per month
+- Annual billing saves 17%.
+
+### Is Web Studio a separate subscription?
+
+No. Athena Web Studio is part of Athena LMS. You get one login and one bill, and you can start with a 7-day free trial.
+
+### What are the Athena LMS prices?
+
+Tier 1 is $99 per month, Tier 2 is $299 per month, and Enterprise is $799 per month. Annual billing saves 17%.
+
+### Can I use my own domain name?
+
+Yes. You can publish to a Web Studio subdomain or connect your own domain by adding the DNS records shown in Site Settings. Publishing includes automatic SSL.
+
+## Office
+
+12315 NE 97th St, Kirkland, WA 98033, United States
+
+## Pages
+
+- https://webstudio.lmsathena.com/
+- https://webstudio.lmsathena.com/features/
+- https://webstudio.lmsathena.com/templates/
+- https://webstudio.lmsathena.com/pricing/
+- https://webstudio.lmsathena.com/resources/
+- https://webstudio.lmsathena.com/guides/
+- https://webstudio.lmsathena.com/about/
+- https://webstudio.lmsathena.com/contact/
+
+## Guides
+
+- How to Build a Website Without Coding: 7 Steps: https://webstudio.lmsathena.com/guides/how-to-build-a-website-without-coding/
+- Coaching Website: Pages to Include and How to Build It: https://webstudio.lmsathena.com/guides/coaching-website-pages-and-how-to-build-it/
+- How to Connect a Custom Domain to Your Website: https://webstudio.lmsathena.com/guides/connect-custom-domain-to-website/
+- How to Make a Portfolio Website Without Coding: https://webstudio.lmsathena.com/guides/how-to-make-a-portfolio-website-without-coding/
+- Consultant Website: The Pages You Need and How to Build Them: https://webstudio.lmsathena.com/guides/consultant-website-pages-and-how-to-build-it/
+

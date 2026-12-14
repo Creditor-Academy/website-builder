@@ -228,6 +228,9 @@ async function prerender(origin) {
         keepLast('meta[name="twitter:image"]');
         const jsonLd = [...document.querySelectorAll('script[type="application/ld+json"]')];
         jsonLd.slice(0, -1).forEach((node) => node.remove());
+        // The snippet inserts a gtm.js tag while the page is open. Saving that tag
+        // plus the snippet would load the container twice. Keep the snippet only.
+        document.querySelectorAll('script[src*="googletagmanager.com/gtm.js"]').forEach((node) => node.remove());
       });
       const h1Count = await page.$$eval("h1", (nodes) => nodes.length);
       if (h1Count !== 1) {
@@ -257,7 +260,7 @@ async function verify(gtmId) {
     throw new Error("robots.txt does not point at the sitemap");
   }
   const sitemap = fs.readFileSync(path.join(dist, "sitemap.xml"), "utf8");
-  for (const blocked of ["/login", "/dashboard", "/builder", "/editor", "/admin", "/reset-password"]) {
+  for (const blocked of ["/login", "/dashboard", "/builder", "/editor", "/admin", "/reset-password", "/blog/", "/services/", "/careers/", "/help/", "/status/", "/start/"]) {
     if (sitemap.includes(blocked)) throw new Error(`sitemap includes non-indexable ${blocked}`);
   }
   if (!sitemap.includes("https://webstudio.lmsathena.com/")) {
@@ -268,6 +271,12 @@ async function verify(gtmId) {
     if (!loc.endsWith("/")) throw new Error(`sitemap URL has no trailing slash (canonical form): ${loc}`);
   }
 
+  const llmsPath = path.join(dist, "llms.txt");
+  if (!fs.existsSync(llmsPath)) throw new Error("llms.txt is missing from dist");
+  const llms = fs.readFileSync(llmsPath, "utf8");
+  if (!llms.includes("12315 NE 97th St") || !llms.includes("$99") || llms.includes("@")) {
+    throw new Error("llms.txt must include the office and prices and must not include an email");
+  }
   const rssPath = path.join(dist, "rss.xml");
   if (!fs.existsSync(rssPath)) throw new Error("rss.xml is missing from dist");
   const rss = fs.readFileSync(rssPath, "utf8");
@@ -304,8 +313,8 @@ async function verify(gtmId) {
     }
   }
 
-  const marketing = new Set(["/", "/features", "/templates", "/resources", "/contact", "/privacy-policy", "/terms-of-service", "/pricing"]);
-  const slashPages = ["features", "templates", "resources", "contact", "privacy-policy", "terms-of-service", "pricing", "services", "about", "blog", "careers", "help", "status", "start", "guides"];
+  const marketing = new Set(["/", "/features", "/templates", "/resources", "/contact", "/privacy-policy", "/terms-of-service", "/pricing", "/about", "/guides"]);
+  const slashPages = ["features", "templates", "resources", "contact", "privacy-policy", "terms-of-service", "pricing", "services", "about", "careers", "help", "status", "start", "guides"];
   for (const guideFile of ["ws-visual-canvas.webp", "ws-templates-library.webp", "ws-mobile-view.webp"]) {
     if (!fs.existsSync(path.join(dist, "images", "guides", guideFile))) throw new Error(`guide image ${guideFile} is missing from dist`);
   }
@@ -340,8 +349,14 @@ async function verify(gtmId) {
     if (entry.path === "/" && !html.includes('"@type":"SoftwareApplication"')) {
       throw new Error("home page is missing SoftwareApplication JSON-LD");
     }
-    if (entry.path === "/" && (html.includes("12315 NE 97th Street") || html.includes("+1 (425) 400-9246"))) {
-      throw new Error("home JSON-LD includes an address or phone that is not on the site");
+    if (entry.path === "/" && !html.includes("12315 NE 97th St")) {
+      throw new Error("home JSON-LD is missing the Kirkland office address");
+    }
+    if (html.includes("hello@") || html.includes("+1 (425)")) {
+      throw new Error(`${entry.path} publishes an email address or phone number`);
+    }
+    if (entry.path === "/pricing" && (html.includes("$19") || html.includes("14-day") || html.includes("14 day"))) {
+      throw new Error("pricing page still has the old plan prices or trial length");
     }
     if (entry.path !== "/" && html.includes("SoftwareApplication")) {
       throw new Error(`${entry.path} should not repeat SoftwareApplication JSON-LD`);

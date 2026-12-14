@@ -3,7 +3,8 @@ import { renderGtmBody, renderGtmHead } from "./gtm";
 import {
   APP_SHELL,
   NOT_FOUND_PAGE,
-  ORGANIZATION_EMAIL,
+  OFFICE_ADDRESS,
+  OFFICE_STREET,
   ORGANIZATION_ID,
   ORGANIZATION_NAME,
   ORGANIZATION_SAME_AS,
@@ -28,7 +29,10 @@ describe("route SEO metadata", () => {
     expect(new Set(descriptions).size).toBe(descriptions.length);
     for (const description of descriptions) {
       expect(description.length).toBeGreaterThan(40);
-      expect(description.length).toBeLessThanOrEqual(160);
+      expect(description.length).toBeLessThanOrEqual(155);
+    }
+    for (const page of allPages) {
+      expect(page.title.length).toBeLessThanOrEqual(60);
     }
     for (const page of allPages) {
       expect(page.heading.length).toBeGreaterThan(0);
@@ -88,7 +92,12 @@ describe("route SEO metadata", () => {
     expect(xml).toContain("/about");
     expect(xml).toContain("/pricing");
     expect(xml).not.toContain("/login");
+    expect(xml).not.toContain("/blog");
+    expect(xml).not.toContain("/services");
+    expect(xml).not.toContain("/careers");
     expect(resolveSeo("/about").page.robots).toBe("index, follow");
+    expect(resolveSeo("/blog").page).toBe(NOT_FOUND_PAGE);
+    expect(resolveSeo("/services").page.robots).toBe("noindex, nofollow");
     expect(resolveSeo("/editor").page).toBe(APP_SHELL);
     expect(resolveSeo("/editor").page.capture).toBe("shell");
   });
@@ -200,7 +209,7 @@ function graphNodes(page: (typeof SEO_PAGES)[number]): Record<string, unknown>[]
 }
 
 describe("home Organization schema", () => {
-  it("includes name, url, logo, description, email and official sameAs profiles", () => {
+  it("includes name, url, logo, description, office address and official sameAs profiles", () => {
     const home = SEO_PAGES.find((entry) => entry.path === "/")!;
     const organizations = graphNodes(home).filter((node) => node["@type"] === "Organization");
     expect(organizations).toHaveLength(1);
@@ -215,8 +224,17 @@ describe("home Organization schema", () => {
     expect(organization.description).toBe(
       "Athena LMS is a learning management system company and the team behind Athena Web Studio, a no-code website builder.",
     );
-    expect(organization.email).toBe(ORGANIZATION_EMAIL);
-    expect(organization.email).toBe("hello@webstudio.lmsathena.com");
+    expect(organization.email).toBeUndefined();
+    expect(organization.address).toMatchObject({
+      "@type": "PostalAddress",
+      streetAddress: OFFICE_STREET,
+      addressLocality: "Kirkland",
+      addressRegion: "WA",
+      postalCode: "98033",
+      addressCountry: "US",
+    });
+    expect(JSON.stringify(organization)).not.toMatch(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);
+    expect(OFFICE_ADDRESS).toContain("12315 NE 97th St");
     const sameAs = organization.sameAs as string[];
     expect(sameAs.length).toBeGreaterThan(0);
     expect(sameAs).toEqual([...ORGANIZATION_SAME_AS]);
