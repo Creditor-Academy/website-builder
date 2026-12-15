@@ -14,6 +14,7 @@ import {
   Image as ImageIcon,
   MessageSquare,
   User as UserIcon,
+  CreditCard,
 } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
 
@@ -481,6 +482,7 @@ function SidebarNav({
           <NavItem collapsed={collapsed} onNavigate={onNavigate} icon={<Layout className="h-4 w-4" />} label="Templates" to={`${base}/templates`} />
           <NavItem collapsed={collapsed} onNavigate={onNavigate} icon={<ImageIcon className="h-4 w-4" />} label="Assets" to={`${base}/assets`} />
           <NavItem collapsed={collapsed} onNavigate={onNavigate} icon={<MessageSquare className="h-4 w-4" />} label="Messages" to={`${base}/messages`} />
+          <NavItem collapsed={collapsed} onNavigate={onNavigate} icon={<CreditCard className="h-4 w-4" />} label="Billing & Plans" to={`${base}/billing`} />
           <NavItem collapsed={collapsed} onNavigate={onNavigate} icon={<UserIcon className="h-4 w-4" />} label="Profile" to={`${base}/profile`} />
         </>
       )}
@@ -500,6 +502,7 @@ function SidebarNav({
           )}
           <NavItem collapsed={collapsed} onNavigate={onNavigate} icon={<Layout className="h-4 w-4" />} label="Websites" to="/admin/websites" />
           <NavItem collapsed={collapsed} onNavigate={onNavigate} icon={<Activity className="h-4 w-4" />} label="Deployment Monitoring" to="/admin/deployment" />
+          <NavItem collapsed={collapsed} onNavigate={onNavigate} icon={<CreditCard className="h-4 w-4" />} label="Billing & Plans" to="/admin/billing" />
           <NavItem collapsed={collapsed} onNavigate={onNavigate} icon={<ShieldCheck className="h-4 w-4" />} label="Audit Logs" to="/admin/audit" />
         </div>
       )}
