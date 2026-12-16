@@ -4,7 +4,7 @@ import type { DashboardOutletContext } from '@/layouts/DashboardLayout';
 import {
     Plus, Globe, Trash2, Search, MessageSquare, Pencil,
     ArrowRight, LayoutTemplate, ListFilter, CheckCircle, Loader2, AlertTriangle,
-    Copy, MoreVertical, RotateCcw
+    Copy, MoreVertical, RotateCcw, RefreshCw
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -32,8 +32,8 @@ import useBuilderStore, { websitesForCurrentUser } from '@/store/useBuilderStore
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { SiteThumbnail } from '@/components/dashboard/SiteThumbnail';
-import Loading from '@/components/Common/LoadingUI';
 import { SkeletonImage } from '@/components/ui/SkeletonImage';
+import { Skeleton } from '@/components/ui/skeleton';
 import {
     DashboardHeroHeader,
     dashboardHeroPrimaryClass,
@@ -213,11 +213,59 @@ function validateProjectName(raw: string): string | null {
     return null;
 }
 
+/** WS-004: placeholder cards while the project list loads. */
+const WebsiteCardSkeletonGrid = () => (
+    <div className={dashboardCardGridClass} role="status" aria-live="polite" aria-label="Loading websites">
+        {Array.from({ length: 6 }).map((_, i) => (
+            <div key={i} className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+                <Skeleton className="aspect-[16/10] w-full rounded-none bg-slate-100" />
+                <div className="space-y-3 p-4">
+                    <Skeleton className="h-4 w-2/3 bg-slate-100" />
+                    <Skeleton className="h-3 w-1/3 bg-slate-100" />
+                    <div className="flex gap-2 pt-2">
+                        <Skeleton className="h-8 flex-1 bg-slate-100" />
+                        <Skeleton className="h-8 w-8 bg-slate-100" />
+                    </div>
+                </div>
+            </div>
+        ))}
+        <span className="sr-only">Loading websites</span>
+    </div>
+);
+
+/** WS-004: shown instead of the empty state when the project list could not load. */
+const LoadErrorPanel = ({ message, onRetry }: { message: string; onRetry: () => void }) => (
+    <div
+        role="alert"
+        className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-rose-200 bg-rose-50 px-6 py-12 text-center"
+    >
+        <AlertTriangle className="h-8 w-8 text-rose-500" aria-hidden="true" />
+        <p className="max-w-md text-sm font-medium text-rose-800">{message}</p>
+        <Button onClick={onRetry} variant="outline" className="gap-2 border-rose-300 bg-white text-rose-700 hover:bg-rose-100">
+            <RefreshCw className="h-4 w-4" aria-hidden="true" />
+            Retry
+        </Button>
+    </div>
+);
+
+/** WS-004: the list below may be out of date because the last refresh failed. */
+const LoadErrorBanner = ({ message, onRetry }: { message: string; onRetry: () => void }) => (
+    <div role="alert" className="mb-4 flex flex-wrap items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+        <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
+        <span className="min-w-0 flex-1">{message} The list below may be out of date.</span>
+        <Button size="sm" variant="outline" onClick={onRetry} className="gap-1.5 bg-white">
+            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+            Retry
+        </Button>
+    </div>
+);
+
 const UserDashboard = () => {
     const navigate = useNavigate();
     const location = useLocation();
     const websites = useBuilderStore((state) => state.websites) ?? [];
     const fetchWebsites = useBuilderStore((state) => state.fetchWebsites);
+    const websitesLoadError = useBuilderStore((state) => state.websitesLoadError);
     const createWebsite = useBuilderStore((state) => state.createWebsite);
     const deleteWebsite = useBuilderStore((state) => state.deleteWebsite);
     const restoreWebsite = useBuilderStore((state) => state.restoreWebsite);
@@ -274,6 +322,8 @@ const UserDashboard = () => {
         return () => window.removeEventListener("userUpdated", handleUserUpdated);
     }, []);
 
+    const [reloadKey, setReloadKey] = useState(0);
+
     useEffect(() => {
         let mounted = true;
         setIsLoadingSites(true);
@@ -283,7 +333,9 @@ const UserDashboard = () => {
         return () => {
             mounted = false;
         };
-    }, [isAdmin, fetchWebsites]);
+    }, [isAdmin, fetchWebsites, reloadKey]);
+
+    const retryLoadSites = () => setReloadKey((key) => key + 1);
 
     useEffect(() => {
         templateApi.getWebsiteTemplates()
@@ -737,8 +789,14 @@ const UserDashboard = () => {
                 </div>
             </div>
 
-            {isLoadingSites ? (
-                <Loading label="Loading websites" />
+            {websitesLoadError && !isLoadingSites && siteList.length > 0 && (
+                <LoadErrorBanner message={websitesLoadError} onRetry={retryLoadSites} />
+            )}
+
+            {isLoadingSites && siteList.length === 0 ? (
+                <WebsiteCardSkeletonGrid />
+            ) : websitesLoadError && siteList.length === 0 ? (
+                <LoadErrorPanel message={websitesLoadError} onRetry={retryLoadSites} />
             ) : siteList.filter((w) => w.status?.toLowerCase() !== 'deleted').length === 0 && filterStatus === 'all' && !searchQuery.trim() ? (
                 <EmptyState onAction={() => setIsDialogOpen(true)} />
             ) : filteredWebsites.length === 0 ? (
