@@ -2,6 +2,8 @@ import { useCallback, useLayoutEffect, useState } from 'react';
 import { useCanvasEngine } from './CanvasEngineContext';
 
 export const OVERLAY_MEASURE_EVENT = 'canvas-overlay-measure';
+/** Frame width transition is 0.25s; measure just after it ends. */
+export const FRAME_TRANSITION_SETTLE_MS = 320;
 
 export function requestOverlayMeasure() {
   window.dispatchEvent(new Event(OVERLAY_MEASURE_EVENT));
@@ -70,6 +72,13 @@ export function useOverlayBoxes(nodeIds: string[]) {
     window.addEventListener(OVERLAY_MEASURE_EVENT, measure);
     const settleRaf = requestAnimationFrame(measure);
     const settleTimer = window.setTimeout(measure, 160);
+    // WS-006: switching to tablet or mobile animates the frame width for 250 ms
+    // (CanvasRenderer / CanvasViewport). A node that only moves during that
+    // animation never triggers the ResizeObserver, so measure again once the
+    // transition ends, with a timer as a fallback.
+    const frameNode = frameRef.current;
+    frameNode?.addEventListener('transitionend', measure);
+    const transitionTimer = window.setTimeout(measure, FRAME_TRANSITION_SETTLE_MS);
     let frame = 0;
     if (interacting) {
       const tick = () => {
@@ -85,6 +94,8 @@ export function useOverlayBoxes(nodeIds: string[]) {
       window.removeEventListener(OVERLAY_MEASURE_EVENT, measure);
       cancelAnimationFrame(settleRaf);
       window.clearTimeout(settleTimer);
+      window.clearTimeout(transitionTimer);
+      frameNode?.removeEventListener('transitionend', measure);
       cancelAnimationFrame(frame);
     };
   }, [device, frameRef, interacting, key, measure, nodeIds, nodeIds.length, overlayRef, previewMode, viewportRef, zoom]);
@@ -132,6 +143,13 @@ export function useOverlayBox(nodeId: string | null) {
     window.addEventListener(OVERLAY_MEASURE_EVENT, measure);
     const settleRaf = requestAnimationFrame(measure);
     const settleTimer = window.setTimeout(measure, 160);
+    // WS-006: switching to tablet or mobile animates the frame width for 250 ms
+    // (CanvasRenderer / CanvasViewport). A node that only moves during that
+    // animation never triggers the ResizeObserver, so measure again once the
+    // transition ends, with a timer as a fallback.
+    const frameNode = frameRef.current;
+    frameNode?.addEventListener('transitionend', measure);
+    const transitionTimer = window.setTimeout(measure, FRAME_TRANSITION_SETTLE_MS);
     let frame = 0;
     if (interacting) {
       const tick = () => {
@@ -148,6 +166,8 @@ export function useOverlayBox(nodeId: string | null) {
       window.removeEventListener(OVERLAY_MEASURE_EVENT, measure);
       cancelAnimationFrame(settleRaf);
       window.clearTimeout(settleTimer);
+      window.clearTimeout(transitionTimer);
+      frameNode?.removeEventListener('transitionend', measure);
       cancelAnimationFrame(frame);
     };
   }, [device, frameRef, interacting, measure, nodeId, overlayRef, previewMode, viewportRef, zoom]);
