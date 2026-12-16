@@ -14,6 +14,7 @@ import {
   validateSession,
 } from "@/lib/authSession";
 import { BrandLogo } from "@/components/Common/BrandLogo";
+import { describeLoginError, validateLoginFields } from "@/lib/authErrors";
 
 // ── Moved outside so React never sees a new component type on re-render ────────
 
@@ -469,9 +470,7 @@ export default function LoginSignup() {
 
   const handleLogin = async () => {
     setLoginError("");
-    const nextFieldErrors: { email?: string; password?: string } = {};
-    if (!loginData.email.trim()) nextFieldErrors.email = "Email is required.";
-    if (!loginData.password) nextFieldErrors.password = "Password is required.";
+    const nextFieldErrors = validateLoginFields(loginData.email, loginData.password);
     if (nextFieldErrors.email || nextFieldErrors.password) {
       setFieldErrors(nextFieldErrors);
       return;
@@ -494,13 +493,7 @@ export default function LoginSignup() {
       navigate(getDashboardPath(res.data.user));
     } catch (err: any) {
       console.error(err);
-      if (!err?.response) {
-        setLoginError("Unable to reach the server. Please check your connection and try again.");
-      } else if (err.response.status >= 500) {
-        setLoginError("Server error while signing in. Please try again in a moment.");
-      } else {
-        setLoginError(err.response?.data?.message || err.response?.data?.error || "Incorrect email or password.");
-      }
+      setLoginError(describeLoginError(err));
     } finally {
       setIsLoadingLogin(false);
     }
@@ -540,7 +533,7 @@ export default function LoginSignup() {
         navigate(getDashboardPath(res.data.user));
       } catch (err: any) {
         console.error(err);
-        setLoginError(err.response?.data?.message || err.response?.data?.error || "Google login failed.");
+        setLoginError(err?.response?.status === 401 ? "Google login failed. Please try again." : describeLoginError(err));
       } finally {
         setIsLoadingLogin(false);
       }
