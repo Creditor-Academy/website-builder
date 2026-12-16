@@ -5,6 +5,7 @@ import { DEVICE_WIDTHS } from '@/builder/types';
 import { CANVAS_HEIGHT_HANDLE, MIN_CANVAS_HEIGHT } from '@/builder/freeMove';
 import { useCanvasEngine } from './CanvasEngineContext';
 import { requestOverlayMeasure } from './useOverlayBox';
+import { useAssetDrop } from './useAssetDrop';
 
 const CANVAS_GUTTER = 32;
 
@@ -16,6 +17,7 @@ export function CanvasViewport({ children }: { children: ReactNode }) {
   const zoomAnchorRef = useRef<{ canvasX: number; canvasY: number; clientX: number; clientY: number } | null>(null);
   const gestureStartZoomRef = useRef(100);
   const [contentHeight, setContentHeight] = useState(800);
+  const assetDrop = useAssetDrop(previewMode);
 
   const fittedKeyRef = useRef<string | null>(null);
 
@@ -178,6 +180,9 @@ export function CanvasViewport({ children }: { children: ReactNode }) {
       id="tour-canvas"
       data-device={device}
       className={cn('relative z-0 isolate h-full w-full overflow-auto bg-[hsl(var(--builder-panel))]', previewMode && 'is-preview')}
+      onDragOver={assetDrop.onDragOver}
+      onDragLeave={assetDrop.onDragLeave}
+      onDrop={assetDrop.onDrop}
       onClick={() => {
         if (previewMode) return;
         if (clickSuppressRef.current) {

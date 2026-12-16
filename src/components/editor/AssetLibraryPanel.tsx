@@ -17,6 +17,7 @@ import { cn } from '@/lib/utils';
 import { getAssetUploadSizeError } from '@/lib/assetUpload';
 import { findNode } from '@/builder/tree';
 import { normalizePageSections } from '@/builder/adapter';
+import { assetFitsElement, replacedSourceContent, writeAssetDrag } from '@/builder/assetDrop';
 import type { CanvasElement } from '@/builder/types';
 
 // ── Shared card used in every tab grid ─────────────────────────────────────
@@ -40,6 +41,17 @@ function AssetCard({ item, copiedId, canApplyDirect, onCopy, onDelete, onPreview
         <div
             role="button"
             tabIndex={0}
+            draggable={item.type === 'image' || item.type === 'video'}
+            onDragStart={(e) => {
+                // WS-008: drop on an image (or video) element on the canvas to replace its source.
+                writeAssetDrag(e.dataTransfer, {
+                    id: item.id,
+                    name: item.name,
+                    url: item.url,
+                    type: item.type === 'video' ? 'video' : 'image',
+                });
+                e.dataTransfer.effectAllowed = 'copy';
+            }}
             onClick={() => (canApplyDirect ? onApply(item) : onPreview(item))}
             onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
@@ -51,7 +63,7 @@ function AssetCard({ item, copiedId, canApplyDirect, onCopy, onDelete, onPreview
                     }
                 }
             }}
-            title={canApplyDirect ? `Apply ${item.name} to selected element` : `Preview ${item.name}`}
+            title={canApplyDirect ? `Replace the selected element with ${item.name}, or drag it onto an image` : `Preview ${item.name}, or drag it onto an image on the canvas`}
             className="group relative aspect-square rounded-xl overflow-hidden bg-slate-100 hover:shadow-lg transition-all duration-300 cursor-pointer"
         >
             {item.type === 'image' ? (
@@ -62,6 +74,7 @@ function AssetCard({ item, copiedId, canApplyDirect, onCopy, onDelete, onPreview
                     <img
                         src={item.url}
                         alt={item.name}
+                        draggable={false}
                         loading="lazy"
                         onLoad={() => setImgLoaded(true)}
                         onError={() => setImgLoaded(true)}
@@ -186,18 +199,13 @@ export function AssetLibraryPanel() {
 
     const canApplyAssetToSelection = (item: Asset) => {
         if (!selectedElement) return false;
-        if (selectedElement.type === 'image' && item.type === 'image') return true;
-        if (selectedElement.type === 'video' && item.type === 'video') return true;
-        return false;
+        return assetFitsElement(item.type, selectedElement.type);
     };
 
     const handleApplyAsset = (item: Asset) => {
         if (selectedElement && canApplyAssetToSelection(item)) {
             updateCanvasNode(selectedElement.id, {
-                content: {
-                    ...selectedElement.content,
-                    src: item.url,
-                },
+                content: replacedSourceContent(selectedElement.content, item),
             });
             toast({
                 title: item.type === 'video' ? 'Video applied' : 'Image applied',
