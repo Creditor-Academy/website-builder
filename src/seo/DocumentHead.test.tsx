@@ -49,10 +49,10 @@ describe("DocumentHead dynamic article SEO updates", () => {
     await waitFor(() => {
       expect(document.title).toBe(second.title);
     });
-    const view = window as Window & { dataLayer?: { event?: string; page_title?: string }[] };
+    const view = window as Window & { dataLayer?: { event?: string; page_title?: string; page_path?: string; page_location?: string }[] };
     const views = (view.dataLayer ?? []).filter((entry) => entry.event === "page_view");
-    expect(views.length).toBeGreaterThanOrEqual(2);
-    expect(views[views.length - 1]?.page_title).toBe(second.title);
+    expect(views).toHaveLength(1);
+    expect(views[0]?.page_title).toBe(second.title);
     expect(document.title).toBe(second.title);
     expect(document.head.querySelectorAll('meta[name="description"]')).toHaveLength(1);
     expect(document.head.querySelector('meta[name="description"]')?.getAttribute("content")).toBe(second.description);
@@ -72,5 +72,37 @@ describe("DocumentHead dynamic article SEO updates", () => {
     expect(document.head.querySelector('meta[name="twitter:image"]')?.getAttribute("content")).toBe(
       `https://webstudio.lmsathena.com${second.article!.image}`,
     );
+  });
+
+  it("does not send a reset-password token in the SPA page_view", async () => {
+    let goTo: (to: string) => void = () => {};
+
+    function Harness() {
+      const navigate = useNavigate();
+      goTo = (to: string) => navigate(to);
+      return <DocumentHead />;
+    }
+
+    render(
+      <HelmetProvider>
+        <MemoryRouter initialEntries={["/reset-password?token=secret-token"]}>
+          <Harness />
+        </MemoryRouter>
+      </HelmetProvider>,
+    );
+
+    await act(async () => {
+      goTo("/login");
+    });
+    await act(async () => {
+      goTo("/reset-password?token=secret-token");
+    });
+
+    const view = window as Window & { dataLayer?: { event?: string; page_path?: string; page_location?: string }[] };
+    const views = (view.dataLayer ?? []).filter((entry) => entry.event === "page_view");
+    const reset = views.find((entry) => entry.page_path === "/reset-password");
+    expect(reset).toBeDefined();
+    expect(JSON.stringify(views)).not.toContain("secret-token");
+    expect(reset?.page_location).not.toContain("?");
   });
 });

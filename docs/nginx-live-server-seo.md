@@ -1,11 +1,11 @@
 # Live nginx for webstudio.lmsathena.com: SEO fixes (server team)
 
-The installable site file is `deploy/nginx/webstudio.conf`. Jenkins runs
-`deploy/install-nginx.sh` after the dist rsync: it backs up the current site
-file, keeps the TLS certificate lines and any `/api/` or `/sites/` proxy
-blocks, runs `nginx -t`, reloads, and restores the backup if that fails.
-It also 301s HTTP and `www` to `https://webstudio.lmsathena.com`, gzips
-JavaScript, and sets an immutable cache on `/assets/`.
+The site file to apply by hand is `deploy/nginx/webstudio.conf`. Jenkins
+deploys the built files only. It does not install nginx config. DevOps copies
+that file onto the webstudio server after reading the TLS notes below.
+`deploy/install-nginx.sh` is a dry run unless someone already root passes
+`--apply`, and it refuses to install when the webstudio server file has no
+`ssl_certificate` of its own.
 
 `nginx.conf` in this repo has the same location rules for a single HTTP
 server. The live server

@@ -130,15 +130,6 @@ pipeline {
             }
         }
 
-        stage('Install Nginx Config') {
-            steps {
-                sh '''
-                    set -e
-                    bash deploy/install-nginx.sh
-                '''
-            }
-        }
-
         stage('Post Deployment Verification') {
             steps {
                 sh '''

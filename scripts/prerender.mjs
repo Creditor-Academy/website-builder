@@ -110,6 +110,27 @@ function stripTags(html) {
     .trim();
 }
 
+/** 404 is rendered after home overwrites dist/index.html, so restore a blocking stylesheet. */
+function blockingStylesheet(html) {
+  const stripped = html.replace(/<noscript><link rel="stylesheet" href="\/assets\/[^"]+\.css"><\/noscript>/g, "");
+  return stripped.replace(
+    /<link rel="stylesheet"[^>]*href="(\/assets\/[^"]+\.css)"[^>]*>/g,
+    '<link rel="stylesheet" crossorigin href="$1">',
+  );
+}
+
+/** Marketing HTML only. app.html, login, and 404 keep a blocking stylesheet and modulepreload. */
+function deferMarketingDocument(html) {
+  const withoutPreload = html.replace(/<link rel="modulepreload"[^>]*>/g, "");
+  return withoutPreload.replace(
+    /<link rel="stylesheet"([^>]*?)href="(\/assets\/[^"]+\.css)"([^>]*)>/g,
+    (full, before, href, after) => {
+      if (full.includes('onload="this.media=')) return full;
+      return `<link rel="stylesheet"${before}href="${href}" media="print" onload="this.media='all'"${after}><noscript><link rel="stylesheet" href="${href}"></noscript>`;
+    },
+  );
+}
+
 function countTags(html, pattern) {
   return [...html.matchAll(pattern)].length;
 }
@@ -199,8 +220,8 @@ async function prerender(origin) {
     });
 
     const jobs = [
-      ...manifest.content.map((entry) => ({ ...entry, url: entry.path })),
-      { ...manifest.notFound, url: manifest.notFound.path },
+      ...manifest.content.map((entry) => ({ ...entry, url: entry.path, deferStyles: true })),
+      { ...manifest.notFound, url: manifest.notFound.path, deferStyles: false },
     ];
 
     for (const job of jobs) {
@@ -231,12 +252,6 @@ async function prerender(origin) {
         // The snippet inserts a gtm.js tag while the page is open. Saving that tag
         // plus the snippet would load the container twice. Keep the snippet only.
         document.querySelectorAll('script[src*="googletagmanager.com/gtm.js"]').forEach((node) => node.remove());
-        // onload flips the deferred stylesheet to media=all. Save it deferred so the
-        // hero can paint before the full CSS file on a real visit.
-        document.querySelectorAll('link[rel="stylesheet"][onload]').forEach((link) => {
-          const href = link.getAttribute("href") || "";
-          if (href.includes("/assets/") && href.endsWith(".css")) link.media = "print";
-        });
       });
       const h1Count = await page.$$eval("h1", (nodes) => nodes.length);
       if (h1Count !== 1) {
@@ -244,7 +259,8 @@ async function prerender(origin) {
         throw new Error(`${job.url} rendered ${h1Count} h1 elements: ${texts.join(" | ")}`);
       }
       const html = await page.content();
-      fs.writeFileSync(path.join(dist, job.file), html);
+      const saved = job.deferStyles ? deferMarketingDocument(html) : blockingStylesheet(html);
+      fs.writeFileSync(path.join(dist, job.file), saved);
     }
   } finally {
     await browser.close();
