@@ -41,7 +41,7 @@ export const createPortfolioHeroSection = () => ({
     headline: 'Creative Developer & UI Designer',
     subheadline: 'Crafting high-performance digital experiences with precision and passion.',
     ctaText: 'View My Work',
-    imageUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=1200&q=80',
+    imageUrl: 'https://webstudio.lmsathena.com/defaults/cover.png',
   },
   components: [],
 });
@@ -60,7 +60,7 @@ export const createPortfolioAboutSection = () => ({
   content: {
     headline: 'Driven by Design, Focused on Detail',
     description: 'With over 5 years of experience in the digital space, I help brands bridge the gap between complex technology and human-centric design.',
-    imageUrl: 'https://images.unsplash.com/photo-1600132806370-bf17e65e942f?w=800&q=80',
+    imageUrl: 'https://webstudio.lmsathena.com/defaults/cover.png',
     imagePosition: 'left',
   },
   components: [],
@@ -101,9 +101,9 @@ export const createPortfolioGallerySection = () => ({
     headline: 'Selected Works',
     subheadline: 'Curated projects reflecting my commitment to excellence.',
     images: [
-      { id: uuidv4(), url: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800&q=80', title: 'Fintech Dashboard' },
-      { id: uuidv4(), url: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&q=80', title: 'SaaS Platform' },
-      { id: uuidv4(), url: 'https://images.unsplash.com/photo-1557821552-17105176677c?w=800&q=80', title: 'E-commerce App' },
+      { id: uuidv4(), url: 'https://webstudio.lmsathena.com/defaults/cover.png', title: 'Fintech Dashboard' },
+      { id: uuidv4(), url: 'https://webstudio.lmsathena.com/defaults/cover.png', title: 'SaaS Platform' },
+      { id: uuidv4(), url: 'https://webstudio.lmsathena.com/defaults/cover.png', title: 'E-commerce App' },
     ],
   },
   components: [],

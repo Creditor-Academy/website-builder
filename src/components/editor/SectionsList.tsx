@@ -120,7 +120,7 @@ const ELEMENT_CATEGORIES = [
     items: [
       { type: "text", name: "Text Block", icon: Type, description: "Rich text content", create: () => ({ id: uuidv4(), type: 'text', name: 'Text Block', content: { text: 'New text block content' }, styles: {} }) },
       { type: "button", name: "Button", icon: MousePointer2, description: "Interactive button", create: () => ({ id: uuidv4(), type: 'button', name: 'Button', content: { text: 'Click me' }, styles: {} }) },
-      { type: "image", name: "Image", icon: ImageIcon, description: "Single image block", create: () => ({ id: uuidv4(), type: 'image', name: 'Image', content: { imageUrl: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=800&q=80' }, styles: {} }) },
+      { type: "image", name: "Image", icon: ImageIcon, description: "Single image block", create: () => ({ id: uuidv4(), type: 'image', name: 'Image', content: { imageUrl: 'https://webstudio.lmsathena.com/defaults/cover.png' }, styles: {} }) },
     ]
   },
   {
@@ -147,7 +147,7 @@ const ELEMENT_CATEGORIES = [
         isComponent: true,
         create: () => ({
           type: 'image',
-          content: { imageUrl: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=400&q=80' },
+          content: { imageUrl: 'https://webstudio.lmsathena.com/defaults/cover.png' },
           position: { x: 150, y: 150 },
           style: { width: '200px', borderRadius: '12px' }
         })

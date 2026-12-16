@@ -8,7 +8,7 @@ export function GalleryMasonrySection({ section, isSelected, isEditing, onConten
 
   const addImage = () => {
     if (!onContentChange) return;
-    const url = window.prompt('Enter image URL', 'https://images.unsplash.com/photo-');
+    const url = window.prompt('Enter image URL', 'https://webstudio.lmsathena.com/defaults/cover.png');
     if (!url) return;
     const newImage = { id: Date.now().toString(), url, title: 'New Image' };
     onContentChange('images', [...(content.images || []), newImage]);

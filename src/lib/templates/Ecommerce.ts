@@ -38,7 +38,7 @@ export const createEcommerceHeroSection = () => ({
     headline: 'Conscious Goods for the Modern Home',
     subheadline: 'Eco-friendly, ethically sourced, and designed to last a lifetime.',
     ctaText: 'Shop New Arrivals',
-    imageUrl: 'https://images.unsplash.com/photo-1627384113972-f4c0392fe5aa?w=800&q=80', // New hero image
+    imageUrl: 'https://webstudio.lmsathena.com/defaults/cover.png', // New hero image
   },
   components: [],
 });
@@ -77,7 +77,7 @@ export const createEcommerceProductsSection = () => ({
   content: {
     headline: 'Featured Collection',
     images: [
-      { id: uuidv4(), url: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600&q=80', title: 'Premium Headphones' },
+      { id: uuidv4(), url: 'https://webstudio.lmsathena.com/defaults/cover.png', title: 'Premium Headphones' },
       { id: uuidv4(), url: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRaDgqqjUgpGs01gcneUe1YyKD4pP-lQL6cfw&s', title: 'Retro Camera' },
       { id: uuidv4(), url: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTM0TnAVV3V1VapV23zfgGxwgFLq6DgmU5RiA&s', title: 'Minimalist Watch' },
     ],

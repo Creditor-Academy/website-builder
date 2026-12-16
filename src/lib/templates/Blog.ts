@@ -44,9 +44,9 @@ export const createBlogLatestPosts = () => ({
   content: {
     headline: 'Latest Writing',
     posts: [
-      { id: uuidv4(), title: 'The Evolution of Interface Design', category: 'Design', author: 'Sarah Jenkins', excerpt: 'How spatial computing is changing the way we think about digital boundaries.', imageUrl: 'https://images.unsplash.com/photo-1561070791-2526d30994b5?w=800&q=80', url: '/articles/evolution-of-interface-design' },
-      { id: uuidv4(), title: 'Understanding Modern AI Models', category: 'Technology', author: 'David Chen', excerpt: 'A comprehensive guide to transformer architectures and their implications.', imageUrl: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?w=800&q=80', url: '/articles/understanding-modern-ai-models' },
-      { id: uuidv4(), title: 'The Remote Work Paradox', category: 'Culture', author: 'Elena Rossi', excerpt: 'Balancing autonomy and connection in the distributed era.', imageUrl: 'https://images.unsplash.com/photo-1593642632823-8f785ba67e45?w=800&q=80', url: '/articles/remote-work-paradox' },
+      { id: uuidv4(), title: 'The Evolution of Interface Design', category: 'Design', author: 'Sarah Jenkins', excerpt: 'How spatial computing is changing the way we think about digital boundaries.', imageUrl: 'https://webstudio.lmsathena.com/defaults/cover.png', url: '/articles/evolution-of-interface-design' },
+      { id: uuidv4(), title: 'Understanding Modern AI Models', category: 'Technology', author: 'David Chen', excerpt: 'A comprehensive guide to transformer architectures and their implications.', imageUrl: 'https://webstudio.lmsathena.com/defaults/cover.png', url: '/articles/understanding-modern-ai-models' },
+      { id: uuidv4(), title: 'The Remote Work Paradox', category: 'Culture', author: 'Elena Rossi', excerpt: 'Balancing autonomy and connection in the distributed era.', imageUrl: 'https://webstudio.lmsathena.com/defaults/cover.png', url: '/articles/remote-work-paradox' },
     ],
   },
 });
@@ -145,7 +145,7 @@ export const getBlogTemplate = () => ({
           content: {
             headline: 'The Evolution of Interface Design',
             subheadline: 'How spatial computing and context-aware systems are redefining our relationship with glass screens.',
-            imageUrl: 'https://images.unsplash.com/photo-1561070791-2526d30994b5?w=1200&q=80',
+            imageUrl: 'https://webstudio.lmsathena.com/defaults/cover.png',
           },
         },
         {
@@ -185,7 +185,7 @@ export const getBlogTemplate = () => ({
           content: {
             headline: 'Understanding Modern AI Models',
             subheadline: 'A practical, intuition-first guide to attention mechanisms, reasoning capabilities, and system architectures.',
-            imageUrl: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?w=1200&q=80',
+            imageUrl: 'https://webstudio.lmsathena.com/defaults/cover.png',
           },
         },
         {
@@ -225,7 +225,7 @@ export const getBlogTemplate = () => ({
           content: {
             headline: 'The Remote Work Paradox',
             subheadline: 'How high-performing distributed teams balance deep individual autonomy with meaningful organizational cohesion.',
-            imageUrl: 'https://images.unsplash.com/photo-1593642632823-8f785ba67e45?w=1200&q=80',
+            imageUrl: 'https://webstudio.lmsathena.com/defaults/cover.png',
           },
         },
         {
