@@ -168,44 +168,58 @@ export const SEO_PAGES: SeoPage[] = [
     heading: "A no-code website builder from Athena LMS",
     breadcrumb: "About",
   }),
-  shellPage({
+  page({
     path: "/services",
     title: "Services - Web Studio",
     description:
       "See a services-page layout in Athena Web Studio, the no-code builder for designing and publishing a website.",
     heading: "Services",
     breadcrumb: "Services",
+    robots: "noindex, nofollow",
   }),
-  shellPage({
+  page({
+    path: "/blog",
+    title: "Blog - Web Studio",
+    description:
+      "See a blog-page layout in Athena Web Studio, the no-code builder for designing and publishing a website.",
+    heading: "Blog",
+    breadcrumb: "Blog",
+    robots: "noindex, nofollow",
+  }),
+  page({
     path: "/careers",
     title: "Careers - Web Studio",
     description:
       "See a careers-page layout in Athena Web Studio, the no-code builder for designing and publishing a website.",
     heading: "Careers",
     breadcrumb: "Careers",
+    robots: "noindex, nofollow",
   }),
-  shellPage({
+  page({
     path: "/help",
     title: "Help - Web Studio",
     description:
       "See a help-page layout in Athena Web Studio, the no-code builder for designing and publishing a website.",
     heading: "Help",
     breadcrumb: "Help",
+    robots: "noindex, nofollow",
   }),
-  shellPage({
+  page({
     path: "/status",
     title: "Status - Web Studio",
     description:
       "See a status-page layout in Athena Web Studio, the no-code builder for designing and publishing a website.",
     heading: "Status",
     breadcrumb: "Status",
+    robots: "noindex, nofollow",
   }),
-  shellPage({
+  page({
     path: "/start",
     title: "Get Started - Web Studio",
     description: "Open the Athena Web Studio builder to start a site from a template or a blank canvas.",
     heading: "Get started",
     breadcrumb: "Get Started",
+    robots: "noindex, nofollow",
   }),
   page({
     path: "/guides",
@@ -327,6 +341,7 @@ export const TRAILING_SLASH_CANONICAL = new Set([
   "/pricing",
   "/services",
   "/about",
+  "/blog",
   "/careers",
   "/help",
   "/status",

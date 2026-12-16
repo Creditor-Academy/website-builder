@@ -96,8 +96,10 @@ describe("route SEO metadata", () => {
     expect(xml).not.toContain("/services");
     expect(xml).not.toContain("/careers");
     expect(resolveSeo("/about").page.robots).toBe("index, follow");
-    expect(resolveSeo("/blog").page).toBe(NOT_FOUND_PAGE);
+    expect(resolveSeo("/blog").page.path).toBe("/blog");
+    expect(resolveSeo("/blog").page.robots).toBe("noindex, nofollow");
     expect(resolveSeo("/services").page.robots).toBe("noindex, nofollow");
+    expect(resolveSeo("/services").page.capture).toBe("content");
     expect(resolveSeo("/editor").page).toBe(APP_SHELL);
     expect(resolveSeo("/editor").page.capture).toBe("shell");
   });

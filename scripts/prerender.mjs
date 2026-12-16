@@ -320,7 +320,7 @@ async function verify(gtmId) {
   }
 
   const marketing = new Set(["/", "/features", "/templates", "/resources", "/contact", "/privacy-policy", "/terms-of-service", "/pricing", "/about", "/guides"]);
-  const slashPages = ["features", "templates", "resources", "contact", "privacy-policy", "terms-of-service", "pricing", "services", "about", "careers", "help", "status", "start", "guides"];
+  const slashPages = ["features", "templates", "resources", "contact", "privacy-policy", "terms-of-service", "pricing", "services", "about", "blog", "careers", "help", "status", "start", "guides"];
   for (const guideFile of ["ws-visual-canvas.webp", "ws-templates-library.webp", "ws-mobile-view.webp"]) {
     if (!fs.existsSync(path.join(dist, "images", "guides", guideFile))) throw new Error(`guide image ${guideFile} is missing from dist`);
   }
@@ -330,7 +330,9 @@ async function verify(gtmId) {
     const canonical = entry.path === "/"
       ? "https://webstudio.lmsathena.com/"
       : `https://webstudio.lmsathena.com${entry.path}`;
-    const indexable = !["/login", "/reset-password", "/verify-email"].includes(entry.path);
+    const indexable = typeof entry.indexable === "boolean"
+      ? entry.indexable
+      : !["/login", "/reset-password", "/verify-email"].includes(entry.path);
     assertDocument(html, {
       title: entry.title,
       canonical,

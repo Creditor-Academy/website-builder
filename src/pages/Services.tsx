@@ -1,13 +1,12 @@
 import { WebsiteEditor } from "@/components/editor/WebsiteEditor";
 import { createServicesPage } from "@/lib/defaultPageData";
-import { RouteHeading } from "@/seo/RouteHeading";
+import EditorDemoFrame from "./EditorDemoFrame";
 
 const Services = () => {
   return (
-    <>
-      <RouteHeading path="/services" />
+    <EditorDemoFrame path="/services">
       <WebsiteEditor initialPage={createServicesPage()} />
-    </>
+    </EditorDemoFrame>
   );
 };
 

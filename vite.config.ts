@@ -149,6 +149,7 @@ function prerenderSeoPlugin(): Plugin {
             file: page.file,
             title: page.title,
             ogImage: resolveSocialMedia(page).ogImage,
+            indexable: page.robots.startsWith("index"),
           })),
           notFound: {
             path: "/seo-audit-missing-page",
