@@ -1,4 +1,5 @@
 import { v4 as uuidv4 } from 'uuid';
+import { cleanAltText } from '@/builder/altText';
 import {
   createButtonElement,
   createFormElement,
@@ -98,9 +99,9 @@ function paragraph(parentId: string, order: number, text: string, x: number, y: 
   });
 }
 
-function image(parentId: string, order: number, src: string, x: number, y: number, width = 480, alt = 'Image', height = 300): CanvasElement {
+function image(parentId: string, order: number, src: string, x: number, y: number, width = 480, alt = '', height = 300): CanvasElement {
   const element = createImageElement(parentId, order);
-  element.content = { src, alt };
+  element.content = { src, alt: cleanAltText(alt) };
   return finish(element, x, y, { width: `${width}px`, height: `${height}px`, borderRadius: '16px', objectFit: 'cover' });
 }
 
@@ -823,7 +824,7 @@ function explodeContent(type: string, content: Record<string, unknown>, parentId
         const mediaW = avatar ? 96 : cellW;
         const tMediaW = avatar ? 96 : tCellW;
         const mMediaW = avatar ? 96 : mW;
-        const imgEl = image(parentId, order, entry.src, x, cy, mediaW, entry.cardTitle || 'Image', mediaHeight);
+        const imgEl = image(parentId, order, entry.src, x, cy, mediaW, entry.cardTitle || '', mediaHeight);
         if (type === 'logocloud') {
           imgEl.styles = {
             ...imgEl.styles,

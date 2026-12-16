@@ -59,7 +59,7 @@ describe('dashboard site thumbnail', () => {
                   {
                     id: 'img-1',
                     type: 'image',
-                    content: { src: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085', alt: 'Image' },
+                    content: { src: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085', alt: 'Laptop on a desk' },
                     styles: { base: { position: 'absolute', top: '104px', left: '720px', width: '480px' } },
                     properties: { placement: 'absolute' },
                   },
@@ -80,7 +80,7 @@ describe('dashboard site thumbnail', () => {
     expect(screen.getByText('SiteBuilder')).toBeInTheDocument();
     expect(screen.getByText('Add a heading')).toBeInTheDocument();
     expect(screen.getByText('Edit this text')).toBeInTheDocument();
-    expect(screen.getByAltText('Image')).toHaveAttribute(
+    expect(screen.getByAltText('Laptop on a desk')).toHaveAttribute(
       'src',
       'https://images.unsplash.com/photo-1498050108023-c5249f4df085'
     );

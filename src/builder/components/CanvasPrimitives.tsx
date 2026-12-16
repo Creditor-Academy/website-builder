@@ -3,6 +3,7 @@ import type { CSSProperties, KeyboardEvent, MouseEvent as ReactMouseEvent, Point
 import * as Lucide from 'lucide-react';
 import { Download, FileText, Pause, Play } from 'lucide-react';
 import { sanitizeHTML } from '@/utils/sanitize';
+import { cleanAltText, imageAltProps } from '@/builder/altText';
 import type { CanvasElement, FormField } from '@/builder/types';
 import { stylesToCss } from '@/builder/styles';
 
@@ -479,7 +480,7 @@ export const CanvasElementView = memo(function CanvasElementView({
       return (
         <img
           src={imgSrc}
-          alt={String(element.content.alt || '')}
+          {...imageAltProps(element.content)}
           draggable={false}
           loading="lazy"
           decoding="async"
@@ -545,7 +546,7 @@ export const CanvasElementView = memo(function CanvasElementView({
         <div style={{ ...css, display: css.display || 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))' }}>
           {images.map((image, index) => {
             const src = typeof image === 'string' ? image : String(image.src || '');
-            const alt = typeof image === 'string' ? 'Gallery image' : String(image.alt || 'Gallery image');
+            const alt = typeof image === 'string' ? '' : cleanAltText(image.alt);
             return <img key={`${src}-${index}`} src={src} alt={alt} className="h-32 w-full rounded-lg object-cover" />;
           })}
         </div>

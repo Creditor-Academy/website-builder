@@ -18,6 +18,7 @@ import { estimatedElementHeight, isLayoutSurface } from '@/builder/freeMove';
 import { snapNonOverlappingBox } from '@/builder/canvas/guides';
 import { DEVICE_WIDTHS, type CanvasContainer, type CanvasElement, type CanvasSection, type CanvasStyles, type DeviceId, type FormField } from '@/builder/types';
 import { isIconUrl, downloadPdfFromUrl } from '@/builder/components/CanvasPrimitives';
+import { ALT_TEXT_PROMPT, altTextStatus, cleanAltText } from '@/builder/altText';
 
 const EMPTY_PAGES: { id: string; name?: string; slug?: string }[] = [];
 
@@ -962,14 +963,30 @@ export function CanvasProperties() {
             </Field>
             <Field label="Alt text">
               <Input
-                value={String(element.content.alt || '')}
-                placeholder="Describe this image for accessibility & SEO"
-                disabled={node.locked}
+                value={element.content.decorative === true ? '' : cleanAltText(element.content.alt)}
+                placeholder={element.content.decorative === true ? 'Decorative image, no description needed' : 'Describe what this image shows'}
+                aria-describedby="image-alt-help"
+                disabled={node.locked || element.content.decorative === true}
                 onChange={(event) => patchContent({ alt: event.target.value })}
               />
-              <p className="mt-1 text-xs leading-snug text-slate-600">
-                Read by screen readers and shown if the image fails to load. Leave empty for decorative images.
-              </p>
+              <label className="mt-2 flex items-center gap-2 text-xs text-slate-700">
+                <Switch
+                  checked={element.content.decorative === true}
+                  disabled={node.locked}
+                  aria-label="Decorative image"
+                  onCheckedChange={(checked) => patchContent(checked ? { decorative: true, alt: '' } : { decorative: false })}
+                />
+                Decorative image (screen readers skip it)
+              </label>
+              {altTextStatus(element.content) === 'missing' ? (
+                <p id="image-alt-help" role="status" className="mt-1 text-xs leading-snug text-amber-700">
+                  {ALT_TEXT_PROMPT}
+                </p>
+              ) : (
+                <p id="image-alt-help" className="mt-1 text-xs leading-snug text-slate-600">
+                  Read by screen readers and shown if the image fails to load.
+                </p>
+              )}
             </Field>
             <Field label="Object fit">
               <Select value={String(styles.objectFit || 'cover')} onValueChange={(value) => patchStyle({ objectFit: value })} disabled={node.locked}>
@@ -1237,7 +1254,7 @@ export function CanvasProperties() {
               <Textarea
                 value={((element.content.images as Array<{ src?: string } | string>) || []).map((image) => (typeof image === 'string' ? image : image.src || '')).join('\n')}
                 disabled={node.locked}
-                onChange={(event) => patchContent({ images: event.target.value.split('\n').filter(Boolean).map((src) => ({ src, alt: 'Gallery image' })) })}
+                onChange={(event) => patchContent({ images: event.target.value.split('\n').filter(Boolean).map((src) => ({ src, alt: '' })) })}
               />
             </Field>
           </Group>
