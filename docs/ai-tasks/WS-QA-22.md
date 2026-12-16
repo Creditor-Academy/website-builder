@@ -24,7 +24,8 @@ Product context: [docs/product/features.md](../product/features.md), [docs/produ
 - Scope and hours as approved in the Sprint 4 plan (FINAL, 10 Dec 2026).
 - No secrets or .env values in code, prompts or PRs.
 
-## Current state (checked 12 Dec 2026)
+## Current state (checked 16 Dec 2026)
+Site Settings says "SSL will be issued on publish" until the site is live. An empty meta description in the page SEO panel asks the author to add one. Published HTML links `/favicon.ico`, and the generator uploads that file. The default OG image is the studio `/favicon.ico` instead of `buildora.webp`. Footer templates already use the site name; the generator still replaces a leftover "Home" brand.
 Repo: Creditor-Academy/website-builder (inferred: owner repo within product)
 Last commit on default branch: 2d413110 "Merge pull request #59 from Creditor-Academy/pre-development" (author withheld, 2026-12-12)
 - No PR, branch or commit in this repo references this task yet. Specific files/functions: TODO (Team Lead to confirm).

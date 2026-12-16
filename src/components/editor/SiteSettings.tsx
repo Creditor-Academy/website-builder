@@ -37,12 +37,24 @@ export function SiteSettings() {
     const [domains, setDomains] = useState<any[]>([]);
     const [isConnecting, setIsConnecting] = useState(false);
     const [isVerifying, setIsVerifying] = useState<string | null>(null);
+    const [formWebhookUrl, setFormWebhookUrl] = useState('');
+    const [webhookReady, setWebhookReady] = useState(false);
 
     // Load domains on mount
     useEffect(() => {
         if (!activeWebsite) return;
         websiteApi.getDomains(activeWebsite.id)
             .then((res: any) => setDomains(res.data?.domains || res.data || []))
+            .catch(() => { });
+        websiteApi.getWebsiteById?.(activeWebsite.id)
+            ?.then((res: any) => {
+                const body = res?.data?.data?.settings ? res.data.data : res?.data;
+                const settings = body?.settings;
+                if (!settings || typeof settings !== 'object') return;
+                const url = settings?.seo?.formWebhook?.url;
+                setFormWebhookUrl(typeof url === 'string' ? url : '');
+                setWebhookReady(true);
+            })
             .catch(() => { });
     }, [activeWebsite]);
 
@@ -124,6 +136,16 @@ export function SiteSettings() {
             if (projectName && projectName !== activeWebsite.name) {
                 await store.updateWebsite(activeWebsite.id, { name: projectName });
             }
+            if (webhookReady && typeof websiteApi.updateWebsiteSettings === 'function') {
+                const current = await websiteApi.getWebsiteById?.(activeWebsite.id);
+                const body = current?.data?.data?.settings ? current.data.data : current?.data;
+                const seo = body?.settings?.seo && typeof body.settings.seo === 'object'
+                    ? body.settings.seo
+                    : {};
+                await websiteApi.updateWebsiteSettings(activeWebsite.id, {
+                    seo: { ...seo, formWebhook: { url: formWebhookUrl.trim() } },
+                });
+            }
             toast({ title: 'Settings saved', description: 'Your site settings have been updated.' });
         } catch (err) {
             console.error('Failed to save settings:', err);
@@ -131,7 +153,7 @@ export function SiteSettings() {
         } finally {
             setIsSaving(false);
         }
-    }, [activeWebsite, projectName, store, toast]);
+    }, [activeWebsite, projectName, formWebhookUrl, webhookReady, store, toast]);
 
     if (!activeWebsite) return null;
 
@@ -172,6 +194,16 @@ export function SiteSettings() {
                                     onChange={(e) => setProjectName(e.target.value)}
                                     className={inputClass}
                                 />
+                            </div>
+                            <div className="space-y-2">
+                                <Label className={fieldLabelClass}>Form webhook URL</Label>
+                                <Input
+                                    value={formWebhookUrl}
+                                    onChange={(e) => setFormWebhookUrl(e.target.value)}
+                                    placeholder="https://hooks.example/forms"
+                                    className={inputClass}
+                                />
+                                <p className="text-[11px] text-white/75">Submissions are signed and sent here. Leave blank to turn it off.</p>
                             </div>
                             <div className="space-y-2">
                                 <Label className={fieldLabelClass}>Custom Domain</Label>
@@ -336,7 +368,7 @@ export function SiteSettings() {
                                     </div>
                                     <div className="space-y-1">
                                         <p className="text-xs font-bold text-white">
-                                            {isSiteLive ? 'SSL certificate active' : 'SSL ready on publish'}
+                                            {isSiteLive ? 'SSL certificate active' : 'SSL will be issued on publish'}
                                         </p>
                                         <p className="text-[11px] font-medium leading-relaxed text-white/70">
                                             {isSiteLive

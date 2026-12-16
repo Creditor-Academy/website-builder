@@ -96,6 +96,8 @@ vi.mock('@/services/publishService', () => ({
 vi.mock('@/api/website', () => ({
   default: {
     getDomains: vi.fn().mockResolvedValue({ data: { domains: [] } }),
+    getWebsiteById: vi.fn().mockResolvedValue({ data: { website: { settings: { seo: {} } } } }),
+    updateWebsiteSettings: vi.fn().mockResolvedValue({ data: {} }),
     updateWebsite: vi.fn().mockResolvedValue({ data: {} }),
     restoreWebsite: vi.fn().mockResolvedValue({ data: { website: { id: 'w-del', status: 'Draft' } } }),
     createWebsite: vi.fn().mockResolvedValue({
@@ -361,7 +363,7 @@ describe('QA Bug Sheet regressions', () => {
         <SiteSettings />
       </BuilderProvider>
     );
-    expect(screen.getByText('SSL ready on publish')).toBeInTheDocument();
+    expect(screen.getByText('SSL will be issued on publish')).toBeInTheDocument();
 
     useBuilderStore.setState({
       activeWebsiteId: 'w-ssl-live',
