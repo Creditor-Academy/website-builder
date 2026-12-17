@@ -89,7 +89,7 @@ function AssetCard({ item, copiedId, canApplyDirect, onCopy, onDelete, onPreview
             )}
 
             {isGlobal && (
-                <div className="absolute top-1.5 left-1.5 flex items-center gap-0.5 bg-amber-400/90 text-amber-900 text-[8px] font-bold px-1.5 py-0.5 rounded-full backdrop-blur-sm">
+                <div className="absolute top-1.5 left-1.5 flex items-center gap-0.5 bg-amber-400/90 text-amber-900 text-xs font-bold px-1.5 py-0.5 rounded-full backdrop-blur-sm">
                     <Globe className="w-2.5 h-2.5" />
                     Global
                 </div>
@@ -123,14 +123,14 @@ function AssetCard({ item, copiedId, canApplyDirect, onCopy, onDelete, onPreview
             </div>
 
             <div className="absolute inset-x-0 bottom-0 p-2 pointer-events-none">
-                <p className="text-[10px] text-white truncate font-medium drop-shadow-sm group-hover:opacity-0">{item.name}</p>
+                <p className="text-xs text-white truncate font-medium drop-shadow-sm group-hover:opacity-0">{item.name}</p>
             </div>
 
             <div className="absolute inset-x-0 bottom-0 p-1.5 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1">
                 {canApplyDirect && (
                     <Button
                         size="sm"
-                        className="h-7 text-[10px] flex-1 font-medium bg-emerald-600 hover:bg-emerald-700 text-white px-2"
+                        className="h-7 text-xs flex-1 font-medium bg-emerald-600 hover:bg-emerald-700 text-white px-2"
                         onClick={(e) => {
                             e.stopPropagation();
                             onApply(item);
@@ -142,7 +142,7 @@ function AssetCard({ item, copiedId, canApplyDirect, onCopy, onDelete, onPreview
                 <Button
                     size="sm"
                     className={cn(
-                        'h-7 text-[10px] font-medium bg-[#0F172A] hover:bg-[#0F172A] text-white px-2',
+                        'h-7 text-xs font-medium bg-[#0F172A] hover:bg-[#0F172A] text-white px-2',
                         canApplyDirect ? 'shrink-0' : 'w-full'
                     )}
                     onClick={(e) => {
@@ -405,7 +405,7 @@ export function AssetLibraryPanel() {
             <div className="p-4 flex items-center justify-between bg-slate-50/50">
                 <div>
                     <h2 className="text-sm font-bold text-slate-900 tracking-tight">Asset Library</h2>
-                    <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest mt-0.5">Website + global · Auto-WebP</p>
+                    <p className="text-xs text-slate-500 font-bold uppercase tracking-widest mt-0.5">Website + global · Auto-WebP</p>
                 </div>
                 <div className="flex items-center gap-2">
                     <DropdownMenu>
@@ -425,7 +425,7 @@ export function AssetLibraryPanel() {
                                 <Monitor className="w-4 h-4" />
                                 <div className="flex flex-col">
                                     <span>From Disk</span>
-                                    <span className="text-[10px] text-slate-500">Images auto-optimize to WebP</span>
+                                    <span className="text-xs text-slate-500">Images auto-optimize to WebP</span>
                                 </div>
                             </DropdownMenuItem>
                             <DropdownMenuItem className="cursor-pointer gap-2" onSelect={() => setIsUrlDialogOpen(true)}>
@@ -475,15 +475,15 @@ export function AssetLibraryPanel() {
             >
                 <div className="flex items-center gap-4 bg-white px-3">
                     <TabsList className="h-10 min-w-0 justify-start gap-4 overflow-x-auto bg-transparent [scrollbar-width:none]">
-                        <TabsTrigger value="all" className="text-[11px] font-bold data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:text-[#0F172A] data-[state=active]:border-b-2 data-[state=active]:border-[#0F172A] rounded-none px-0">All</TabsTrigger>
-                        <TabsTrigger value="images" className="text-[11px] font-bold data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:text-[#0F172A] data-[state=active]:border-b-2 data-[state=active]:border-[#0F172A] rounded-none px-0">Images</TabsTrigger>
-                        <TabsTrigger value="videos" className="text-[11px] font-bold data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:text-[#0F172A] data-[state=active]:border-b-2 data-[state=active]:border-[#0F172A] rounded-none px-0">Videos</TabsTrigger>
+                        <TabsTrigger value="all" className="text-xs font-bold data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:text-[#0F172A] data-[state=active]:border-b-2 data-[state=active]:border-[#0F172A] rounded-none px-0">All</TabsTrigger>
+                        <TabsTrigger value="images" className="text-xs font-bold data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:text-[#0F172A] data-[state=active]:border-b-2 data-[state=active]:border-[#0F172A] rounded-none px-0">Images</TabsTrigger>
+                        <TabsTrigger value="videos" className="text-xs font-bold data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:text-[#0F172A] data-[state=active]:border-b-2 data-[state=active]:border-[#0F172A] rounded-none px-0">Videos</TabsTrigger>
                     </TabsList>
                     <button
                         type="button"
                         onClick={() => setPexelsOpen(true)}
                         className={cn(
-                            'mb-px h-10 shrink-0 border-b-2 px-0 text-[11px] font-bold transition-colors',
+                            'mb-px h-10 shrink-0 border-b-2 px-0 text-xs font-bold transition-colors',
                             pexelsOpen
                                 ? 'border-[#0F172A] text-[#0F172A]'
                                 : 'border-transparent text-muted-foreground hover:text-[#0F172A]'
@@ -501,7 +501,7 @@ export function AssetLibraryPanel() {
                                     <div className="w-12 h-12 rounded-2xl bg-slate-50 flex items-center justify-center">
                                         <ImageIcon className="w-6 h-6 opacity-20" />
                                     </div>
-                                    <p className="text-[11px] font-medium italic">No assets found</p>
+                                    <p className="text-xs font-medium italic">No assets found</p>
                                 </div>
                             ) : (
                                 <div className="grid grid-cols-2 gap-3">
@@ -527,7 +527,7 @@ export function AssetLibraryPanel() {
                                     <div className="w-12 h-12 rounded-2xl bg-slate-50 flex items-center justify-center">
                                         <ImageIcon className="w-6 h-6 opacity-20" />
                                     </div>
-                                    <p className="text-[11px] font-medium italic">No images found</p>
+                                    <p className="text-xs font-medium italic">No images found</p>
                                 </div>
                             ) : (
                                 <div className="grid grid-cols-2 gap-3">
@@ -554,7 +554,7 @@ export function AssetLibraryPanel() {
                                     <div className="w-12 h-12 rounded-2xl bg-slate-50 flex items-center justify-center">
                                         <Video className="w-6 h-6 opacity-20" />
                                     </div>
-                                    <p className="text-[11px] font-medium italic">No videos found</p>
+                                    <p className="text-xs font-medium italic">No videos found</p>
                                 </div>
                             ) : (
                                 <div className="grid grid-cols-2 gap-3">

@@ -128,12 +128,12 @@ export function PageManager() {
                                             {p.name}
                                         </p>
                                         {isIndex && (
-                                            <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-slate-200/80 text-slate-500 uppercase tracking-wide">
+                                            <span className="text-xs font-semibold px-1.5 py-0.5 rounded bg-slate-200/80 text-slate-500 uppercase tracking-wide">
                                                 Home
                                             </span>
                                         )}
                                     </div>
-                                    <p className="text-[11px] text-slate-400 truncate">{p.slug}</p>
+                                    <p className="text-xs text-slate-500 truncate">{p.slug}</p>
                                 </div>
                             </div>
 
@@ -179,7 +179,7 @@ export function PageManager() {
                 {filteredPages.length === 0 && (
                     <div className="text-center py-12">
                         <FileText className="w-8 h-8 mx-auto mb-3 text-slate-200" />
-                        <p className="text-xs text-slate-400">No pages found</p>
+                        <p className="text-xs text-slate-500">No pages found</p>
                     </div>
                 )}
             </div>
@@ -270,7 +270,7 @@ export function PageManager() {
             </Dialog>
 
             <div className="px-4 py-3 border-t border-slate-100">
-                <p className="text-[10px] text-slate-400 italic">
+                <p className="text-xs text-slate-500 italic">
                     Tip: Home page slug (/) cannot be changed
                 </p>
             </div>

@@ -69,10 +69,10 @@ export function NavbarSettings({ navbar, pages = [], onUpdate, isExpanded = true
       <CollapsibleContent className="p-4 pt-0 space-y-6 px-6 pb-6">
         {/* Navbar Colors */}
         <div className="space-y-3">
-          <h4 className="text-xs font-bold text-slate-400 uppercase tracking-widest">Colors & Style</h4>
+          <h4 className="text-xs font-bold text-slate-500 uppercase tracking-widest">Colors & Style</h4>
           <div className="grid grid-cols-3 gap-3">
             <div className="space-y-2">
-              <Label className="text-[10px] font-semibold text-slate-500">Background</Label>
+              <Label className="text-xs font-semibold text-slate-500">Background</Label>
               <div className="flex gap-2">
                 <input
                   type="color"
@@ -83,14 +83,14 @@ export function NavbarSettings({ navbar, pages = [], onUpdate, isExpanded = true
                 <Input
                   value={styles.backgroundColor || ''}
                   onChange={(e) => handleUpdateStyles({ backgroundColor: e.target.value })}
-                  className="bg-slate-50 border-slate-200 flex-1 font-mono text-[9px] h-8"
+                  className="bg-slate-50 border-slate-200 flex-1 font-mono text-xs h-8"
                   placeholder="#ffffff"
                 />
               </div>
             </div>
 
             <div className="space-y-2">
-              <Label className="text-[10px] font-semibold text-slate-500">Text Color</Label>
+              <Label className="text-xs font-semibold text-slate-500">Text Color</Label>
               <div className="flex gap-2">
                 <input
                   type="color"
@@ -101,14 +101,14 @@ export function NavbarSettings({ navbar, pages = [], onUpdate, isExpanded = true
                 <Input
                   value={styles.textColor || ''}
                   onChange={(e) => handleUpdateStyles({ textColor: e.target.value })}
-                  className="bg-slate-50 border-slate-200 flex-1 font-mono text-[9px] h-8"
+                  className="bg-slate-50 border-slate-200 flex-1 font-mono text-xs h-8"
                   placeholder="#000000"
                 />
               </div>
             </div>
 
             <div className="space-y-2">
-              <Label className="text-[10px] font-semibold text-slate-500">Sticky Header</Label>
+              <Label className="text-xs font-semibold text-slate-500">Sticky Header</Label>
               <div className="flex items-center h-8">
                 <button
                   type="button"
@@ -128,8 +128,8 @@ export function NavbarSettings({ navbar, pages = [], onUpdate, isExpanded = true
           {/* Whole Navigation Radius (Corner Curvature) */}
           <div className="space-y-2 pt-2 border-t border-slate-100">
             <div className="flex items-center justify-between">
-              <Label className="text-[10px] font-semibold text-slate-600">Navbar Radius (Curved Edges)</Label>
-              <span className="text-[10px] font-mono text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200">
+              <Label className="text-xs font-semibold text-slate-600">Navbar Radius (Curved Edges)</Label>
+              <span className="text-xs font-mono text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200">
                 {styles.borderRadius || '0px'}
               </span>
             </div>
@@ -147,14 +147,14 @@ export function NavbarSettings({ navbar, pages = [], onUpdate, isExpanded = true
                     key={preset.value}
                     type="button"
                     onClick={() => handleUpdateStyles({ borderRadius: preset.value })}
-                    className={`h-9 rounded-md border text-[10px] font-medium flex flex-col items-center justify-center transition-all ${
+                    className={`h-9 rounded-md border text-xs font-medium flex flex-col items-center justify-center transition-all ${
                       active
                         ? 'bg-[#0F172A] border-[#0F172A] text-white shadow-sm'
                         : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50'
                     }`}
                   >
                     <span className="font-semibold leading-tight">{preset.name}</span>
-                    <span className="text-[8px] opacity-70 leading-tight">{preset.label}</span>
+                    <span className="text-xs opacity-70 leading-tight">{preset.label}</span>
                   </button>
                 );
               })}
@@ -163,7 +163,7 @@ export function NavbarSettings({ navbar, pages = [], onUpdate, isExpanded = true
               <Input
                 value={styles.borderRadius || ''}
                 onChange={(e) => handleUpdateStyles({ borderRadius: e.target.value })}
-                className="bg-slate-50 border-slate-200 font-mono text-[9px] h-8 flex-1"
+                className="bg-slate-50 border-slate-200 font-mono text-xs h-8 flex-1"
                 placeholder="Custom radius (e.g. 12px, 20px, 9999px)"
               />
             </div>
@@ -172,10 +172,10 @@ export function NavbarSettings({ navbar, pages = [], onUpdate, isExpanded = true
 
         {/* Button Styles */}
         <div className="space-y-3 border-t border-slate-100 pt-3">
-          <h4 className="text-xs font-bold text-slate-400 uppercase tracking-widest">Button Styling</h4>
+          <h4 className="text-xs font-bold text-slate-500 uppercase tracking-widest">Button Styling</h4>
           <div className="grid grid-cols-3 gap-3">
             <div className="space-y-2">
-              <Label className="text-[10px] font-semibold text-slate-500">Button BG</Label>
+              <Label className="text-xs font-semibold text-slate-500">Button BG</Label>
               <div className="flex gap-2">
                 <input
                   type="color"
@@ -186,14 +186,14 @@ export function NavbarSettings({ navbar, pages = [], onUpdate, isExpanded = true
                 <Input
                   value={styles.buttonBg || ''}
                   onChange={(e) => handleUpdateStyles({ buttonBg: e.target.value })}
-                  className="bg-slate-50 border-slate-200 flex-1 font-mono text-[9px] h-8"
+                  className="bg-slate-50 border-slate-200 flex-1 font-mono text-xs h-8"
                   placeholder="#0f172a"
                 />
               </div>
             </div>
 
             <div className="space-y-2">
-              <Label className="text-[10px] font-semibold text-slate-500">Button Text</Label>
+              <Label className="text-xs font-semibold text-slate-500">Button Text</Label>
               <div className="flex gap-2">
                 <input
                   type="color"
@@ -204,7 +204,7 @@ export function NavbarSettings({ navbar, pages = [], onUpdate, isExpanded = true
                 <Input
                   value={styles.buttonText || ''}
                   onChange={(e) => handleUpdateStyles({ buttonText: e.target.value })}
-                  className="bg-slate-50 border-slate-200 flex-1 font-mono text-[9px] h-8"
+                  className="bg-slate-50 border-slate-200 flex-1 font-mono text-xs h-8"
                   placeholder="#ffffff"
                 />
               </div>
@@ -212,8 +212,8 @@ export function NavbarSettings({ navbar, pages = [], onUpdate, isExpanded = true
 
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <Label className="text-[10px] font-semibold text-slate-500">Button Radius</Label>
-                <span className="text-[9px] font-mono text-slate-400">{styles.buttonRadius || '999px'}</span>
+                <Label className="text-xs font-semibold text-slate-500">Button Radius</Label>
+                <span className="text-xs font-mono text-slate-500">{styles.buttonRadius || '999px'}</span>
               </div>
               <div className="flex gap-1">
                 {[
@@ -228,7 +228,7 @@ export function NavbarSettings({ navbar, pages = [], onUpdate, isExpanded = true
                       key={preset.value}
                       type="button"
                       onClick={() => handleUpdateStyles({ buttonRadius: preset.value })}
-                      className={`flex-1 h-8 rounded border text-[9px] font-medium transition-colors ${
+                      className={`flex-1 h-8 rounded border text-xs font-medium transition-colors ${
                         active
                           ? 'bg-[#0F172A] border-[#0F172A] text-white shadow-sm'
                           : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
@@ -242,7 +242,7 @@ export function NavbarSettings({ navbar, pages = [], onUpdate, isExpanded = true
               <Input
                 value={styles.buttonRadius || ''}
                 onChange={(e) => handleUpdateStyles({ buttonRadius: e.target.value })}
-                className="bg-slate-50 border-slate-200 font-mono text-[9px] h-7"
+                className="bg-slate-50 border-slate-200 font-mono text-xs h-7"
                 placeholder="Custom (e.g. 999px)"
               />
             </div>
@@ -252,12 +252,12 @@ export function NavbarSettings({ navbar, pages = [], onUpdate, isExpanded = true
         {/* Navigation Links */}
         <div className="space-y-3 border-t border-slate-100 pt-3">
           <div className="flex items-center justify-between">
-            <h4 className="text-xs font-bold text-slate-400 uppercase tracking-widest">Navigation Links</h4>
+            <h4 className="text-xs font-bold text-slate-500 uppercase tracking-widest">Navigation Links</h4>
             <Button
               size="sm"
               variant="outline"
               onClick={handleAddLink}
-              className="h-7 text-[10px] border-dashed border-blue-300 hover:border-blue-400 hover:bg-blue-50"
+              className="h-7 text-xs border-dashed border-blue-300 hover:border-blue-400 hover:bg-blue-50"
             >
               <Plus className="w-3 h-3 mr-1" />
               Add Link
@@ -278,7 +278,7 @@ export function NavbarSettings({ navbar, pages = [], onUpdate, isExpanded = true
                     <div className="flex-1 space-y-2 min-w-0">
                       {/* Link Label */}
                       <div className="space-y-1">
-                        <Label className="text-[9px] font-semibold text-slate-500 uppercase">Label</Label>
+                        <Label className="text-xs font-semibold text-slate-500 uppercase">Label</Label>
                         <Input
                           value={link.label}
                           onChange={(e) => handleUpdateLink(link.id, { label: e.target.value })}
@@ -289,7 +289,7 @@ export function NavbarSettings({ navbar, pages = [], onUpdate, isExpanded = true
 
                       {/* Link Href / Page Selection */}
                       <div className="space-y-1">
-                        <Label className="text-[9px] font-semibold text-slate-500 uppercase">Route / URL</Label>
+                        <Label className="text-xs font-semibold text-slate-500 uppercase">Route / URL</Label>
                         <div className="flex gap-2 items-center">
                           <Select
                             value={pages.some((p: any) => p.slug === link.href) ? link.href : 'custom'}
@@ -331,14 +331,14 @@ export function NavbarSettings({ navbar, pages = [], onUpdate, isExpanded = true
                       <div className="flex items-center gap-2">
                         <button
                           onClick={() => handleUpdateLink(link.id, { isButton: !link.isButton })}
-                          className={`px-2 py-1 rounded text-[9px] font-semibold transition-colors ${link.isButton
+                          className={`px-2 py-1 rounded text-xs font-semibold transition-colors ${link.isButton
                               ? 'bg-blue-100 text-blue-700 border border-blue-300'
                               : 'bg-slate-200 text-slate-700 border border-slate-300'
                             }`}
                         >
                           {link.isButton ? 'Button' : 'Link'}
                         </button>
-                        <span className="text-[9px] text-slate-500">
+                        <span className="text-xs text-slate-500">
                           {link.isButton ? 'Styled as button' : 'Styled as text link'}
                         </span>
                       </div>
@@ -346,7 +346,7 @@ export function NavbarSettings({ navbar, pages = [], onUpdate, isExpanded = true
 
                     <button
                       onClick={() => handleRemoveLink(link.id)}
-                      className="flex-shrink-0 p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded transition-colors"
+                      className="flex-shrink-0 p-2 text-slate-500 hover:text-red-500 hover:bg-red-50 rounded transition-colors"
                     >
                       <X className="w-4 h-4" />
                     </button>
@@ -359,9 +359,9 @@ export function NavbarSettings({ navbar, pages = [], onUpdate, isExpanded = true
 
         {/* Logo Settings */}
         <div className="space-y-3 border-t border-slate-100 pt-3">
-          <h4 className="text-xs font-bold text-slate-400 uppercase tracking-widest">Logo</h4>
+          <h4 className="text-xs font-bold text-slate-500 uppercase tracking-widest">Logo</h4>
           <div className="space-y-2">
-            <Label className="text-[10px] font-semibold text-slate-500">Logo Text</Label>
+            <Label className="text-xs font-semibold text-slate-500">Logo Text</Label>
             <Input
               value={navbar.logo?.text || ''}
               onChange={(e) => onUpdate({ logo: { ...navbar.logo, text: e.target.value } })}
