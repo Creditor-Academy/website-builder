@@ -1,6 +1,5 @@
 import React from 'react';
 import { pageFrameClass } from "@/components/landing/pageFrame";
-import ctaBg from "@/assets/CTA.webp";
 import { Link } from 'react-router-dom';
 import { ArrowRight } from "lucide-react";
 import { useTheme } from "@/hooks/useTheme";
@@ -80,36 +79,6 @@ export default function HeroCTASection({ isDark: propIsDark }: { isDark?: boolea
           className="relative flex min-h-0 w-full max-w-full items-center justify-center overflow-hidden bg-slate-950 py-12 sm:py-16 md:min-h-[min(100vh,900px)] md:py-24"
           data-purpose="cta-showcase-container"
         >
-          {/* Atmospheric Photography Background with rich depth */}
-          <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden" data-purpose="background-layers" aria-hidden="true">
-            {/* High-res modern creator studio environment */}
-            <img
-              alt=""
-              className="h-full w-full scale-105 object-cover object-center opacity-40 brightness-90 contrast-125 mix-blend-luminosity blur-sm filter"
-              src={ctaBg}
-              width={1408}
-              height={768}
-              loading="lazy"
-              decoding="async"
-            />
-            {/* Multi-tier modern dark atmospheric gradient vignettes */}
-            <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/75 to-slate-900/60 mix-blend-multiply" />
-            <div
-              className="absolute inset-0 opacity-80"
-              style={{ background: 'radial-gradient(circle at 50% 50%, transparent 20%, #020617 90%)' }}
-            />
-            {/* Subtle spatial depth grid dots */}
-            <div className="glass-backdrop-noise absolute inset-0 opacity-25" />
-            {/* Ambient Glowing Orbs Behind Card */}
-            <div className="animate-glow-pulse pointer-events-none absolute top-1/2 left-1/2 h-80 w-full max-w-5xl -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-tr from-sky-500 via-indigo-600 to-fuchsia-500 opacity-40 blur-3xl sm:h-96" />
-            <div className="pointer-events-none absolute top-1/3 left-1/2 h-80 w-80 -translate-x-1/3 -translate-y-1/2 rounded-full bg-cyan-400 opacity-30 blur-[110px]" />
-            <div className="pointer-events-none absolute right-1/3 bottom-1/4 h-96 w-96 rounded-full bg-purple-600 opacity-25 blur-[130px]" />
-            {/* Floating Ambient Particle Accents */}
-            <div className="animate-float-slow absolute top-1/4 left-[15%] h-2 w-2 rounded-full bg-sky-300 opacity-70 blur-[0.5px]" />
-            <div className="animate-sparkle absolute right-[18%] bottom-1/3 h-2.5 w-2.5 rounded-full bg-indigo-300 opacity-60 blur-[1px]" />
-            <div className="absolute top-2/3 left-[22%] h-1.5 w-1.5 rounded-full bg-fuchsia-300 opacity-80 blur-[0.5px]" />
-          </div>
-
           {/* BEGIN: GlassmorphicCTACard — same content width as hero */}
           <div className={`${pageFrameClass} relative z-10 min-w-0`} data-purpose="interactive-cta-card">
             <div className="relative w-full min-w-0 max-w-full">

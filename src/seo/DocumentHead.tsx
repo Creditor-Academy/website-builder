@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { Helmet } from "react-helmet-async";
 import { useLocation } from "react-router-dom";
 import {
@@ -11,13 +12,39 @@ import {
   resolveSocialMedia,
 } from "./metadata";
 
+const AUTH_PATHS = ["/login", "/reset-password", "/verify-email", "/auth"];
+
+function hidesQuery(pathname: string): boolean {
+  return AUTH_PATHS.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
+}
+
 /** One title, description, canonical, Open Graph set, Twitter set, and JSON-LD per route. */
 export default function DocumentHead() {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const { page, canonicalPath } = resolveSeo(pathname);
   const canonical = canonicalPath ? absoluteUrl(canonicalPath) : undefined;
   const { ogType, ogImage, ogImageAlt, isDefaultOgImage } = resolveSocialMedia(page);
   const jsonLd = buildJsonLd(page, canonicalPath);
+  const firstView = useRef(true);
+
+  useEffect(() => {
+    document.title = page.title;
+    // GTM's container records the first view. Pushing again here double-counts it.
+    if (firstView.current) {
+      firstView.current = false;
+      return;
+    }
+    const host = window as Window & { dataLayer?: Record<string, unknown>[] };
+    const dataLayer = (host.dataLayer = host.dataLayer || []);
+    const pagePath = hidesQuery(pathname) ? pathname : `${pathname}${search}`;
+    const origin = window.location.origin;
+    dataLayer.push({
+      event: "page_view",
+      page_title: document.title,
+      page_path: pagePath,
+      page_location: `${origin}${pagePath}`,
+    });
+  }, [pathname, page.title, search]);
 
   return (
     <Helmet>
@@ -43,7 +70,15 @@ export default function DocumentHead() {
       <meta name="twitter:image" content={ogImage} />
       <meta name="twitter:image:alt" content={ogImageAlt} />
       {page.path === "/" ? (
-        <link rel="preload" as="image" href="/images/hero-canvas.webp" {...({ fetchpriority: "high" } as React.LinkHTMLAttributes<HTMLLinkElement>)} />
+        <link
+          rel="preload"
+          as="image"
+          href="/images/hero-480.avif"
+          imageSrcSet="/images/hero-480.avif 480w, /images/hero-768.avif 768w"
+          imageSizes="(min-width: 1024px) 42rem, 100vw"
+          type="image/avif"
+          fetchPriority="high"
+        />
       ) : null}
       <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
     </Helmet>

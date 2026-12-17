@@ -1,5 +1,6 @@
 import { GUIDES, type Guide } from "../content/guides";
 import { HOME_FAQ } from "./homeFaq";
+import { PRICING_FAQ } from "./pricingFaq";
 
 export const SITE_ORIGIN = "https://webstudio.lmsathena.com";
 export const ORGANIZATION_URL = "https://lmsathena.com";
@@ -8,7 +9,13 @@ export const ORGANIZATION_NAME = "Athena LMS";
 export const ORGANIZATION_LOGO = `${SITE_ORIGIN}/assets/logo.png`;
 export const ORGANIZATION_DESCRIPTION =
   "Athena LMS is a learning management system company and the team behind Athena Web Studio, a no-code website builder.";
-export const ORGANIZATION_EMAIL = "hello@webstudio.lmsathena.com";
+/** Published office. Shown on the site and in Organization JSON-LD. No email is published. */
+export const OFFICE_STREET = "12315 NE 97th St";
+export const OFFICE_LOCALITY = "Kirkland";
+export const OFFICE_REGION = "WA";
+export const OFFICE_POSTAL_CODE = "98033";
+export const OFFICE_COUNTRY = "United States";
+export const OFFICE_ADDRESS = `${OFFICE_STREET}, ${OFFICE_LOCALITY}, ${OFFICE_REGION} ${OFFICE_POSTAL_CODE}, ${OFFICE_COUNTRY}`;
 /** Official profiles already published for Athena LMS. */
 export const ORGANIZATION_SAME_AS = [
   "https://www.linkedin.com/company/lmsathena",
@@ -83,9 +90,9 @@ function page(input: PageInput): SeoPage {
   return { ...input, robots, capture, file };
 }
 
-/** Editor demo routes: indexable on main; Puppeteer keeps a shell snapshot only. */
+/** Editor demo routes. They stay reachable for the product UI and are not indexable. */
 function shellPage(input: Omit<PageInput, "capture" | "robots">): SeoPage {
-  return page({ ...input, capture: "shell" });
+  return page({ ...input, capture: "shell", robots: "noindex, nofollow" });
 }
 
 export const SEO_PAGES: SeoPage[] = [
@@ -147,66 +154,72 @@ export const SEO_PAGES: SeoPage[] = [
   }),
   page({
     path: "/pricing",
-    title: "Pricing Plans and Subscriptions | Athena Web Studio",
+    title: "Pricing — Athena Web Studio",
     description:
-      "Choose a plan to build, publish, and scale professional websites without code. Start free or upgrade for custom domains and team collaboration.",
+      "Web Studio is included with Athena LMS. Tier 1 is $99/mo, Tier 2 is $299/mo, and Enterprise is $799/mo. Annual billing saves 17%.",
     heading: "Build without limits. Pay as you grow.",
     breadcrumb: "Pricing",
   }),
-  shellPage({
+  page({
+    path: "/about",
+    title: "About Athena Web Studio",
+    description:
+      "Athena Web Studio is the no-code website builder from Athena LMS. Design on a canvas, publish without code, with one login and one bill.",
+    heading: "A no-code website builder from Athena LMS",
+    breadcrumb: "About",
+  }),
+  page({
     path: "/services",
     title: "Services - Web Studio",
     description:
       "See a services-page layout in Athena Web Studio, the no-code builder for designing and publishing a website.",
     heading: "Services",
     breadcrumb: "Services",
+    robots: "noindex, nofollow",
   }),
-  shellPage({
-    path: "/about",
-    title: "About - Web Studio",
-    description:
-      "See an about-page layout in Athena Web Studio, the no-code builder for designing and publishing a website.",
-    heading: "About",
-    breadcrumb: "About",
-  }),
-  shellPage({
+  page({
     path: "/blog",
     title: "Blog - Web Studio",
     description:
       "See a blog-page layout in Athena Web Studio, the no-code builder for designing and publishing a website.",
     heading: "Blog",
     breadcrumb: "Blog",
+    robots: "noindex, nofollow",
   }),
-  shellPage({
+  page({
     path: "/careers",
     title: "Careers - Web Studio",
     description:
       "See a careers-page layout in Athena Web Studio, the no-code builder for designing and publishing a website.",
     heading: "Careers",
     breadcrumb: "Careers",
+    robots: "noindex, nofollow",
   }),
-  shellPage({
+  page({
     path: "/help",
     title: "Help - Web Studio",
     description:
       "See a help-page layout in Athena Web Studio, the no-code builder for designing and publishing a website.",
     heading: "Help",
     breadcrumb: "Help",
+    robots: "noindex, nofollow",
   }),
-  shellPage({
+  page({
     path: "/status",
     title: "Status - Web Studio",
     description:
       "See a status-page layout in Athena Web Studio, the no-code builder for designing and publishing a website.",
     heading: "Status",
     breadcrumb: "Status",
+    robots: "noindex, nofollow",
   }),
-  shellPage({
+  page({
     path: "/start",
     title: "Get Started - Web Studio",
     description: "Open the Athena Web Studio builder to start a site from a template or a blank canvas.",
     heading: "Get started",
     breadcrumb: "Get Started",
+    robots: "noindex, nofollow",
   }),
   page({
     path: "/guides",
@@ -402,7 +415,14 @@ export function buildJsonLd(page: SeoPage, canonicalPath: string | null): JsonLd
         url: ORGANIZATION_URL,
         logo: ORGANIZATION_LOGO,
         description: ORGANIZATION_DESCRIPTION,
-        email: ORGANIZATION_EMAIL,
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: OFFICE_STREET,
+          addressLocality: OFFICE_LOCALITY,
+          addressRegion: OFFICE_REGION,
+          postalCode: OFFICE_POSTAL_CODE,
+          addressCountry: "US",
+        },
         sameAs: [...ORGANIZATION_SAME_AS],
       },
       {
@@ -431,6 +451,17 @@ export function buildJsonLd(page: SeoPage, canonicalPath: string | null): JsonLd
     graph.push({
       "@type": "FAQPage",
       mainEntity: HOME_FAQ.map((item) => ({
+        "@type": "Question",
+        name: item.question,
+        acceptedAnswer: { "@type": "Answer", text: item.answer },
+      })),
+    });
+  }
+
+  if (page.path === "/pricing") {
+    graph.push({
+      "@type": "FAQPage",
+      mainEntity: PRICING_FAQ.map((item) => ({
         "@type": "Question",
         name: item.question,
         acceptedAnswer: { "@type": "Answer", text: item.answer },
@@ -556,7 +587,7 @@ export function renderHead(page: SeoPage, canonicalPath: string | null, preloadH
   );
   if (preloadHero) {
     lines.push(
-      `<link rel="preload" as="image" href="/images/hero-canvas.webp" fetchpriority="high" data-rh="true" />`,
+      `<link rel="preload" as="image" href="/images/hero-480.avif" imagesrcset="/images/hero-480.avif 480w, /images/hero-768.avif 768w" imagesizes="(min-width: 1024px) 42rem, 100vw" type="image/avif" fetchpriority="high" data-rh="true" />`,
     );
   }
   lines.push(`<script type="application/ld+json" data-rh="true">${json}</script>`);

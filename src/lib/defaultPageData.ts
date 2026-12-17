@@ -431,8 +431,8 @@ export const createSimpleNavbar = () =>
     },
     [
       navbarLink('Home', '/'),
-      navbarLink('About', '/about'),
-      navbarLink('Contact', '/contact', true),
+      navbarLink('About', '/about/'),
+      navbarLink('Contact', '/contact/', true),
     ]
   );
 
@@ -443,11 +443,11 @@ export const createClassicNavbar = () =>
     { backgroundColor: '#ffffff', textColor: '#0f172a', buttonRadius: '999px' },
     [
       navbarLink('Home', '/'),
-      navbarLink('About', '/about'),
-      navbarLink('Services', '/services'),
-      navbarLink('Pricing', '/pricing'),
-      navbarLink('Contact', '/contact'),
-      navbarLink('Get Started', '/start', true),
+      navbarLink('About', '/about/'),
+      navbarLink('Services', '/services/'),
+      navbarLink('Pricing', '/pricing/'),
+      navbarLink('Contact', '/contact/'),
+      navbarLink('Get Started', '/start/', true),
     ]
   );
 
@@ -458,9 +458,9 @@ export const createCenteredNavbar = () =>
     { backgroundColor: '#ffffff', textColor: '#0f172a', buttonRadius: '999px' },
     [
       navbarLink('Work', '/'),
-      navbarLink('About', '/about'),
-      navbarLink('Journal', '/blog'),
-      navbarLink('Contact', '/contact', true),
+      navbarLink('About', '/about/'),
+      navbarLink('Journal', '/blog/'),
+      navbarLink('Contact', '/contact/', true),
     ]
   );
 
@@ -477,9 +477,9 @@ export const createSplitNavbar = () =>
     },
     [
       navbarLink('Home', '/'),
-      navbarLink('Services', '/services'),
-      navbarLink('Pricing', '/pricing'),
-      navbarLink('Start', '/start', true),
+      navbarLink('Services', '/services/'),
+      navbarLink('Pricing', '/pricing/'),
+      navbarLink('Start', '/start/', true),
     ]
   );
 

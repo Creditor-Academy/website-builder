@@ -526,7 +526,7 @@ export default function TemplateShowcaseSection({ isDark = false }: { isDark?: b
                           <span className="mb-3 inline-block rounded-full border border-indigo-800/60 bg-indigo-950/80 px-2.5 py-0.5 font-mono text-xs uppercase tracking-wider text-indigo-400">
                             Available For Commission
                           </span>
-                          <h4 className="mb-2 text-2xl font-black leading-none tracking-tight">CREATIVE PORTFOLIO</h4>
+                          <h3 className="mb-2 text-2xl font-black leading-none tracking-tight">CREATIVE PORTFOLIO</h3>
                           <p className="mx-auto max-w-[260px] text-xs leading-relaxed text-slate-400">
                             Curated visual galleries, editorial case studies &amp; experimental interactive design.
                           </p>
@@ -593,9 +593,9 @@ export default function TemplateShowcaseSection({ isDark = false }: { isDark?: b
                             </span>
                           </div>
                           <p className="text-xs font-bold uppercase tracking-[0.16em] text-cyan-300">Live Storefront</p>
-                          <h4 className="mt-1.5 max-w-[15rem] text-[1.35rem] font-extrabold leading-tight tracking-tight sm:text-xl">
+                          <h3 className="mt-1.5 max-w-[15rem] text-[1.35rem] font-extrabold leading-tight tracking-tight sm:text-xl">
                             Elevate Your Audio Journey
-                          </h4>
+                          </h3>
                           <p className="mt-2 max-w-[16rem] text-xs leading-relaxed text-slate-300">
                             Experience Sound in Its Purest Form with Spatial Earbuds.
                           </p>
@@ -682,13 +682,13 @@ export default function TemplateShowcaseSection({ isDark = false }: { isDark?: b
                           <span className="font-mono text-xs font-bold uppercase tracking-widest text-cyan-400">
                             Cloud Infrastructure
                           </span>
-                          <h4 className="mt-1 mb-2 text-2xl font-black leading-tight tracking-tight">
+                          <h3 className="mt-1 mb-2 text-2xl font-black leading-tight tracking-tight">
                             Innovate.
                             <br />
                             Transform.
                             <br />
                             Thrive.
-                          </h4>
+                          </h3>
                           <p className="mb-4 text-xs leading-relaxed text-slate-300">
                             Enterprise telemetry, autonomous scaling infrastructure and client onboarding.
                           </p>
@@ -740,7 +740,7 @@ export default function TemplateShowcaseSection({ isDark = false }: { isDark?: b
                           <span className="font-mono text-xs font-semibold uppercase tracking-widest text-amber-900">
                             Artisanal Dining
                           </span>
-                          <h4 className="mt-1 mb-2 text-2xl font-black tracking-tight">Farm-to-Table Gastronomy</h4>
+                          <h3 className="mt-1 mb-2 text-2xl font-black tracking-tight">Farm-to-Table Gastronomy</h3>
                           <p className="mb-4 text-xs leading-relaxed text-[#2c2118]/85">
                             Handcrafted seasonal menus, curated natural wine pairings and private salon bookings.
                           </p>
@@ -792,7 +792,7 @@ export default function TemplateShowcaseSection({ isDark = false }: { isDark?: b
                             <span>THE CHRONICLE</span>
                             <span>ISSUE Nº 42</span>
                           </div>
-                          <h4 className="mb-3 text-2xl font-black">The Future of Autonomous Interfaces</h4>
+                          <h3 className="mb-3 text-2xl font-black">The Future of Autonomous Interfaces</h3>
                           <div className="relative mb-4 flex h-40 items-end overflow-hidden rounded-2xl border border-zinc-800 bg-gradient-to-t from-slate-950 via-slate-900 to-emerald-950/40 p-4">
                             <div>
                               <span className="block text-xs font-bold text-white">By Elena Vance</span>
@@ -874,7 +874,7 @@ export default function TemplateShowcaseSection({ isDark = false }: { isDark?: b
                   className={cn("group inline-flex min-h-11 items-center justify-center gap-1.5 px-3 py-2 text-center text-xs font-semibold transition-colors sm:justify-start sm:text-left sm:text-sm", isDark ? "text-slate-300 hover:text-indigo-400" : "text-slate-700 hover:text-indigo-600")}
                   to={internalPath('/templates')}
                 >
-                  Browse All 120+ Templates{' '}
+                  Browse the template library{' '}
                   <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">→</span>
                 </Link>
                 <Link

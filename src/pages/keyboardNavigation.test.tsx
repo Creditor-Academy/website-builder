@@ -186,7 +186,8 @@ describe("Accessibility: keyboard navigation", () => {
     expect(allButton).toHaveAttribute("aria-pressed", "false");
 
     const ctaButtons = screen.getAllByRole("button", { name: /start with this/i });
-    expect(ctaButtons[0].parentElement?.className).toContain("group-focus-within/card:opacity-100");
+    expect(ctaButtons[0]).toBeVisible();
+    expect(ctaButtons[0].className).not.toContain("opacity-0");
   });
 
   it("uses keyboard buttons for Pricing Monthly/Annual billing controls and accessible FAQ accordions", () => {
@@ -201,9 +202,8 @@ describe("Accessibility: keyboard navigation", () => {
     expect(monthlyBtn).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByRole("switch", { name: /toggle annual billing/i })).toHaveAttribute("aria-checked", "false");
 
-    const compareBtn = screen.getByRole("button", { name: /compare all plan features/i });
-    expect(compareBtn).toHaveAttribute("aria-controls", "plan-comparison-table");
-    expect(compareBtn).toHaveAttribute("aria-expanded", "false");
+    const firstFaq = screen.getByRole("button", { name: /is web studio a separate subscription/i });
+    expect(firstFaq).toHaveAttribute("aria-expanded", "true");
   });
 
   it("opens Login forgot-password dialog with ARIA semantics and closes on Escape", async () => {

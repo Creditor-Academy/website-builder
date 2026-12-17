@@ -137,7 +137,7 @@ describe("Public pages accessibility (alt text, landmarks, controls, and contras
     renderWithProviders(<Pricing />, "/pricing");
     const billingSwitch = screen.getByRole("switch", { name: /toggle annual billing/i });
     expect(billingSwitch).toHaveAttribute("aria-checked", "true");
-    const firstFaq = screen.getByRole("button", { name: /can i cancel or switch my plan/i });
+    const firstFaq = screen.getByRole("button", { name: /is web studio a separate subscription/i });
     expect(firstFaq).toHaveAttribute("aria-expanded", "true");
   });
 
@@ -163,7 +163,7 @@ describe("Public pages accessibility (alt text, landmarks, controls, and contras
 
   it("ensures TemplatesScroll links to /templates/ and /login instead of dead anchors or no-op buttons", () => {
     renderWithProviders(<TemplatesScroll isDark={false} />, "/");
-    const browseLink = screen.getByRole("link", { name: /browse all 120\+ templates/i });
+    const browseLink = screen.getByRole("link", { name: /browse the template library/i });
     const blueprintLink = screen.getByRole("link", { name: /use active blueprint/i });
     expect(browseLink).toHaveAttribute("href", "/templates/");
     expect(blueprintLink).toHaveAttribute("href", "/login");

@@ -44,6 +44,9 @@ export default function GuideArticle() {
             alt={guide.imageAlt}
             width={1040}
             height={648}
+            sizes="(min-width: 768px) 768px, 100vw"
+            decoding="async"
+            {...({ fetchpriority: "high" } as React.ImgHTMLAttributes<HTMLImageElement>)}
             className="mt-8 w-full rounded-2xl border border-slate-200/60"
           />
 
@@ -74,6 +77,8 @@ export default function GuideArticle() {
                   width={section.image.includes("mobile") ? 390 : 1200}
                   height={section.image.includes("mobile") ? 844 : 750}
                   loading="lazy"
+                  decoding="async"
+                  sizes={section.image.includes("mobile") ? "390px" : "(min-width: 768px) 768px, 100vw"}
                   className={cn(
                     "mt-6 rounded-2xl border border-slate-200/60",
                     section.image.includes("mobile") ? "mx-auto max-h-[32rem] w-auto" : "w-full",

@@ -1,6 +1,14 @@
 # Live nginx for webstudio.lmsathena.com: SEO fixes (server team)
 
-`nginx.conf` in this repo has both changes. The live server
+The site file to apply by hand is `deploy/nginx/webstudio.conf`. Jenkins
+deploys the built files only. It does not install nginx config. DevOps copies
+that file onto the webstudio server after reading the TLS notes below.
+`deploy/install-nginx.sh` is a dry run unless someone already root passes
+`--apply`, and it refuses to install when the webstudio server file has no
+`ssl_certificate` of its own.
+
+`nginx.conf` in this repo has the same location rules for a single HTTP
+server. The live server
 (Jenkins deploys to `/var/www/frontend/website-builder/dist`) needs the same
 lines in its site config, because today it answers
 

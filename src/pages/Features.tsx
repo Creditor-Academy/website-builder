@@ -66,7 +66,7 @@ export default function FeaturesPage() {
     >
       <Helmet>
         <link
-          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200"
+          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=account_tree,arrow_forward,check_circle,cloud_upload,commit,dashboard_customize,devices,drag_indicator,edit_note,history,link,lock,magnet,palette,pan_tool,rocket_launch,south,sync_alt,verified_user,video_file&display=swap"
           rel="stylesheet"
         />
       </Helmet>
@@ -75,77 +75,49 @@ export default function FeaturesPage() {
 
       <main id="main-content" tabIndex={-1} className="w-full">
         {/* ================= HERO ================= */}
-        <section className="relative flex min-h-[100svh] items-center justify-center overflow-hidden bg-slate-950 px-0 pb-12 pt-28 sm:pb-16 sm:pt-32">
-          {/* Tilted scrolling image columns */}
-          <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden>
-            <motion.div
-              animate={{ scale: [1, 1.1, 1], opacity: [0.2, 0.4, 0.2] }}
-              transition={{ duration: 10, repeat: Infinity }}
-              className="absolute top-1/2 left-1/2 h-[min(800px,90vw)] w-[min(1200px,140vw)] -translate-x-1/2 -translate-y-1/2 rounded-full bg-blue-400/30 blur-[150px]"
-            />
-            <div className="absolute top-1/2 left-1/2 flex h-[150vh] w-[120vw] max-w-none -translate-x-1/2 -translate-y-1/2 -rotate-[12deg] skew-x-[12deg] items-center justify-center gap-4 opacity-70 sm:w-[150vw] sm:gap-8 md:opacity-90">
-              <div className="animate-infinite-scroll-vertical flex flex-col gap-4 sm:gap-8">
-                {[...heroScrollImages, ...heroScrollImages].map((img, i) => (
-                  <div
-                    key={`col-a-${i}`}
-                    className="aspect-video w-[160px] overflow-hidden rounded-2xl bg-slate-900 shadow-2xl xs:w-[200px] sm:w-[320px] sm:rounded-3xl md:w-[420px]"
-                  >
-                    <img src={img} alt="" width={640} height={640} decoding="async" className="h-full w-full object-cover" />
-                  </div>
-                ))}
-              </div>
-              <div className="animate-infinite-scroll-vertical-reverse mt-24 hidden flex-col gap-4 sm:mt-40 sm:flex sm:gap-8">
-                {[...heroScrollImages].reverse().concat([...heroScrollImages].reverse()).map((img, i) => (
-                  <div
-                    key={`col-b-${i}`}
-                    className="aspect-video w-[200px] overflow-hidden rounded-2xl bg-slate-900 shadow-2xl sm:w-[320px] sm:rounded-3xl md:w-[420px]"
-                  >
-                    <img src={img} alt="" width={640} height={640} decoding="async" className="h-full w-full object-cover" />
-                  </div>
-                ))}
-              </div>
-              <div className="animate-infinite-scroll-vertical hidden flex-col gap-8 lg:flex">
-                {[componentsImg, dragDropImg, templatesImg, uiShowcase1, componentsImg, dragDropImg].map((img, i) => (
-                  <div
-                    key={`col-c-${i}`}
-                    className="aspect-video w-[420px] overflow-hidden rounded-3xl bg-slate-900 shadow-2xl"
-                  >
-                    <img src={img} alt="" width={640} height={640} decoding="async" className="h-full w-full object-cover" />
-                  </div>
-                ))}
-              </div>
+        <section className="bg-slate-950 pb-12 pt-28 sm:pb-16 sm:pt-32">
+          <div className={cn(pageFrameClass, "grid items-center gap-8 lg:grid-cols-2 lg:gap-12")}>
+            <div className="order-1 grid grid-cols-2 gap-3">
+              {heroScrollImages.map((img) => (
+                <img
+                  key={img}
+                  src={img}
+                  alt={heroScrollAlt[img]}
+                  width={640}
+                  height={640}
+                  decoding="async"
+                  sizes="(min-width: 1024px) 20rem, 45vw"
+                  className="aspect-video w-full rounded-2xl object-cover"
+                />
+              ))}
             </div>
-            <div className="absolute inset-0 bg-gradient-to-b from-slate-950/40 via-slate-950/70 to-slate-950" />
-          </div>
-
-          <div className={cn(pageFrameClass, "relative z-10 flex flex-col items-center text-center")}>
-            <h1 className="mb-5 max-w-4xl text-[1.75rem] font-bold leading-[1.2] tracking-tight text-white drop-shadow-sm sm:mb-6 sm:text-4xl sm:leading-[1.18] md:text-[3.25rem] md:leading-[1.15]">
-              Everything you need to design, build, and publish.
-              <span className="mt-2 block text-slate-300 sm:mt-3">
-                Without writing a single line of code.
-              </span>
-            </h1>
-
-            <p className="mb-10 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
-              Explore how Web Studio brings spatial freeform design, production-grade modular components, and global
-              edge publishing together into one seamless studio.
-            </p>
-
-            <div className="flex w-full flex-col flex-wrap items-center justify-center gap-3 sm:flex-row sm:gap-4">
-              <a
-                href="#canvas"
-                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-slate-950 shadow-xl transition-all hover:bg-slate-200 sm:w-auto"
-              >
-                Explore Architecture
-                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">south</span>
-              </a>
-              <Link
-                to="/login"
-                className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-white/20 bg-white/10 px-6 py-3.5 text-sm font-semibold text-white shadow-sm backdrop-blur-md transition-all hover:bg-white/20 sm:w-auto"
-              >
-                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">rocket_launch</span>
-                Open Web Studio Free
-              </Link>
+            <div className="order-2">
+              <h1 className="mb-5 max-w-4xl text-[1.75rem] font-bold leading-[1.2] tracking-tight text-white sm:mb-6 sm:text-4xl sm:leading-[1.18] md:text-[3.25rem] md:leading-[1.15]">
+                Everything you need to design, build, and publish.
+                <span className="mt-2 block text-slate-300 sm:mt-3">
+                  Without writing a single line of code.
+                </span>
+              </h1>
+              <p className="mb-10 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
+                Explore how Web Studio brings spatial freeform design, production-grade modular components, and global
+                edge publishing together into one seamless studio.
+              </p>
+              <div className="flex w-full flex-col flex-wrap items-stretch gap-3 sm:flex-row sm:items-center">
+                <a
+                  href="#canvas"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-slate-950 shadow-xl transition-all hover:bg-slate-200 sm:w-auto"
+                >
+                  Explore Architecture
+                  <span className="material-symbols-outlined text-[18px]" aria-hidden="true">south</span>
+                </a>
+                <Link
+                  to="/login"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-white/20 bg-white/10 px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-white/20 sm:w-auto"
+                >
+                  <span className="material-symbols-outlined text-[18px]" aria-hidden="true">rocket_launch</span>
+                  Start 7-day trial
+                </Link>
+              </div>
             </div>
           </div>
         </section>
@@ -185,6 +157,7 @@ export default function FeaturesPage() {
                     height={640}
                     loading="lazy"
                     decoding="async"
+                    sizes="(min-width: 1024px) 640px, 100vw"
                     className="w-full max-w-md rotate-2 rounded-2xl shadow-2xl transition-transform duration-700 hover:rotate-0"
                   />
                 </div>
@@ -251,6 +224,7 @@ export default function FeaturesPage() {
                         height={768}
                         loading="lazy"
                         decoding="async"
+                    sizes="(min-width: 1024px) 640px, 100vw"
                         className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover/img:scale-105"
                         src={featureCardImages[0]}
                       />
@@ -278,6 +252,7 @@ export default function FeaturesPage() {
                         height={768}
                         loading="lazy"
                         decoding="async"
+                    sizes="(min-width: 1024px) 640px, 100vw"
                         className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover/img:scale-105"
                         src={featureCardImages[1]}
                       />
@@ -287,7 +262,7 @@ export default function FeaturesPage() {
                   <div className="order-1 flex flex-col justify-between space-y-6 lg:order-2 lg:col-span-5">
                     <div>
                       <h2 className="text-2xl font-bold leading-[1.15] tracking-tight text-white sm:text-3xl md:text-4xl lg:text-[40px]">
-                        120+ Modular Blocks &amp; Smart Section Swapping
+                        Modular blocks and section swapping
                       </h2>
                       <p className="mt-4 text-base leading-relaxed text-slate-200">
                         Eliminate blank-page intimidation. Athena Web Studio automatically understands layout semantics—replacing headers or footers in-place without disrupting active body content.
@@ -395,6 +370,7 @@ export default function FeaturesPage() {
                         height={768}
                         loading="lazy"
                         decoding="async"
+                    sizes="(min-width: 1024px) 640px, 100vw"
                         className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover/img:scale-105"
                         src={featureCardImages[2]}
                       />
@@ -422,6 +398,7 @@ export default function FeaturesPage() {
                         height={768}
                         loading="lazy"
                         decoding="async"
+                    sizes="(min-width: 1024px) 640px, 100vw"
                         className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover/img:scale-105"
                         src={featureCardImages[3]}
                       />
@@ -539,6 +516,7 @@ export default function FeaturesPage() {
                         height={768}
                         loading="lazy"
                         decoding="async"
+                    sizes="(min-width: 1024px) 640px, 100vw"
                         className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover/img:scale-105"
                         src={featureCardImages[4]}
                       />
@@ -573,7 +551,7 @@ export default function FeaturesPage() {
                     <div className="mb-3 flex items-center justify-end">
                       <span className="text-xs font-semibold text-cyan-700">Zero Friction</span>
                     </div>
-                    <h4 className="text-[18px] text-[#1b1b1d] font-semibold mb-2">Auth &amp; Identity</h4>
+                    <h3 className="text-[18px] text-[#1b1b1d] font-semibold mb-2">Auth &amp; Identity</h3>
                     <div className="my-3 p-2.5 rounded-xl bg-slate-900 text-white shadow-inner border border-white/10 space-y-2">
                       <div className="flex flex-wrap items-center justify-between gap-1 text-xs sm:text-xs">
                         <div className="flex items-center gap-1.5 px-2 py-1 rounded bg-white/10 border border-white/10 font-mono">
@@ -609,7 +587,7 @@ export default function FeaturesPage() {
                     <div className="mb-3 flex items-center justify-end">
                       <span className="text-xs font-semibold text-indigo-700">Spatial DOM</span>
                     </div>
-                    <h4 className="text-[18px] text-[#1b1b1d] font-semibold mb-2">Canvas Init</h4>
+                    <h3 className="text-[18px] text-[#1b1b1d] font-semibold mb-2">Canvas Init</h3>
                     <div className="my-3 p-2.5 rounded-xl bg-slate-900 text-white shadow-inner border border-white/10 space-y-2">
                       <div className="grid grid-cols-2 gap-1.5 text-xs font-mono text-center">
                         <div className="py-1 rounded bg-indigo-500/30 border border-indigo-400/40 text-indigo-200 font-semibold flex items-center justify-center gap-1">
@@ -644,7 +622,7 @@ export default function FeaturesPage() {
                     <div className="mb-3 flex items-center justify-end">
                       <span className="text-xs font-semibold text-violet-700">Smart Snapping</span>
                     </div>
-                    <h4 className="text-[18px] text-[#1b1b1d] font-semibold mb-2">Section Assembly</h4>
+                    <h3 className="text-[18px] text-[#1b1b1d] font-semibold mb-2">Section Assembly</h3>
                     <div className="my-3 p-2.5 rounded-xl bg-slate-900 text-white shadow-inner border border-white/10 space-y-1.5 font-mono text-xs">
                       <div className="flex items-center justify-between px-2 py-1 rounded bg-white/10 border border-white/10">
                         <span className="flex items-center gap-1.5">
@@ -686,7 +664,7 @@ export default function FeaturesPage() {
                     <div className="mb-3 flex items-center justify-end">
                       <span className="text-xs font-semibold text-rose-700">Zero Lag</span>
                     </div>
-                    <h4 className="text-[18px] text-[#1b1b1d] font-semibold mb-2">WYSIWYG Engine</h4>
+                    <h3 className="text-[18px] text-[#1b1b1d] font-semibold mb-2">WYSIWYG Engine</h3>
                     <div className="my-3 p-2.5 rounded-xl bg-slate-900 text-white shadow-inner border border-white/10 space-y-2">
                       <div className="flex items-center justify-between px-2 py-1 rounded bg-white/10 text-xs font-mono text-slate-300">
                         <span className="font-bold text-white">B</span>
@@ -718,7 +696,7 @@ export default function FeaturesPage() {
                     <div className="mb-3 flex items-center justify-end">
                       <span className="text-xs font-semibold text-amber-700">Auto-Resolvers</span>
                     </div>
-                    <h4 className="text-[18px] text-[#1b1b1d] font-semibold mb-2">Router &amp; Linking</h4>
+                    <h3 className="text-[18px] text-[#1b1b1d] font-semibold mb-2">Router &amp; Linking</h3>
                     <div className="my-3 p-2.5 rounded-xl bg-slate-900 text-white shadow-inner border border-white/10 space-y-1.5 font-mono text-xs">
                       <div className="flex items-center justify-between text-slate-300">
                         <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30">
@@ -754,7 +732,7 @@ export default function FeaturesPage() {
                     <div className="mb-3 flex items-center justify-end">
                       <span className="text-xs font-semibold text-emerald-700">Auto-Breakpoints</span>
                     </div>
-                    <h4 className="text-[18px] text-[#1b1b1d] font-semibold mb-2">Responsive Audit</h4>
+                    <h3 className="text-[18px] text-[#1b1b1d] font-semibold mb-2">Responsive Audit</h3>
                     <div className="my-3 p-2.5 rounded-xl bg-slate-900 text-white shadow-inner border border-white/10 space-y-1.5">
                       <div className="grid grid-cols-3 gap-1 text-xs font-mono text-center">
                         <div className="py-1 px-1 rounded bg-white/10 border border-white/10 text-slate-300 flex items-center justify-center gap-0.5">
@@ -790,7 +768,7 @@ export default function FeaturesPage() {
                     <div className="mb-3 flex items-center justify-end">
                       <span className="text-xs font-semibold text-sky-700">One-Click Edge</span>
                     </div>
-                    <h4 className="text-[18px] text-[#1b1b1d] font-semibold mb-2">Immutable Deploy</h4>
+                    <h3 className="text-[18px] text-[#1b1b1d] font-semibold mb-2">Immutable Deploy</h3>
                     <div className="my-3 p-2.5 rounded-xl bg-slate-900 text-white shadow-inner border border-white/10 space-y-1.5 font-mono text-xs">
                       <div className="flex items-center justify-between text-slate-300">
                         <span className="flex items-center gap-1.5">
@@ -825,7 +803,7 @@ export default function FeaturesPage() {
                     <div className="mb-3 flex items-center justify-end">
                       <span className="text-xs font-semibold text-emerald-300">Active Anycast</span>
                     </div>
-                    <h4 className="text-[18px] text-white font-semibold mb-2">Worldwide Live</h4>
+                    <h3 className="text-[18px] text-white font-semibold mb-2">Worldwide Live</h3>
                     <div className="my-3 p-2.5 rounded-xl bg-black/40 text-white shadow-inner border border-emerald-500/30 space-y-1.5 font-mono text-xs">
                       <div className="flex items-center justify-between text-emerald-300">
                         <span className="flex items-center gap-1.5">

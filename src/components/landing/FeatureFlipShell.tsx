@@ -32,7 +32,6 @@ export function FeatureFlipShell({
       role="button"
       tabIndex={0}
       aria-pressed={flipped}
-      aria-label={flipped ? `${brief.title}: details. Activate to flip back.` : `${brief.title}. Activate to flip for details.`}
       onClick={toggle}
       onKeyDown={onKeyDown}
       className={cn(
@@ -40,6 +39,7 @@ export function FeatureFlipShell({
         className,
       )}
     >
+      <span className="sr-only">{flipped ? "Details showing. Activate to flip back." : "Activate to flip for details."}</span>
       <div className={cn("feature-flip-inner", flipped && "is-flipped")}>
         <div className="feature-flip-face feature-flip-front min-w-0">{front}</div>
         <div

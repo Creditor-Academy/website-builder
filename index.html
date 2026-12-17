@@ -5,6 +5,17 @@
   <!--gtm:head-->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    .hero-split{display:grid;align-items:center;gap:2rem}
+    .hero-photo{order:1}
+    .hero-copy{order:2}
+    .hero-lcp-img{display:block;width:100%;height:auto}
+    @media (min-width:1024px){
+      .hero-split{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3.5rem}
+      .hero-photo{order:2}
+      .hero-copy{order:1}
+    }
+  </style>
   <meta name="author" content="Athena Web Studio" />
   <meta name="google-site-verification" content="JMEYiVTOHVNNLa4b0NPOOjDUY2DWVOEyFTUsl1M1R68" />
   <!--seo:head:start-->

@@ -5,6 +5,7 @@ import fs from "node:fs";
 import { componentTagger } from "lovable-tagger";
 import { renderGtmBody, renderGtmHead } from "./src/seo/gtm";
 import { APP_SHELL, NOT_FOUND_PAGE, SEO_PAGES, renderFallbackBody, renderHead, renderRssFeed, renderSitemap, resolveSocialMedia } from "./src/seo/metadata";
+import { renderLlmsTxt } from "./src/seo/llms";
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
@@ -43,7 +44,7 @@ export default defineConfig(({ mode }) => {
       }
     }
   },
-  plugins: [react(), mode === "development" && componentTagger(), gtmSnippetPlugin(env.VITE_GTM_ID || ""), prerenderSeoPlugin()].filter(Boolean),
+  plugins: [react(), mode === "development" && componentTagger(), gtmSnippetPlugin(env.VITE_GTM_ID || process.env.VITE_GTM_ID || ""), prerenderSeoPlugin()].filter(Boolean),
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
@@ -124,6 +125,7 @@ function prerenderSeoPlugin(): Plugin {
       writePage(NOT_FOUND_PAGE, null);
       fs.writeFileSync(path.join(dist, "sitemap.xml"), renderSitemap());
       fs.writeFileSync(path.join(dist, "rss.xml"), renderRssFeed());
+      fs.writeFileSync(path.join(dist, "llms.txt"), renderLlmsTxt());
       fs.writeFileSync(
         path.join(dist, "seo-manifest.json"),
         JSON.stringify({
@@ -132,6 +134,7 @@ function prerenderSeoPlugin(): Plugin {
             file: page.file,
             title: page.title,
             ogImage: resolveSocialMedia(page).ogImage,
+            indexable: page.robots.startsWith("index"),
           })),
           notFound: {
             path: "/seo-audit-missing-page",
