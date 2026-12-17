@@ -5,7 +5,7 @@ import { ArrowLeft, Eye, EyeOff } from "lucide-react";
 import Loading from "@/components/Common/LoadingUI";
 import { SkipToContent } from "@/components/Common/SkipToContent";
 import loginbg from "../assets/login.webp";
-import { useGoogleLogin } from "@react-oauth/google";
+import { GoogleOAuthProvider, useGoogleLogin } from "@react-oauth/google";
 import { loginUser, registerUser, forgotPassword, googleLogin } from "../api/auth";
 import {
   getDashboardPath,
@@ -378,7 +378,7 @@ const SignupForm = ({
 
 // ── Main component ─────────────────────────────────────────────────────────────
 
-export default function LoginSignup() {
+function LoginSignup() {
   const [loginData, setLoginData] = useState({ email: "", password: "" });
   const [signupData, setSignupData] = useState({ name: "", email: "", password: "" });
   const [isSignup, setIsSignup] = useState(false);
@@ -792,5 +792,17 @@ export default function LoginSignup() {
         )}
       </AnimatePresence>
     </main>
+  );
+}
+
+// The Google sign-in script (about 100 KB) is only needed on this page, so the provider
+// lives here instead of wrapping every page of the site (see src/main.tsx).
+const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID || "YOUR_GOOGLE_CLIENT_ID";
+
+export default function Login() {
+  return (
+    <GoogleOAuthProvider clientId={googleClientId}>
+      <LoginSignup />
+    </GoogleOAuthProvider>
   );
 }

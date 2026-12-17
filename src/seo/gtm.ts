@@ -15,9 +15,14 @@ export function renderGtmHead(id: string): string {
   if (!isGtmId(containerId)) return "";
   return `<!-- Google Tag Manager -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+new Date().getTime(),event:'gtm.js'});var started=false;function go(){if(started)return;started=true;
+var f=d.getElementsByTagName(s)[0],
 j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);}
+/* Load the container after the page has finished loading (or on the first touch, key press or scroll) so it does not compete with the first screen. Events already pushed to dataLayer are kept and processed when it loads. */
+['pointerdown','keydown','scroll','touchstart'].forEach(function(e){w.addEventListener(e,go,{once:true,passive:true});});
+function later(){setTimeout(go,1500);}
+if(d.readyState==='complete'){later();}else{w.addEventListener('load',later);}
 })(window,document,'script','dataLayer','${containerId}');</script>
 <!-- End Google Tag Manager -->`;
 }
