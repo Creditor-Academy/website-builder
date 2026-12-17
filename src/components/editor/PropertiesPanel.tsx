@@ -102,7 +102,7 @@ export function PropertiesPanel() {
                   <span className="text-xs text-slate-500">Optimize for search engines</span>
                 </div>
               </div>
-              <ChevronDown className={`w-4 h-4 transition-all duration-200 text-slate-400 ${seoOpen ? 'rotate-180 text-primary' : ''} group-hover:text-primary`} />
+              <ChevronDown className={`w-4 h-4 transition-all duration-200 text-slate-500 ${seoOpen ? 'rotate-180 text-primary' : ''} group-hover:text-primary`} />
             </CollapsibleTrigger>
             <CollapsibleContent className="p-4 pt-0 space-y-4 px-6 pb-6">
               <div className="space-y-4">
@@ -137,7 +137,7 @@ export function PropertiesPanel() {
                         <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                         Index on Google
                       </Label>
-                      <p className="text-[10px] text-slate-500">Allow search engines to find this page</p>
+                      <p className="text-xs text-slate-500">Allow search engines to find this page</p>
                     </div>
                     <Switch defaultChecked className="scale-110" />
                   </div>
@@ -152,7 +152,7 @@ export function PropertiesPanel() {
                 <Palette className="w-4 h-4 text-primary" />
                 <span className="text-sm font-semibold text-slate-700">Global Navbar</span>
               </div>
-              <ChevronDown className={`w-4 h-4 transition-transform text-slate-400 ${navbarOpen ? 'rotate-180' : ''}`} />
+              <ChevronDown className={`w-4 h-4 transition-transform text-slate-500 ${navbarOpen ? 'rotate-180' : ''}`} />
             </CollapsibleTrigger>
             <CollapsibleContent className="p-0">
               <NavbarSettings
@@ -173,8 +173,8 @@ export function PropertiesPanel() {
         </div>
 
         {/* <div className="p-4 bg-primary/5 m-4 rounded-xl border border-primary/10">
-          <h4 className="text-[11px] font-bold text-primary uppercase tracking-widest mb-2">Publishing</h4>
-          <p className="text-[10px] text-slate-500 mb-3 leading-relaxed">Changes are saved automatically to your local project. Ready to go live?</p>
+          <h4 className="text-xs font-bold text-primary uppercase tracking-widest mb-2">Publishing</h4>
+          <p className="text-xs text-slate-500 mb-3 leading-relaxed">Changes are saved automatically to your local project. Ready to go live?</p>
           <Button className="w-full text-xs h-9 shadow-sm" onClick={() => alert('Publishing feature coming soon!')}>Publish Project</Button>
         </div> */}
 
@@ -312,7 +312,7 @@ export function PropertiesPanel() {
           <div className="space-y-2"><Label className="text-xs font-medium">Headline</Label><Input value={content.headline || ''} onChange={(e) => handleContentChange('headline', e.target.value)} className="bg-white border-slate-200 text-xs" /></div>
           <div className="space-y-2"><Label className="text-xs font-medium">Subheadline</Label><Textarea value={content.subheadline || ''} onChange={(e) => handleContentChange('subheadline', e.target.value)} className="bg-white border-slate-200 resize-none text-xs" rows={2} /></div>
           <div className="space-y-3">
-            <Label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Features List</Label>
+            <Label className="text-xs font-bold text-slate-500 uppercase tracking-widest">Features List</Label>
             <div className="space-y-3">
               {(content.features || []).map((f) => (
                 <div key={f.id} className="p-3 bg-slate-50 rounded-lg border border-slate-200 space-y-2">
@@ -329,10 +329,10 @@ export function PropertiesPanel() {
                   <Textarea value={f.description || ''} onChange={(e) => {
                     const updated = content.features.map(x => x.id === f.id ? { ...x, description: e.target.value } : x);
                     handleContentChange('features', updated);
-                  }} placeholder="Description" className="text-[10px] resize-none leading-relaxed" rows={2} />
+                  }} placeholder="Description" className="text-xs resize-none leading-relaxed" rows={2} />
                 </div>
               ))}
-              <Button variant="outline" size="sm" className="w-full text-[10px] font-bold h-8 border-dashed" onClick={() => {
+              <Button variant="outline" size="sm" className="w-full text-xs font-bold h-8 border-dashed" onClick={() => {
                 const newFeature = { id: uuidv4(), icon: 'Zap', title: 'New Feature', description: 'Feature description' };
                 handleContentChange('features', [...(content.features || []), newFeature]);
               }}>+ Add Feature</Button>
@@ -345,7 +345,7 @@ export function PropertiesPanel() {
         <div className="space-y-4">
           <div className="space-y-2"><Label className="text-xs font-medium">Headline</Label><Input value={content.headline || ''} onChange={(e) => handleContentChange('headline', e.target.value)} className="bg-white border-slate-200 text-xs" /></div>
           <div className="space-y-3">
-            <Label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Services List</Label>
+            <Label className="text-xs font-bold text-slate-500 uppercase tracking-widest">Services List</Label>
             <div className="space-y-3">
               {(content.services || []).map((s) => (
                 <div key={s.id} className="p-3 bg-slate-50 rounded-lg border border-slate-200 space-y-2">
@@ -365,13 +365,13 @@ export function PropertiesPanel() {
                       handleContentChange('services', updated);
                     }}><X className="w-4 h-4" /></Button>
                   </div>
-                  <Textarea value={s.description || ''} className="text-[10px] resize-none leading-relaxed" rows={2} onChange={(e) => {
+                  <Textarea value={s.description || ''} className="text-xs resize-none leading-relaxed" rows={2} onChange={(e) => {
                     const updated = content.services.map(x => x.id === s.id ? { ...x, description: e.target.value } : x);
                     handleContentChange('services', updated);
                   }} />
                 </div>
               ))}
-              <Button variant="outline" size="sm" className="w-full text-[10px] font-bold h-8 border-dashed" onClick={() => {
+              <Button variant="outline" size="sm" className="w-full text-xs font-bold h-8 border-dashed" onClick={() => {
                 const newService = { id: uuidv4(), title: 'New Service', description: 'Sample description', imageUrl: '' };
                 handleContentChange('services', [...(content.services || []), newService]);
               }}>+ Add Service</Button>
@@ -384,7 +384,7 @@ export function PropertiesPanel() {
         <div className="space-y-4">
           <div className="space-y-2"><Label className="text-xs font-medium">Headline</Label><Input value={content.headline || ''} onChange={(e) => handleContentChange('headline', e.target.value)} className="bg-white border-slate-200 text-xs" /></div>
           <div className="space-y-3">
-            <Label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Testimonials</Label>
+            <Label className="text-xs font-bold text-slate-500 uppercase tracking-widest">Testimonials</Label>
             <div className="space-y-3">
               {(content.testimonials || []).map((t) => (
                 <div key={t.id} className="p-3 bg-slate-50 rounded-lg border border-slate-200 space-y-2">
@@ -396,11 +396,11 @@ export function PropertiesPanel() {
                       </div>
                     </div>
                     <div className="flex-1 space-y-1">
-                      <Input value={t.author || ''} className="text-[10px] font-bold h-6" onChange={(e) => {
+                      <Input value={t.author || ''} className="text-xs font-bold h-6" onChange={(e) => {
                         const updated = content.testimonials.map(x => x.id === t.id ? { ...x, author: e.target.value } : x);
                         handleContentChange('testimonials', updated);
                       }} placeholder="Author Name" />
-                      <Input value={t.role || ''} className="text-[9px] h-5" onChange={(e) => {
+                      <Input value={t.role || ''} className="text-xs h-5" onChange={(e) => {
                         const updated = content.testimonials.map(x => x.id === t.id ? { ...x, role: e.target.value } : x);
                         handleContentChange('testimonials', updated);
                       }} placeholder="Role / Company" />
@@ -410,13 +410,13 @@ export function PropertiesPanel() {
                       handleContentChange('testimonials', updated);
                     }}><X className="w-4 h-4" /></Button>
                   </div>
-                  <Textarea value={t.quote || ''} className="text-[10px] resize-none italic" rows={2} onChange={(e) => {
+                  <Textarea value={t.quote || ''} className="text-xs resize-none italic" rows={2} onChange={(e) => {
                     const updated = content.testimonials.map(x => x.id === t.id ? { ...x, quote: e.target.value } : x);
                     handleContentChange('testimonials', updated);
                   }} />
                 </div>
               ))}
-              <Button variant="outline" size="sm" className="w-full text-[10px] font-bold h-8 border-dashed" onClick={() => {
+              <Button variant="outline" size="sm" className="w-full text-xs font-bold h-8 border-dashed" onClick={() => {
                 const newT = { id: uuidv4(), author: 'New Person', role: 'CEO', quote: 'Stunning product!', imageUrl: '' };
                 handleContentChange('testimonials', [...(content.testimonials || []), newT]);
               }}>+ Add Testimonial</Button>
@@ -436,13 +436,13 @@ export function PropertiesPanel() {
             <Textarea value={content.subheadline || ''} onChange={(e) => handleContentChange('subheadline', e.target.value)} className="bg-white border-slate-200 resize-none text-xs" rows={2} />
           </div>
           <div className="space-y-3">
-            <Label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Stats Items</Label>
+            <Label className="text-xs font-bold text-slate-500 uppercase tracking-widest">Stats Items</Label>
             <div className="space-y-2">
               {(content.stats || []).map((s, idx) => (
                 <div key={s.id || idx} className="p-2.5 bg-slate-50 rounded-lg border border-slate-200 space-y-2 relative group">
                   <div className="grid grid-cols-3 gap-2">
                     <div className="col-span-2 space-y-1">
-                      <Label className="text-[9px] text-slate-400 font-bold uppercase">Value</Label>
+                      <Label className="text-xs text-slate-500 font-bold uppercase">Value</Label>
                       <Input value={s.value || ''} placeholder="e.g. 100" className="text-xs font-bold h-7 bg-white" onChange={(e) => {
                         const updated = [...content.stats];
                         updated[idx] = { ...s, value: e.target.value };
@@ -450,7 +450,7 @@ export function PropertiesPanel() {
                       }} />
                     </div>
                     <div className="space-y-1">
-                      <Label className="text-[9px] text-slate-400 font-bold uppercase">Suffix</Label>
+                      <Label className="text-xs text-slate-500 font-bold uppercase">Suffix</Label>
                       <Input value={s.suffix || ''} placeholder="e.g. +" className="text-xs h-7 bg-white" onChange={(e) => {
                         const updated = [...content.stats];
                         updated[idx] = { ...s, suffix: e.target.value };
@@ -459,7 +459,7 @@ export function PropertiesPanel() {
                     </div>
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-[9px] text-slate-400 font-bold uppercase">Label</Label>
+                    <Label className="text-xs text-slate-500 font-bold uppercase">Label</Label>
                     <Input value={s.label || ''} placeholder="e.g. Active Users" className="text-xs h-7 bg-white" onChange={(e) => {
                       const updated = [...content.stats];
                       updated[idx] = { ...s, label: e.target.value };
@@ -472,7 +472,7 @@ export function PropertiesPanel() {
                   }}><X className="w-2.5 h-2.5" /></button>
                 </div>
               ))}
-              <Button variant="outline" size="sm" className="w-full text-[10px] font-bold h-8 border-dashed" onClick={() => {
+              <Button variant="outline" size="sm" className="w-full text-xs font-bold h-8 border-dashed" onClick={() => {
                 handleContentChange('stats', [...(content.stats || []), { id: uuidv4(), value: '0', suffix: '+', label: 'New Stat' }]);
               }}>+ Add Stat</Button>
             </div>
@@ -485,7 +485,7 @@ export function PropertiesPanel() {
           <div className="space-y-2"><Label className="text-xs font-medium">Headline</Label><Input value={content.headline || ''} onChange={(e) => handleContentChange('headline', e.target.value)} className="bg-white border-slate-200 text-xs" /></div>
           <div className="space-y-2"><Label className="text-xs font-medium">Subheadline</Label><Textarea value={content.subheadline || ''} onChange={(e) => handleContentChange('subheadline', e.target.value)} className="bg-white border-slate-200 resize-none text-xs" rows={2} /></div>
           <div className="space-y-3">
-            <Label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Team Members</Label>
+            <Label className="text-xs font-bold text-slate-500 uppercase tracking-widest">Team Members</Label>
             <div className="space-y-3">
               {(content.members || []).map((m) => (
                 <div key={m.id} className="p-3 bg-slate-50 rounded-lg border border-slate-200 space-y-2">
@@ -497,11 +497,11 @@ export function PropertiesPanel() {
                       </div>
                     </div>
                     <div className="flex-1 space-y-1">
-                      <Input value={m.name || ''} className="text-[10px] font-bold h-6" onChange={(e) => {
+                      <Input value={m.name || ''} className="text-xs font-bold h-6" onChange={(e) => {
                         const updated = content.members.map(x => x.id === m.id ? { ...x, name: e.target.value } : x);
                         handleContentChange('members', updated);
                       }} placeholder="Name" />
-                      <Input value={m.role || ''} className="text-[9px] h-5" onChange={(e) => {
+                      <Input value={m.role || ''} className="text-xs h-5" onChange={(e) => {
                         const updated = content.members.map(x => x.id === m.id ? { ...x, role: e.target.value } : x);
                         handleContentChange('members', updated);
                       }} placeholder="Role" />
@@ -512,7 +512,7 @@ export function PropertiesPanel() {
                     }}><X className="w-4 h-4" /></Button>
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-[9px] font-medium text-slate-500">Social Links</Label>
+                    <Label className="text-xs font-medium text-slate-500">Social Links</Label>
                     {(m.social || []).map((s, idx) => (
                       <div key={idx} className="flex gap-1 items-center">
                         <Select value={s.platform || 'linkedin'} onValueChange={(value) => {
@@ -524,12 +524,12 @@ export function PropertiesPanel() {
                         }}>
                           <SelectTrigger className="w-16 h-6"><SelectValue /></SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="linkedin" className="text-[8px]">LinkedIn</SelectItem>
-                            <SelectItem value="twitter" className="text-[8px]">Twitter</SelectItem>
-                            <SelectItem value="github" className="text-[8px]">GitHub</SelectItem>
+                            <SelectItem value="linkedin" className="text-xs">LinkedIn</SelectItem>
+                            <SelectItem value="twitter" className="text-xs">Twitter</SelectItem>
+                            <SelectItem value="github" className="text-xs">GitHub</SelectItem>
                           </SelectContent>
                         </Select>
-                        <Input value={s.url || ''} className="text-[9px] h-6 flex-1" onChange={(e) => {
+                        <Input value={s.url || ''} className="text-xs h-6 flex-1" onChange={(e) => {
                           const updatedMembers = content.members.map(x => x.id === m.id ? {
                             ...x,
                             social: x.social.map((soc, i) => i === idx ? { ...soc, url: e.target.value } : soc)
@@ -545,7 +545,7 @@ export function PropertiesPanel() {
                         }}><X className="w-3 h-3" /></Button>
                       </div>
                     ))}
-                    <Button variant="outline" size="sm" className="w-full text-[9px] h-6 border-dashed" onClick={() => {
+                    <Button variant="outline" size="sm" className="w-full text-xs h-6 border-dashed" onClick={() => {
                       const updatedMembers = content.members.map(x => x.id === m.id ? {
                         ...x,
                         social: [...(x.social || []), { platform: 'linkedin', url: '' }]
@@ -555,7 +555,7 @@ export function PropertiesPanel() {
                   </div>
                 </div>
               ))}
-              <Button variant="outline" size="sm" className="w-full text-[10px] font-bold h-8 border-dashed" onClick={() => {
+              <Button variant="outline" size="sm" className="w-full text-xs font-bold h-8 border-dashed" onClick={() => {
                 const newMember = { id: uuidv4(), name: 'New Member', role: 'Role', avatar: '', social: [] };
                 handleContentChange('members', [...(content.members || []), newMember]);
               }}>+ Add Member</Button>
@@ -571,8 +571,8 @@ export function PropertiesPanel() {
           
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <Label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Gallery Images</Label>
-              <Button variant="outline" size="sm" className="text-[9px] h-8 border-dashed" onClick={() => {
+              <Label className="text-xs font-bold text-slate-500 uppercase tracking-widest">Gallery Images</Label>
+              <Button variant="outline" size="sm" className="text-xs h-8 border-dashed" onClick={() => {
                 const newImage = { 
                   id: uuidv4(), 
                   url: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=800&q=80',
@@ -598,7 +598,7 @@ export function PropertiesPanel() {
                     
                     <div className="flex-1 space-y-2">
                       <div className="flex items-center gap-2">
-                        <div className="w-6 h-6 rounded-full bg-primary/10 text-primary text-[10px] font-bold flex items-center justify-center">
+                        <div className="w-6 h-6 rounded-full bg-primary/10 text-primary text-xs font-bold flex items-center justify-center">
                           {index + 1}
                         </div>
                         <Button variant="ghost" size="icon" className="h-6 w-6 text-destructive hover:bg-destructive/10" onClick={() => {
@@ -626,7 +626,7 @@ export function PropertiesPanel() {
                           handleContentChange('images', updated);
                         }} 
                         placeholder="Category" 
-                        className="text-[9px] h-6" 
+                        className="text-xs h-6" 
                       />
                     </div>
                   </div>
@@ -636,7 +636,7 @@ export function PropertiesPanel() {
               {(content.images || []).length === 0 && (
                 <div className="text-center py-8 px-4 border-2 border-dashed border-slate-200 rounded-lg">
                   <ImageIcon className="w-8 h-8 text-slate-300 mx-auto mb-2" />
-                  <p className="text-xs text-slate-400">No images yet. Click "Add Image" to get started.</p>
+                  <p className="text-xs text-slate-500">No images yet. Click "Add Image" to get started.</p>
                 </div>
               )}
             </div>
@@ -651,8 +651,8 @@ export function PropertiesPanel() {
           
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <Label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Blog Posts</Label>
-              <Button variant="outline" size="sm" className="text-[9px] h-8 border-dashed" onClick={() => {
+              <Label className="text-xs font-bold text-slate-500 uppercase tracking-widest">Blog Posts</Label>
+              <Button variant="outline" size="sm" className="text-xs h-8 border-dashed" onClick={() => {
                 const newPost = { 
                   id: uuidv4(), 
                   imageUrl: '',
@@ -681,7 +681,7 @@ export function PropertiesPanel() {
                     
                     <div className="flex-1 space-y-2">
                       <div className="flex items-center gap-2">
-                        <div className="w-6 h-6 rounded-full bg-primary/10 text-primary text-[10px] font-bold flex items-center justify-center">
+                        <div className="w-6 h-6 rounded-full bg-primary/10 text-primary text-xs font-bold flex items-center justify-center">
                           {index + 1}
                         </div>
                         <Button variant="ghost" size="icon" className="h-6 w-6 text-destructive hover:bg-destructive/10" onClick={() => {
@@ -710,7 +710,7 @@ export function PropertiesPanel() {
                             handleContentChange('posts', updated);
                           }} 
                           placeholder="Author" 
-                          className="text-[9px] h-6" 
+                          className="text-xs h-6" 
                         />
                         <Input 
                           value={post.date || ''} 
@@ -719,7 +719,7 @@ export function PropertiesPanel() {
                             handleContentChange('posts', updated);
                           }} 
                           placeholder="Date" 
-                          className="text-[9px] h-6" 
+                          className="text-xs h-6" 
                         />
                       </div>
                       
@@ -730,7 +730,7 @@ export function PropertiesPanel() {
                           handleContentChange('posts', updated);
                         }} 
                         placeholder="Category" 
-                        className="text-[9px] h-6" 
+                        className="text-xs h-6" 
                       />
                       
                       <Textarea 
@@ -740,7 +740,7 @@ export function PropertiesPanel() {
                           handleContentChange('posts', updated);
                         }} 
                         placeholder="Post excerpt..." 
-                        className="text-[9px] resize-none h-12" 
+                        className="text-xs resize-none h-12" 
                         rows={2}
                       />
                     </div>
@@ -751,7 +751,7 @@ export function PropertiesPanel() {
               {(content.posts || []).length === 0 && (
                 <div className="text-center py-8 px-4 border-2 border-dashed border-slate-200 rounded-lg">
                   <ImageIcon className="w-8 h-8 text-slate-300 mx-auto mb-2" />
-                  <p className="text-xs text-slate-400">No blog posts yet. Click "Add Post" to get started.</p>
+                  <p className="text-xs text-slate-500">No blog posts yet. Click "Add Post" to get started.</p>
                 </div>
               )}
             </div>
@@ -766,41 +766,41 @@ export function PropertiesPanel() {
           
           {/* Form Labels */}
           <div className="space-y-3">
-            <Label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Form Labels</Label>
+            <Label className="text-xs font-bold text-slate-500 uppercase tracking-widest">Form Labels</Label>
             <div className="grid grid-cols-2 gap-2">
               <div className="space-y-1">
-                <Label className="text-[9px] text-slate-500">First Name Label</Label>
+                <Label className="text-xs text-slate-500">First Name Label</Label>
                 <Input 
                   value={content.labelFirstName || ''} 
                   onChange={(e) => handleContentChange('labelFirstName', e.target.value)} 
-                  className="bg-white border-slate-200 text-[10px] h-7" 
+                  className="bg-white border-slate-200 text-xs h-7" 
                   placeholder="First Name"
                 />
               </div>
               <div className="space-y-1">
-                <Label className="text-[9px] text-slate-500">Last Name Label</Label>
+                <Label className="text-xs text-slate-500">Last Name Label</Label>
                 <Input 
                   value={content.labelLastName || ''} 
                   onChange={(e) => handleContentChange('labelLastName', e.target.value)} 
-                  className="bg-white border-slate-200 text-[10px] h-7" 
+                  className="bg-white border-slate-200 text-xs h-7" 
                   placeholder="Last Name"
                 />
               </div>
               <div className="space-y-1">
-                <Label className="text-[9px] text-slate-500">Email Label</Label>
+                <Label className="text-xs text-slate-500">Email Label</Label>
                 <Input 
                   value={content.labelEmail || ''} 
                   onChange={(e) => handleContentChange('labelEmail', e.target.value)} 
-                  className="bg-white border-slate-200 text-[10px] h-7" 
+                  className="bg-white border-slate-200 text-xs h-7" 
                   placeholder="Email"
                 />
               </div>
               <div className="space-y-1">
-                <Label className="text-[9px] text-slate-500">Message Label</Label>
+                <Label className="text-xs text-slate-500">Message Label</Label>
                 <Input 
                   value={content.labelMessage || ''} 
                   onChange={(e) => handleContentChange('labelMessage', e.target.value)} 
-                  className="bg-white border-slate-200 text-[10px] h-7" 
+                  className="bg-white border-slate-200 text-xs h-7" 
                   placeholder="Message"
                 />
               </div>
@@ -809,7 +809,7 @@ export function PropertiesPanel() {
 
           {/* Button Text */}
           <div className="space-y-2">
-            <Label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Button</Label>
+            <Label className="text-xs font-bold text-slate-500 uppercase tracking-widest">Button</Label>
             <Input 
               value={content.buttonText || ''} 
               onChange={(e) => handleContentChange('buttonText', e.target.value)} 
@@ -821,8 +821,8 @@ export function PropertiesPanel() {
           {/* Contact Info Fields */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <Label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Contact Info Fields</Label>
-              <Button variant="outline" size="sm" className="text-[9px] h-8 border-dashed" onClick={() => {
+              <Label className="text-xs font-bold text-slate-500 uppercase tracking-widest">Contact Info Fields</Label>
+              <Button variant="outline" size="sm" className="text-xs h-8 border-dashed" onClick={() => {
                 const newField = { 
                   id: uuidv4(), 
                   label: 'New Field',
@@ -859,7 +859,7 @@ export function PropertiesPanel() {
                       {field.icon === 'MessageSquare' && <MessageSquare className="w-4 h-4" />}
                       {field.icon === 'Clock' && <Clock className="w-4 h-4" />}
                     </div>
-                    <div className="w-6 h-6 rounded-full bg-primary/10 text-primary text-[10px] font-bold flex items-center justify-center">
+                    <div className="w-6 h-6 rounded-full bg-primary/10 text-primary text-xs font-bold flex items-center justify-center">
                       {index + 1}
                     </div>
                     <Button variant="ghost" size="icon" className="h-6 w-6 text-destructive hover:bg-destructive/10" onClick={() => {
@@ -876,7 +876,7 @@ export function PropertiesPanel() {
                   
                   <div className="grid grid-cols-2 gap-2">
                     <div className="space-y-1">
-                      <Label className="text-[9px] text-slate-500">Label</Label>
+                      <Label className="text-xs text-slate-500">Label</Label>
                       <Input 
                         value={field.label || ''} 
                         onChange={(e) => {
@@ -888,11 +888,11 @@ export function PropertiesPanel() {
                           handleContentChange('contactFields', updated);
                         }} 
                         placeholder="Field Label" 
-                        className="text-[9px] h-6" 
+                        className="text-xs h-6" 
                       />
                     </div>
                     <div className="space-y-1">
-                      <Label className="text-[9px] text-slate-500">Icon</Label>
+                      <Label className="text-xs text-slate-500">Icon</Label>
                       <Select 
                         value={field.icon || 'Mail'} 
                         onValueChange={(value) => {
@@ -905,23 +905,23 @@ export function PropertiesPanel() {
                           handleContentChange('contactFields', updated);
                         }}
                       >
-                        <SelectTrigger className="bg-white border-slate-200 h-6 text-[9px]">
+                        <SelectTrigger className="bg-white border-slate-200 h-6 text-xs">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="Mail" className="text-[9px]">Mail</SelectItem>
-                          <SelectItem value="Phone" className="text-[9px]">Phone</SelectItem>
-                          <SelectItem value="MapPin" className="text-[9px]">MapPin</SelectItem>
-                          <SelectItem value="Globe" className="text-[9px]">Globe</SelectItem>
-                          <SelectItem value="MessageSquare" className="text-[9px]">Message</SelectItem>
-                          <SelectItem value="Clock" className="text-[9px]">Clock</SelectItem>
+                          <SelectItem value="Mail" className="text-xs">Mail</SelectItem>
+                          <SelectItem value="Phone" className="text-xs">Phone</SelectItem>
+                          <SelectItem value="MapPin" className="text-xs">MapPin</SelectItem>
+                          <SelectItem value="Globe" className="text-xs">Globe</SelectItem>
+                          <SelectItem value="MessageSquare" className="text-xs">Message</SelectItem>
+                          <SelectItem value="Clock" className="text-xs">Clock</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
                   </div>
                   
                   <div className="space-y-1">
-                    <Label className="text-[9px] text-slate-500">Value</Label>
+                    <Label className="text-xs text-slate-500">Value</Label>
                     <Input 
                       value={field.value || ''} 
                       onChange={(e) => {
@@ -933,7 +933,7 @@ export function PropertiesPanel() {
                         handleContentChange('contactFields', updated);
                       }} 
                       placeholder="Field Value" 
-                      className="text-[9px] h-6" 
+                      className="text-xs h-6" 
                     />
                   </div>
                 </div>
@@ -943,14 +943,14 @@ export function PropertiesPanel() {
 
           {/* Map Embed for Map Variant */}
           <div className="space-y-2">
-            <Label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Map Embed (Map Variant)</Label>
+            <Label className="text-xs font-bold text-slate-500 uppercase tracking-widest">Map Embed (Map Variant)</Label>
             <Input 
               value={content.mapEmbed || ''} 
               onChange={(e) => handleContentChange('mapEmbed', e.target.value)} 
               className="bg-white border-slate-200 text-xs" 
               placeholder="Google Maps iframe URL..."
             />
-            <p className="text-[9px] text-slate-400">Add Google Maps iframe embed URL for the map variant</p>
+            <p className="text-xs text-slate-500">Add Google Maps iframe embed URL for the map variant</p>
           </div>
         </div>
       );
@@ -980,11 +980,11 @@ export function PropertiesPanel() {
           
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <Label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Logo Assets</Label>
+              <Label className="text-xs font-bold text-slate-500 uppercase tracking-widest">Logo Assets</Label>
               <Button 
                 variant="outline" 
                 size="sm" 
-                className="text-[9px] h-8 border-dashed border-blue-300 hover:border-blue-400 hover:bg-blue-50" 
+                className="text-xs h-8 border-dashed border-blue-300 hover:border-blue-400 hover:bg-blue-50" 
                 onClick={() => {
                   const newLogo = { 
                     id: uuidv4(), 
@@ -1019,7 +1019,7 @@ export function PropertiesPanel() {
                     
                     <div className="flex-1 space-y-2">
                       <div className="flex items-center gap-2">
-                        <div className="w-6 h-6 rounded-full bg-blue-100 text-blue-600 text-[9px] font-bold flex items-center justify-center">
+                        <div className="w-6 h-6 rounded-full bg-blue-100 text-blue-600 text-xs font-bold flex items-center justify-center">
                           {index + 1}
                         </div>
                         <Button 
@@ -1052,7 +1052,7 @@ export function PropertiesPanel() {
                           handleContentChange('logos', updated);
                         }} 
                         placeholder="Logo image URL" 
-                        className="text-[9px] h-6 font-mono"
+                        className="text-xs h-6 font-mono"
                       />
                     </div>
                   </div>
@@ -1062,7 +1062,7 @@ export function PropertiesPanel() {
               {(content.logos || []).length === 0 && (
                 <div className="text-center py-8 px-4 border-2 border-dashed border-slate-200 rounded-lg">
                   <ImageIcon className="w-8 h-8 text-slate-300 mx-auto mb-2" />
-                  <p className="text-xs text-slate-400">No logos yet. Click "Add Logo" to get started.</p>
+                  <p className="text-xs text-slate-500">No logos yet. Click "Add Logo" to get started.</p>
                 </div>
               )}
             </div>
@@ -1219,7 +1219,7 @@ export function PropertiesPanel() {
               <div className="space-y-4">
                 <Label className="text-xs font-medium">Left Column</Label>
                 <div className="space-y-2">
-                  <Label className="text-[9px] font-medium">Heading</Label>
+                  <Label className="text-xs font-medium">Heading</Label>
                   <Input 
                     value={content.leftColumn?.heading || ''} 
                     onChange={(e) => handleContentChange('leftColumn', { ...content.leftColumn, heading: e.target.value })} 
@@ -1228,7 +1228,7 @@ export function PropertiesPanel() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-[9px] font-medium">Text Content</Label>
+                  <Label className="text-xs font-medium">Text Content</Label>
                   <Textarea 
                     value={content.leftColumn?.text || ''} 
                     onChange={(e) => handleContentChange('leftColumn', { ...content.leftColumn, text: e.target.value })} 
@@ -1242,7 +1242,7 @@ export function PropertiesPanel() {
               <div className="space-y-4">
                 <Label className="text-xs font-medium">Right Column</Label>
                 <div className="space-y-2">
-                  <Label className="text-[9px] font-medium">Heading</Label>
+                  <Label className="text-xs font-medium">Heading</Label>
                   <Input 
                     value={content.rightColumn?.heading || ''} 
                     onChange={(e) => handleContentChange('rightColumn', { ...content.rightColumn, heading: e.target.value })} 
@@ -1251,7 +1251,7 @@ export function PropertiesPanel() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-[9px] font-medium">Text Content</Label>
+                  <Label className="text-xs font-medium">Text Content</Label>
                   <Textarea 
                     value={content.rightColumn?.text || ''} 
                     onChange={(e) => handleContentChange('rightColumn', { ...content.rightColumn, text: e.target.value })} 
@@ -1270,7 +1270,7 @@ export function PropertiesPanel() {
               <Label className="text-xs font-medium">Button Styles</Label>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="text-[9px] font-medium">Border Radius</Label>
+                  <Label className="text-xs font-medium">Border Radius</Label>
                   <div className="flex gap-2">
                     <Input
                       type="number"
@@ -1284,7 +1284,7 @@ export function PropertiesPanel() {
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-[9px] font-medium">Background Color</Label>
+                  <Label className="text-xs font-medium">Background Color</Label>
                   <div className="flex gap-2">
                     <input
                       type="color"
@@ -1300,7 +1300,7 @@ export function PropertiesPanel() {
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-[9px] font-medium">Text Color</Label>
+                  <Label className="text-xs font-medium">Text Color</Label>
                   <div className="flex gap-2">
                     <input
                       type="color"
@@ -1316,7 +1316,7 @@ export function PropertiesPanel() {
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-[9px] font-medium">Quick Options</Label>
+                  <Label className="text-xs font-medium">Quick Options</Label>
                   <div className="flex gap-1">
                     {['0', '4', '6', '8', '12', '16'].map((radius) => (
                       <Button
@@ -1333,7 +1333,7 @@ export function PropertiesPanel() {
                 </div>
               </div>
               <div className="space-y-2">
-                <Label className="text-[9px] font-medium">Preview</Label>
+                <Label className="text-xs font-medium">Preview</Label>
                 <div className="p-3 bg-slate-50 rounded-lg flex justify-center">
                   <Button 
                     style={{ 
@@ -1356,7 +1356,7 @@ export function PropertiesPanel() {
         <div className="w-12 h-12 bg-slate-50 rounded-full flex items-center justify-center mx-auto text-slate-300">
           <Layout className="w-6 h-6" />
         </div>
-        <p className="text-[11px] text-slate-500 italic max-w-[180px] mx-auto">Click components on the canvas to edit their content directly or use common style controls below.</p>
+        <p className="text-xs text-slate-500 italic max-w-[180px] mx-auto">Click components on the canvas to edit their content directly or use common style controls below.</p>
       </div>;
     }
   };
@@ -1368,7 +1368,7 @@ export function PropertiesPanel() {
           <h2 className="font-bold text-slate-900 truncate max-w-[180px]">
             {selectedComponent ? 'Edit Element' : selectedSection.name}
           </h2>
-          <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest leading-none mt-1">
+          <p className="text-xs text-slate-500 font-bold uppercase tracking-widest leading-none mt-1">
             {selectedComponent ? `${selectedComponent.type} component` : `${selectedSection.type} section`}
           </p>
         </div>
@@ -1400,32 +1400,32 @@ export function PropertiesPanel() {
           <div className="bg-primary/5 border-b border-primary/10 p-4 space-y-4 animate-in fade-in slide-in-from-top-2 duration-300">
             <div className="flex items-center gap-2 mb-2">
               <div className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
-              <span className="text-[11px] font-bold text-primary uppercase tracking-widest">Component Properties</span>
+              <span className="text-xs font-bold text-primary uppercase tracking-widest">Component Properties</span>
             </div>
 
             {/* Position Controls */}
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label className="text-[10px] font-bold text-slate-500 uppercase">X Position</Label>
+                <Label className="text-xs font-bold text-slate-500 uppercase">X Position</Label>
                 <div className="flex items-center gap-2 bg-white rounded-lg border border-slate-200 px-2 h-8">
-                  <span className="text-[10px] text-slate-400">X</span>
+                  <span className="text-xs text-slate-500">X</span>
                   <input
                     type="number"
                     value={Math.round(selectedComponent.position?.x || 0)}
                     onChange={(e) => handleCompUpdate({ position: { ...selectedComponent.position, x: parseInt(e.target.value) || 0 } })}
-                    className="w-full bg-transparent border-none text-[11px] font-medium focus:ring-0"
+                    className="w-full bg-transparent border-none text-xs font-medium focus:ring-0"
                   />
                 </div>
               </div>
               <div className="space-y-1.5">
-                <Label className="text-[10px] font-bold text-slate-500 uppercase">Y Position</Label>
+                <Label className="text-xs font-bold text-slate-500 uppercase">Y Position</Label>
                 <div className="flex items-center gap-2 bg-white rounded-lg border border-slate-200 px-2 h-8">
-                  <span className="text-[10px] text-slate-400">Y</span>
+                  <span className="text-xs text-slate-500">Y</span>
                   <input
                     type="number"
                     value={Math.round(selectedComponent.position?.y || 0)}
                     onChange={(e) => handleCompUpdate({ position: { ...selectedComponent.position, y: parseInt(e.target.value) || 0 } })}
-                    className="w-full bg-transparent border-none text-[11px] font-medium focus:ring-0"
+                    className="w-full bg-transparent border-none text-xs font-medium focus:ring-0"
                   />
                 </div>
               </div>
@@ -1435,12 +1435,12 @@ export function PropertiesPanel() {
             {selectedComponent.type === 'image' && (
               <div className="space-y-3">
                 <div className="space-y-1.5">
-                  <Label className="text-[10px] font-bold text-slate-500 uppercase">Image URL</Label>
+                  <Label className="text-xs font-bold text-slate-500 uppercase">Image URL</Label>
                   <div className="flex gap-2">
                     <Input
                       value={selectedComponent.content.imageUrl}
                       onChange={(e) => handleCompUpdate({ content: { ...selectedComponent.content, imageUrl: e.target.value } })}
-                      className="bg-white border-slate-200 text-[10px] h-8"
+                      className="bg-white border-slate-200 text-xs h-8"
                     />
                     <Button variant="outline" size="icon" onClick={() => openMediaPicker(selectedSection.id, 'imageUrl', false, 'floating-comp')} className="shrink-0 h-8 w-8 bg-white">
                       <ImageIcon className="w-3.5 h-3.5 text-slate-400" />
@@ -1448,11 +1448,11 @@ export function PropertiesPanel() {
                   </div>
                 </div>
                 <div className="space-y-1.5">
-                  <Label className="text-[10px] font-bold text-slate-500 uppercase">Width</Label>
+                  <Label className="text-xs font-bold text-slate-500 uppercase">Width</Label>
                   <Select value={selectedComponent.style?.width || '200px'} onValueChange={(val) => handleCompStyleUpdate({ width: val })}>
-                    <SelectTrigger className="bg-white border-slate-200 text-[10px] h-8"><SelectValue /></SelectTrigger>
+                    <SelectTrigger className="bg-white border-slate-200 text-xs h-8"><SelectValue /></SelectTrigger>
                     <SelectContent>
-                      {['100px', '200px', '300px', '400px', '500px', '100%'].map(s => <SelectItem key={s} value={s} className="text-[10px]">{s}</SelectItem>)}
+                      {['100px', '200px', '300px', '400px', '500px', '100%'].map(s => <SelectItem key={s} value={s} className="text-xs">{s}</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </div>
@@ -1463,33 +1463,33 @@ export function PropertiesPanel() {
             {selectedComponent.type === 'text' && (
               <div className="space-y-3">
                 <div className="space-y-1.5">
-                  <Label className="text-[10px] font-bold text-slate-500 uppercase">Font Size</Label>
+                  <Label className="text-xs font-bold text-slate-500 uppercase">Font Size</Label>
                   <Select value={selectedComponent.style?.fontSize || '24px'} onValueChange={(val) => handleCompStyleUpdate({ fontSize: val })}>
-                    <SelectTrigger className="bg-white border-slate-200 text-[10px] h-8"><SelectValue /></SelectTrigger>
+                    <SelectTrigger className="bg-white border-slate-200 text-xs h-8"><SelectValue /></SelectTrigger>
                     <SelectContent>
-                      {['12px', '14px', '16px', '18px', '20px', '24px', '32px', '48px', '64px'].map(s => <SelectItem key={s} value={s} className="text-[10px]">{s}</SelectItem>)}
+                      {['12px', '14px', '16px', '18px', '20px', '24px', '32px', '48px', '64px'].map(s => <SelectItem key={s} value={s} className="text-xs">{s}</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-1.5">
-                  <Label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest leading-none">Color</Label>
+                  <Label className="text-xs font-bold text-slate-500 uppercase tracking-widest leading-none">Color</Label>
                   <div className="flex gap-2">
                     <input type="color" value={selectedComponent.style?.color || '#000000'} onChange={(e) => handleCompStyleUpdate({ color: e.target.value })} className="w-8 h-8 rounded border p-0.5 cursor-pointer" />
-                    <Input value={selectedComponent.style?.color || ''} onChange={(e) => handleCompStyleUpdate({ color: e.target.value })} className="bg-white border-slate-200 text-[10px] h-8 font-mono flex-1 px-1.5" />
+                    <Input value={selectedComponent.style?.color || ''} onChange={(e) => handleCompStyleUpdate({ color: e.target.value })} className="bg-white border-slate-200 text-xs h-8 font-mono flex-1 px-1.5" />
                   </div>
                 </div>
                 <div className="space-y-1.5">
-                  <Label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest leading-none">Background</Label>
+                  <Label className="text-xs font-bold text-slate-500 uppercase tracking-widest leading-none">Background</Label>
                   <div className="flex gap-2">
                     <input type="color" value={selectedComponent.style?.backgroundColor || 'transparent'} onChange={(e) => handleCompStyleUpdate({ backgroundColor: e.target.value })} className="w-8 h-8 rounded border p-0.5 cursor-pointer" />
-                    <Input value={selectedComponent.style?.backgroundColor || ''} onChange={(e) => handleCompStyleUpdate({ backgroundColor: e.target.value })} className="bg-white border-slate-200 text-[10px] h-8 font-mono flex-1 px-1.5" />
+                    <Input value={selectedComponent.style?.backgroundColor || ''} onChange={(e) => handleCompStyleUpdate({ backgroundColor: e.target.value })} className="bg-white border-slate-200 text-xs h-8 font-mono flex-1 px-1.5" />
                   </div>
                 </div>
               </div>
             )}
 
             <div className="pt-2 border-t border-primary/5">
-              <Button variant="ghost" size="sm" className="w-full text-[10px] text-slate-400 hover:text-destructive h-7" onClick={() => deleteComponent(selectedSection.id, selectedComponent.id)}>
+              <Button variant="ghost" size="sm" className="w-full text-xs text-slate-400 hover:text-destructive h-7" onClick={() => deleteComponent(selectedSection.id, selectedComponent.id)}>
                 <X className="w-3 h-3 mr-1" /> Delete Element
               </Button>
             </div>
@@ -1543,44 +1543,44 @@ export function PropertiesPanel() {
           <CollapsibleContent className="p-3 pt-3 space-y-6">
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Background</Label>
+                <Label className="text-xs font-bold text-slate-500 uppercase tracking-widest">Background</Label>
                 <div className="flex gap-2">
                   <input type="color" value={selectedSection.styles.backgroundColor || '#ffffff'} onChange={(e) => handleStyleChange('backgroundColor', e.target.value)} className="w-8 h-8 rounded border p-0.5 cursor-pointer" />
-                  <Input value={selectedSection.styles.backgroundColor || ''} onChange={(e) => handleStyleChange('backgroundColor', e.target.value)} className="bg-slate-50 border-slate-200 text-[10px] h-8 font-mono flex-1 px-1.5" />
+                  <Input value={selectedSection.styles.backgroundColor || ''} onChange={(e) => handleStyleChange('backgroundColor', e.target.value)} className="bg-slate-50 border-slate-200 text-xs h-8 font-mono flex-1 px-1.5" />
                 </div>
               </div>
               <div className="space-y-2">
-                <Label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                <Label className="text-xs font-bold text-slate-500 uppercase tracking-widest">
                   {selectedSection.type === 'stats' ? 'Stat Value' : 'Headings'}
                 </Label>
                 <div className="flex gap-2">
                   <input type="color" value={selectedSection.styles.headingColor || '#0f172a'} onChange={(e) => handleStyleChange('headingColor', e.target.value)} className="w-8 h-8 rounded border p-0.5 cursor-pointer" />
-                  <Input value={selectedSection.styles.headingColor || ''} onChange={(e) => handleStyleChange('headingColor', e.target.value)} className="bg-slate-50 border-slate-200 text-[10px] h-8 font-mono flex-1 px-1.5" />
+                  <Input value={selectedSection.styles.headingColor || ''} onChange={(e) => handleStyleChange('headingColor', e.target.value)} className="bg-slate-50 border-slate-200 text-xs h-8 font-mono flex-1 px-1.5" />
                 </div>
               </div>
               <div className="space-y-2">
-                <Label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                <Label className="text-xs font-bold text-slate-500 uppercase tracking-widest">
                   {selectedSection.type === 'stats' ? 'Stat Label' : 'Body Text'}
                 </Label>
                 <div className="flex gap-2">
                   <input type="color" value={selectedSection.styles.paragraphColor || '#475569'} onChange={(e) => handleStyleChange('paragraphColor', e.target.value)} className="w-8 h-8 rounded border p-0.5 cursor-pointer" />
-                  <Input value={selectedSection.styles.paragraphColor || ''} onChange={(e) => handleStyleChange('paragraphColor', e.target.value)} className="bg-slate-50 border-slate-200 text-[10px] h-8 font-mono flex-1 px-1.5" />
+                  <Input value={selectedSection.styles.paragraphColor || ''} onChange={(e) => handleStyleChange('paragraphColor', e.target.value)} className="bg-slate-50 border-slate-200 text-xs h-8 font-mono flex-1 px-1.5" />
                 </div>
               </div>
               <div className="space-y-2">
-                <Label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Accent / Suffix</Label>
+                <Label className="text-xs font-bold text-slate-500 uppercase tracking-widest">Accent / Suffix</Label>
                 <div className="flex gap-2">
                   <input type="color" value={selectedSection.styles.accentColor || '#38bdf8'} onChange={(e) => handleStyleChange('accentColor', e.target.value)} className="w-8 h-8 rounded border p-0.5 cursor-pointer" />
-                  <Input value={selectedSection.styles.accentColor || ''} onChange={(e) => handleStyleChange('accentColor', e.target.value)} className="bg-slate-50 border-slate-200 text-[10px] h-8 font-mono flex-1 px-1.5" />
+                  <Input value={selectedSection.styles.accentColor || ''} onChange={(e) => handleStyleChange('accentColor', e.target.value)} className="bg-slate-50 border-slate-200 text-xs h-8 font-mono flex-1 px-1.5" />
                 </div>
               </div>
             </div>
 
             {/* Typography */}
             <div className="space-y-3 pt-2 border-t border-slate-100">
-              <Label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Typography</Label>
+              <Label className="text-xs font-bold text-slate-500 uppercase tracking-widest">Typography</Label>
               <div className="space-y-2">
-                <Label className="text-[9px] text-slate-500 font-bold">Font Family</Label>
+                <Label className="text-xs text-slate-500 font-bold">Font Family</Label>
                 <Select
                   value={selectedSection.styles?.fontFamily || 'Inter'}
                   onValueChange={(val) => handleStyleChange('fontFamily', val)}
@@ -1618,20 +1618,20 @@ export function PropertiesPanel() {
             {/* Card Background for features, testimonials, services, and stats sections */}
             {(selectedSection.type === 'features' || selectedSection.type === 'testimonials' || selectedSection.type === 'services' || selectedSection.type === 'stats') && (
               <div className="space-y-4 pt-2 border-t border-slate-100">
-                <Label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Card & Item Styling</Label>
+                <Label className="text-xs font-bold text-slate-500 uppercase tracking-widest">Card & Item Styling</Label>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label className="text-[9px] text-slate-500 font-bold">Card Background</Label>
+                    <Label className="text-xs text-slate-500 font-bold">Card Background</Label>
                     <div className="flex gap-2">
                       <input type="color" value={selectedSection.styles.cardBackgroundColor || (selectedSection.type === 'services' ? '#f8fafc' : selectedSection.type === 'stats' ? '#ffffff' : '#ffffff')} onChange={(e) => handleStyleChange('cardBackgroundColor', e.target.value)} className="w-8 h-8 rounded border p-0.5 cursor-pointer" />
-                      <Input value={selectedSection.styles.cardBackgroundColor || ''} onChange={(e) => handleStyleChange('cardBackgroundColor', e.target.value)} className="bg-slate-50 border-slate-200 text-[10px] h-8 font-mono flex-1 px-1.5" />
+                      <Input value={selectedSection.styles.cardBackgroundColor || ''} onChange={(e) => handleStyleChange('cardBackgroundColor', e.target.value)} className="bg-slate-50 border-slate-200 text-xs h-8 font-mono flex-1 px-1.5" />
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-[9px] text-slate-500 font-bold">Card Border Color</Label>
+                    <Label className="text-xs text-slate-500 font-bold">Card Border Color</Label>
                     <div className="flex gap-2">
                       <input type="color" value={selectedSection.styles.borderColor || 'rgba(255, 255, 255, 0.1)'} onChange={(e) => handleStyleChange('borderColor', e.target.value)} className="w-8 h-8 rounded border p-0.5 cursor-pointer" />
-                      <Input value={selectedSection.styles.borderColor || ''} onChange={(e) => handleStyleChange('borderColor', e.target.value)} className="bg-slate-50 border-slate-200 text-[10px] h-8 font-mono flex-1 px-1.5" />
+                      <Input value={selectedSection.styles.borderColor || ''} onChange={(e) => handleStyleChange('borderColor', e.target.value)} className="bg-slate-50 border-slate-200 text-xs h-8 font-mono flex-1 px-1.5" />
                     </div>
                   </div>
                 </div>
@@ -1641,34 +1641,34 @@ export function PropertiesPanel() {
             {/* Button Colors for sections with buttons */}
             {(selectedSection.type === 'hero' || selectedSection.type === 'cta') && (
               <div className="space-y-4 pt-2 border-t border-slate-100">
-                <Label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Button Colors</Label>
+                <Label className="text-xs font-bold text-slate-500 uppercase tracking-widest">Button Colors</Label>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label className="text-[9px] text-slate-500 font-bold">Primary Background</Label>
+                    <Label className="text-xs text-slate-500 font-bold">Primary Background</Label>
                     <div className="flex gap-2">
                       <input type="color" value={selectedSection.styles.buttonPrimaryBg || '#0f172a'} onChange={(e) => handleStyleChange('buttonPrimaryBg', e.target.value)} className="w-8 h-8 rounded border p-0.5 cursor-pointer" />
-                      <Input value={selectedSection.styles.buttonPrimaryBg || ''} onChange={(e) => handleStyleChange('buttonPrimaryBg', e.target.value)} className="bg-slate-50 border-slate-200 text-[10px] h-8 font-mono flex-1 px-1.5" />
+                      <Input value={selectedSection.styles.buttonPrimaryBg || ''} onChange={(e) => handleStyleChange('buttonPrimaryBg', e.target.value)} className="bg-slate-50 border-slate-200 text-xs h-8 font-mono flex-1 px-1.5" />
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-[9px] text-slate-500 font-bold">Primary Text</Label>
+                    <Label className="text-xs text-slate-500 font-bold">Primary Text</Label>
                     <div className="flex gap-2">
                       <input type="color" value={selectedSection.styles.buttonPrimaryText || '#ffffff'} onChange={(e) => handleStyleChange('buttonPrimaryText', e.target.value)} className="w-8 h-8 rounded border p-0.5 cursor-pointer" />
-                      <Input value={selectedSection.styles.buttonPrimaryText || ''} onChange={(e) => handleStyleChange('buttonPrimaryText', e.target.value)} className="bg-slate-50 border-slate-200 text-[10px] h-8 font-mono flex-1 px-1.5" />
+                      <Input value={selectedSection.styles.buttonPrimaryText || ''} onChange={(e) => handleStyleChange('buttonPrimaryText', e.target.value)} className="bg-slate-50 border-slate-200 text-xs h-8 font-mono flex-1 px-1.5" />
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-[9px] text-slate-500 font-bold">Secondary Background</Label>
+                    <Label className="text-xs text-slate-500 font-bold">Secondary Background</Label>
                     <div className="flex gap-2">
                       <input type="color" value={selectedSection.styles.buttonSecondaryBg || 'transparent'} onChange={(e) => handleStyleChange('buttonSecondaryBg', e.target.value)} className="w-8 h-8 rounded border p-0.5 cursor-pointer" />
-                      <Input value={selectedSection.styles.buttonSecondaryBg || ''} onChange={(e) => handleStyleChange('buttonSecondaryBg', e.target.value)} className="bg-slate-50 border-slate-200 text-[10px] h-8 font-mono flex-1 px-1.5" />
+                      <Input value={selectedSection.styles.buttonSecondaryBg || ''} onChange={(e) => handleStyleChange('buttonSecondaryBg', e.target.value)} className="bg-slate-50 border-slate-200 text-xs h-8 font-mono flex-1 px-1.5" />
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-[9px] text-slate-500 font-bold">Secondary Text</Label>
+                    <Label className="text-xs text-slate-500 font-bold">Secondary Text</Label>
                     <div className="flex gap-2">
                       <input type="color" value={selectedSection.styles.buttonSecondaryText || '#0f172a'} onChange={(e) => handleStyleChange('buttonSecondaryText', e.target.value)} className="w-8 h-8 rounded border p-0.5 cursor-pointer" />
-                      <Input value={selectedSection.styles.buttonSecondaryText || ''} onChange={(e) => handleStyleChange('buttonSecondaryText', e.target.value)} className="bg-slate-50 border-slate-200 text-[10px] h-8 font-mono flex-1 px-1.5" />
+                      <Input value={selectedSection.styles.buttonSecondaryText || ''} onChange={(e) => handleStyleChange('buttonSecondaryText', e.target.value)} className="bg-slate-50 border-slate-200 text-xs h-8 font-mono flex-1 px-1.5" />
                     </div>
                   </div>
                 </div>
@@ -1678,21 +1678,21 @@ export function PropertiesPanel() {
             <div className="space-y-4 pt-2 border-t border-slate-100 mt-4">
               <div className="flex items-center justify-between">
                 <div className="space-y-0.5">
-                  <Label className="text-[11px] font-bold text-slate-700">Use Gradient</Label>
-                  <p className="text-[9px] text-slate-400 italic">Advanced background effect</p>
+                  <Label className="text-xs font-bold text-slate-700">Use Gradient</Label>
+                  <p className="text-xs text-slate-500 italic">Advanced background effect</p>
                 </div>
                 <Switch checked={!!selectedSection.styles.useGradient} onCheckedChange={(checked) => handleStyleChange('useGradient', checked)} />
               </div>
               {selectedSection.styles.useGradient && (
-                <Input value={selectedSection.styles.backgroundGradient || ''} onChange={(e) => handleStyleChange('backgroundGradient', e.target.value)} className="bg-slate-50 border-slate-200 text-[10px] h-8 font-mono" placeholder="linear-gradient(...)" />
+                <Input value={selectedSection.styles.backgroundGradient || ''} onChange={(e) => handleStyleChange('backgroundGradient', e.target.value)} className="bg-slate-50 border-slate-200 text-xs h-8 font-mono" placeholder="linear-gradient(...)" />
               )}
             </div>
 
             <div className="space-y-3 pt-2 border-t border-slate-100">
-              <Label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Borders & Radius</Label>
+              <Label className="text-xs font-bold text-slate-500 uppercase tracking-widest">Borders & Radius</Label>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="text-[9px] text-slate-500 font-bold">Border Color</Label>
+                  <Label className="text-xs text-slate-500 font-bold">Border Color</Label>
                   <div className="flex gap-2">
                     <input 
                       type="color" 
@@ -1717,13 +1717,13 @@ export function PropertiesPanel() {
                         ? handleCompStyleUpdate({ borderColor: e.target.value })
                         : handleStyleChange('borderColor', e.target.value)
                       } 
-                      className="bg-slate-50 border-slate-200 text-[10px] h-8 font-mono flex-1 px-1.5" 
+                      className="bg-slate-50 border-slate-200 text-xs h-8 font-mono flex-1 px-1.5" 
                       placeholder="#e2e8f0"
                     />
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-[9px] text-slate-500 font-bold">Border Width</Label>
+                  <Label className="text-xs text-slate-500 font-bold">Border Width</Label>
                   <Input 
                     value={
                       (selectedComponent 
@@ -1734,13 +1734,13 @@ export function PropertiesPanel() {
                       ? handleCompStyleUpdate({ borderWidth: e.target.value })
                       : handleStyleChange('borderWidth', e.target.value)
                     } 
-                    className="bg-slate-50 border-slate-200 text-[10px] h-8 font-mono" 
+                    className="bg-slate-50 border-slate-200 text-xs h-8 font-mono" 
                     placeholder="1px"
                   />
                 </div>
               </div>
               <div className="space-y-2">
-                <Label className="text-[9px] text-slate-500 font-bold">Border Style</Label>
+                <Label className="text-xs text-slate-500 font-bold">Border Style</Label>
                 <Select
                   value={
                     (selectedComponent 
@@ -1764,7 +1764,7 @@ export function PropertiesPanel() {
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label className="text-[9px] text-slate-500 font-bold">Border Radius</Label>
+                <Label className="text-xs text-slate-500 font-bold">Border Radius</Label>
                 <div className="grid grid-cols-4 gap-2">
                 {[
                   { value: '0px', label: '0°', desc: 'Sharp' },
@@ -1778,7 +1778,7 @@ export function PropertiesPanel() {
                       ? handleCompStyleUpdate({ borderRadius: option.value })
                       : handleStyleChange('borderRadius', option.value)
                     }
-                    className={`p-2 rounded-lg border text-[10px] font-medium transition-all ${
+                    className={`p-2 rounded-lg border text-xs font-medium transition-all ${
                       (selectedComponent 
                         ? selectedComponent.style?.borderRadius 
                         : selectedSection.styles?.borderRadius) === option.value
@@ -1787,7 +1787,7 @@ export function PropertiesPanel() {
                     }`}
                   >
                     <div className="font-bold">{option.label}</div>
-                    <div className="text-[8px] opacity-70">{option.desc}</div>
+                    <div className="text-xs opacity-70">{option.desc}</div>
                   </button>
                 ))}
                 </div>
@@ -1801,7 +1801,7 @@ export function PropertiesPanel() {
                       ? handleCompStyleUpdate({ borderRadius: e.target.value })
                       : handleStyleChange('borderRadius', e.target.value)
                     }
-                    className="bg-slate-50 border-slate-200 text-[10px] h-8 font-mono"
+                    className="bg-slate-50 border-slate-200 text-xs h-8 font-mono"
                     placeholder="Custom value (e.g., 16px)"
                   />
                 </div>
@@ -1809,21 +1809,21 @@ export function PropertiesPanel() {
             </div>
 
             <div className="space-y-3">
-              <Label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Dimensions & Spacing</Label>
+              <Label className="text-xs font-bold text-slate-500 uppercase tracking-widest">Dimensions & Spacing</Label>
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <Label className="text-[9px] text-slate-500 font-bold">Padding</Label>
-                  <Input value={selectedSection.styles.padding || ''} onChange={(e) => handleStyleChange('padding', e.target.value)} className="bg-slate-50 border-slate-200 h-8 text-[10px]" placeholder="120px 0" />
+                  <Label className="text-xs text-slate-500 font-bold">Padding</Label>
+                  <Input value={selectedSection.styles.padding || ''} onChange={(e) => handleStyleChange('padding', e.target.value)} className="bg-slate-50 border-slate-200 h-8 text-xs" placeholder="120px 0" />
                 </div>
                 <div className="space-y-1">
-                  <Label className="text-[9px] text-slate-500 font-bold">Min Height</Label>
-                  <Input value={selectedSection.styles.minHeight || ''} onChange={(e) => handleStyleChange('minHeight', e.target.value)} className="bg-slate-50 border-slate-200 h-8 text-[10px]" placeholder="80vh" />
+                  <Label className="text-xs text-slate-500 font-bold">Min Height</Label>
+                  <Input value={selectedSection.styles.minHeight || ''} onChange={(e) => handleStyleChange('minHeight', e.target.value)} className="bg-slate-50 border-slate-200 h-8 text-xs" placeholder="80vh" />
                 </div>
               </div>
             </div>
 
             <div className="flex items-center justify-between py-3 border-t border-slate-100">
-              <Label className="text-[11px] font-bold text-slate-700">Visibility</Label>
+              <Label className="text-xs font-bold text-slate-700">Visibility</Label>
               <Switch checked={selectedSection.visible} onCheckedChange={(checked) => updateSection(selectedSection.id, { visible: checked })} />
             </div>
           </CollapsibleContent>
@@ -1833,7 +1833,7 @@ export function PropertiesPanel() {
 
       <div className="p-4 border-t border-slate-200 bg-slate-50">
         <div className="space-y-2">
-          <Label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest leading-none">Management Name</Label>
+          <Label className="text-xs font-bold text-slate-500 uppercase tracking-widest leading-none">Management Name</Label>
           <Input value={selectedSection.name} onChange={(e) => updateSection(selectedSection.id, { name: e.target.value })} className="bg-white border-slate-200 text-xs h-8" />
         </div>
       </div>

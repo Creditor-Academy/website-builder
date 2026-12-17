@@ -279,7 +279,7 @@ export function FooterSettings({ footer, pages = [], onUpdate, isExpanded = true
                       ) : (
                         <>
                           <span className="flex-1 text-xs text-slate-600">{link.label}</span>
-                          <span className="text-xs text-slate-400">{link.href}</span>
+                          <span className="text-xs text-slate-500">{link.href}</span>
                           <Button
                             onClick={() => setEditingLink(link.id)}
                             size="sm"

@@ -99,7 +99,7 @@ function HttpsSeoUrlField({
           }
         }}
       />
-      {error && <p className="text-[11px] text-rose-600">{error}</p>}
+      {error && <p className="text-xs text-rose-600">{error}</p>}
     </Field>
   );
 }
@@ -330,7 +330,7 @@ export function CanvasProperties() {
             type="button"
             title="Remove footer"
             aria-label="Remove footer"
-            className="rounded-md p-1.5 text-[#0F172A]/50 hover:bg-rose-50 hover:text-rose-600"
+            className="rounded-md p-1.5 text-[#0F172A]/70 hover:bg-rose-50 hover:text-rose-600"
             onClick={() => deleteCanvasNode('footer')}
           >
             <Trash2 className="h-4 w-4" />
@@ -353,7 +353,7 @@ export function CanvasProperties() {
           <Settings2 className="h-4 w-4 text-[#0F172A]" />
           <div>
             <p className="text-sm font-semibold text-[#0F172A]">Page & SEO</p>
-            <p className="text-[11px] text-[#0F172A]/60">{page.name}</p>
+            <p className="text-xs text-[#0F172A]/60">{page.name}</p>
           </div>
         </div>
         <div className="space-y-4 p-4">
@@ -433,8 +433,8 @@ export function CanvasProperties() {
             </Field>
             <div className="flex items-center justify-between gap-2 pt-1">
               <div>
-                <p className="text-[11px] font-medium text-[#0F172A]">Include in sitemap.xml</p>
-                <p className="text-[10px] text-[#0F172A]/60">Expose {slugPath} in generated sitemap</p>
+                <p className="text-xs font-medium text-[#0F172A]">Include in sitemap.xml</p>
+                <p className="text-xs text-[#0F172A]/60">Expose {slugPath} in generated sitemap</p>
               </div>
               <Switch
                 checked={meta.includeInSitemap !== false}
@@ -478,7 +478,7 @@ export function CanvasProperties() {
       <div className="flex items-start justify-between gap-2 border-b border-[#0F172A] px-4 py-3">
         <div>
           <p className="text-sm font-semibold text-[#0F172A]">{node.name}</p>
-          <p className="text-[11px] uppercase tracking-wide text-[#0F172A]/55">{location.kind}</p>
+          <p className="text-xs uppercase tracking-wide text-[#0F172A]/70">{location.kind}</p>
         </div>
         <div className="flex gap-1">
           <Button
@@ -512,7 +512,7 @@ export function CanvasProperties() {
           )}
           {location.kind === 'container' && (
             <div className="space-y-1.5 pt-1">
-              <div className="text-[11px] font-semibold text-slate-600">Add inside column / container</div>
+              <div className="text-xs font-semibold text-slate-600">Add inside column / container</div>
               <div className="grid grid-cols-2 gap-1.5">
                 <Button type="button" variant="outline" className="h-7 text-xs" disabled={node.locked} onClick={() => addCanvasElement('text', 'text')}>
                   <Plus className="mr-1 h-3 w-3" /> Heading
@@ -669,7 +669,7 @@ export function CanvasProperties() {
                             type="button"
                             disabled={node.locked}
                             onClick={() => applySplit(ratio.val)}
-                            className={`h-7 rounded border text-[11px] font-medium transition-colors ${
+                            className={`h-7 rounded border text-xs font-medium transition-colors ${
                               active ? 'border-[#0F172A] bg-[#0F172A] text-white' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
                             }`}
                           >
@@ -688,7 +688,7 @@ export function CanvasProperties() {
                           type="button"
                           disabled={node.locked}
                           onClick={() => applySplit(currentFraction, gapPx)}
-                          className={`h-7 rounded border text-[11px] font-medium transition-colors ${
+                          className={`h-7 rounded border text-xs font-medium transition-colors ${
                             Math.abs(currentGap - gapPx) <= 4
                               ? 'border-[#0F172A] bg-[#0F172A] text-white'
                               : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
@@ -721,21 +721,21 @@ export function CanvasProperties() {
                           <button
                             type="button"
                             onClick={() => useBuilderStore.getState().selectNode(col.id, 'container')}
-                            className="flex items-center gap-1 text-[11px] font-semibold text-slate-800 hover:text-sky-600"
+                            className="flex items-center gap-1 text-xs font-semibold text-slate-800 hover:text-sky-600"
                           >
                             <Columns className="h-3 w-3" />
                             <span>{col.name || label}</span>
                           </button>
-                          <span className="text-[10px] text-slate-400">{col.children?.length || 0} items</span>
+                          <span className="text-xs text-slate-500">{col.children?.length || 0} items</span>
                         </div>
                         <div className="grid grid-cols-3 gap-1">
-                          <Button type="button" variant="outline" className="h-6 bg-white px-1.5 text-[10px]" disabled={node.locked} onClick={() => addToColumn(col.id, 'text', 'paragraph')}>
+                          <Button type="button" variant="outline" className="h-6 bg-white px-1.5 text-xs" disabled={node.locked} onClick={() => addToColumn(col.id, 'text', 'paragraph')}>
                             + Text
                           </Button>
-                          <Button type="button" variant="outline" className="h-6 bg-white px-1.5 text-[10px]" disabled={node.locked} onClick={() => addToColumn(col.id, 'image', 'image')}>
+                          <Button type="button" variant="outline" className="h-6 bg-white px-1.5 text-xs" disabled={node.locked} onClick={() => addToColumn(col.id, 'image', 'image')}>
                             + Image
                           </Button>
-                          <Button type="button" variant="outline" className="h-6 bg-white px-1.5 text-[10px]" disabled={node.locked} onClick={() => addToColumn(col.id, 'button', 'button')}>
+                          <Button type="button" variant="outline" className="h-6 bg-white px-1.5 text-xs" disabled={node.locked} onClick={() => addToColumn(col.id, 'button', 'button')}>
                             + Button
                           </Button>
                         </div>
@@ -1046,7 +1046,7 @@ export function CanvasProperties() {
                 disabled={node.locked}
                 onChange={(event) => patchContent({ url: event.target.value })}
               />
-              <p className="text-[10px] text-slate-400">Supports public SVG, PNG, WebP or data URLs</p>
+              <p className="text-xs text-slate-500">Supports public SVG, PNG, WebP or data URLs</p>
             </Field>
 
             <Field label="Lucide Icon Name">
@@ -1065,7 +1065,7 @@ export function CanvasProperties() {
                   <button
                     key={preset}
                     type="button"
-                    className="rounded border border-slate-200 bg-white px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-50 transition-colors"
+                    className="rounded border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors"
                     onClick={() => patchContent({ icon: preset, url: '' })}
                   >
                     {preset}
@@ -1090,7 +1090,7 @@ export function CanvasProperties() {
                   }}
                   className="h-8 text-xs"
                 />
-                <span className="text-xs text-slate-400">px</span>
+                <span className="text-xs text-slate-500">px</span>
               </div>
             </Field>
 
@@ -1141,7 +1141,7 @@ export function CanvasProperties() {
                 disabled={node.locked}
                 onChange={(event) => patchContent({ url: event.target.value })}
               />
-              <p className="text-[10px] text-slate-400">Direct link to a hosted PDF file or data URL</p>
+              <p className="text-xs text-slate-500">Direct link to a hosted PDF file or data URL</p>
             </Field>
 
             <Field label="Description">
@@ -1205,8 +1205,8 @@ export function CanvasProperties() {
                   }}
                 />
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] text-[#0F172A]/60">{field.type}</span>
-                  <label className="flex items-center gap-2 text-[11px] text-[#0F172A]">
+                  <span className="text-xs text-[#0F172A]/60">{field.type}</span>
+                  <label className="flex items-center gap-2 text-xs text-[#0F172A]">
                     Required
                     <Switch
                       checked={Boolean(field.required)}

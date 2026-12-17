@@ -49,9 +49,9 @@ function CatalogCard({ item, onAdd }: { item: CatalogItem; onAdd: (item: Catalog
         <div className="flex h-4 w-4 shrink-0 items-center justify-center rounded-md bg-[#0F172A] text-white">
           <item.icon className="h-2.5 w-2.5" strokeWidth={1.75} aria-hidden="true" />
         </div>
-        <p className="min-w-0 text-[11px] sm:text-xs font-medium leading-snug text-slate-900 whitespace-normal [overflow-wrap:normal] [word-break:normal]">{item.name}</p>
+        <p className="min-w-0 text-xs font-medium leading-snug text-slate-900 whitespace-normal [overflow-wrap:normal] [word-break:normal]">{item.name}</p>
       </div>
-      <p className="text-[11px] leading-snug text-slate-600">{item.description}</p>
+      <p className="text-xs leading-snug text-slate-600">{item.description}</p>
     </div>
   );
 }
@@ -130,7 +130,7 @@ export function ElementsPanel() {
         <div className="space-y-4 px-2 pb-4">
           {grouped.map((group) => (
             <div key={group.name}>
-              <h3 className="mb-1 px-2 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-800">
+              <h3 className="mb-1 px-2 pb-1.5 text-xs font-semibold uppercase tracking-wider text-slate-800">
                 <span className="border-b-2 border-slate-800 px-1">{group.name}</span>
               </h3>
               <div className="grid grid-cols-2 gap-2">

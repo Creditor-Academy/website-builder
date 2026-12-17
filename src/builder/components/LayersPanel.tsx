@@ -73,7 +73,7 @@ function LayerRow({
     <div>
       <div
         className={cn(
-          'group relative flex items-start gap-0.5 rounded-md py-1 pr-1 text-[11px] cursor-pointer',
+          'group relative flex items-start gap-0.5 rounded-md py-1 pr-1 text-xs cursor-pointer',
           selected ? 'bg-slate-100' : 'hover:bg-slate-50',
           node.locked && 'opacity-80'
         )}
@@ -102,7 +102,7 @@ function LayerRow({
         {hasChildren ? (
           <button
             type="button"
-            className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center text-slate-400"
+            className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center text-slate-500"
             aria-label={open ? `Collapse ${node.name}` : `Expand ${node.name}`}
             onClick={(event) => {
               event.stopPropagation();
@@ -115,9 +115,9 @@ function LayerRow({
         <div className="min-w-0 flex-1">
           <p className="flex items-start gap-1 font-medium leading-snug text-slate-800 [overflow-wrap:anywhere]">
             <span>{node.name}</span>
-            {node.locked ? <Lock className="mt-0.5 h-3 w-3 shrink-0 text-slate-400" /> : null}
+            {node.locked ? <Lock className="mt-0.5 h-3 w-3 shrink-0 text-slate-500" /> : null}
           </p>
-          <p className="text-[9px] uppercase tracking-wide text-slate-400">{node.type}</p>
+          <p className="text-xs uppercase tracking-wide text-slate-500">{node.type}</p>
         </div>
         <div className={cn('absolute right-0.5 top-1 items-center rounded-md shadow-sm', menuOpen ? 'flex' : 'hidden group-hover:flex', selected || menuOpen ? 'bg-slate-100' : 'bg-slate-50')}>
           {(onMoveUp || onMoveDown) && (
@@ -326,7 +326,7 @@ export function LayersPanel() {
     <div className="flex h-full flex-col bg-white">
       <div className="flex h-12 shrink-0 items-center justify-between border-b border-slate-100 px-4">
         <h2 className="text-sm font-semibold text-slate-900">Layers</h2>
-        <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-slate-500">{layerCount}</span>
+        <span className="rounded bg-slate-100 px-1.5 py-0.5 text-xs font-semibold uppercase text-slate-500">{layerCount}</span>
       </div>
       <div className="px-3 py-3">
         <Input
@@ -338,7 +338,7 @@ export function LayersPanel() {
       </div>
       <div className="flex-1 overflow-y-auto px-2 pb-4">
         {page && (
-          <div className="mb-2 px-2 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+          <div className="mb-2 px-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
             {page.name}
           </div>
         )}

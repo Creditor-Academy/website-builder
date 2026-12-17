@@ -70,7 +70,7 @@ export function DesignSystemPanel() {
       <div className="h-12 px-4 border-b border-slate-100 flex items-center justify-between gap-2 shrink-0 min-w-0">
         <h2 className="text-sm font-semibold text-slate-900 truncate">Design System</h2>
         {globalStyles.selectedPalette && (
-          <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-600">
+          <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">
             {String(globalStyles.selectedPalette)}
           </span>
         )}
@@ -80,7 +80,7 @@ export function DesignSystemPanel() {
         <div className="w-full min-w-0 p-3 space-y-6">
           {/* Color Palettes */}
           <div id="design-section-palettes">
-            <h3 className="px-2 pb-1.5 text-[11px] font-semibold text-slate-800 uppercase tracking-wider">
+            <h3 className="px-2 pb-1.5 text-xs font-semibold text-slate-800 uppercase tracking-wider">
               <span className="border-b-2 border-[#0F172A] pb-0.5">Color Palettes</span>
             </h3>
             <div className="grid grid-cols-2 gap-2">
@@ -123,7 +123,7 @@ export function DesignSystemPanel() {
 
           {/* Custom Brand Colors */}
           <div>
-            <h3 className="px-2 pb-1.5 text-[11px] font-semibold text-slate-800 uppercase tracking-wider">
+            <h3 className="px-2 pb-1.5 text-xs font-semibold text-slate-800 uppercase tracking-wider">
               <span className="border-b-2 border-[#0F172A] pb-0.5">Brand Colors</span>
             </h3>
             <div className="space-y-2.5 p-3 rounded-lg border border-slate-100 bg-white shadow-[0_6px_14px_-4px_rgba(15,23,42,0.12)]">
@@ -148,7 +148,7 @@ export function DesignSystemPanel() {
                       <Input
                         value={value}
                         onChange={(e) => handleCustomColorChange(token.key, e.target.value)}
-                        className="h-7 w-[4.25rem] px-1.5 text-[10px] font-mono"
+                        className="h-7 w-[4.25rem] px-1.5 text-xs font-mono"
                       />
                     </div>
                   </div>
@@ -159,7 +159,7 @@ export function DesignSystemPanel() {
 
           {/* Typography System */}
           <div>
-            <h3 className="px-2 pb-1.5 text-[11px] font-semibold text-slate-800 uppercase tracking-wider">
+            <h3 className="px-2 pb-1.5 text-xs font-semibold text-slate-800 uppercase tracking-wider">
               <span className="border-b-2 border-[#0F172A] pb-0.5">Typography</span>
             </h3>
             <div className="space-y-3 p-3 rounded-lg border border-slate-100 bg-white shadow-[0_6px_14px_-4px_rgba(15,23,42,0.12)]">
@@ -191,8 +191,8 @@ export function DesignSystemPanel() {
                         </span>
                         <Type className="h-3 w-3 opacity-60" />
                       </div>
-                      <p className="mt-1 truncate text-[11px] font-medium">{pair.name}</p>
-                      <p className={`truncate text-[9px] ${active ? 'text-slate-300' : 'text-slate-400'}`}>
+                      <p className="mt-1 truncate text-xs font-medium">{pair.name}</p>
+                      <p className={`truncate text-xs ${active ? 'text-slate-300' : 'text-slate-500'}`}>
                         {pair.headingFont} / {pair.bodyFont}
                       </p>
                     </button>
@@ -202,7 +202,7 @@ export function DesignSystemPanel() {
 
               <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
                 <div className="space-y-1">
-                  <Label className="text-[11px] font-medium text-slate-700">Heading Font</Label>
+                  <Label className="text-xs font-medium text-slate-700">Heading Font</Label>
                   <Select
                     value={String(globalStyles.headingFont || 'Inter')}
                     onValueChange={(value) => applyTypographyToAllPages({ headingFont: value })}
@@ -220,7 +220,7 @@ export function DesignSystemPanel() {
                   </Select>
                 </div>
                 <div className="space-y-1">
-                  <Label className="text-[11px] font-medium text-slate-700">Body Font</Label>
+                  <Label className="text-xs font-medium text-slate-700">Body Font</Label>
                   <Select
                     value={String(globalStyles.bodyFont || 'Inter')}
                     onValueChange={(value) => applyTypographyToAllPages({ bodyFont: value })}
@@ -243,14 +243,14 @@ export function DesignSystemPanel() {
 
           {/* Global FX Controls */}
           <div id="design-section-fx">
-            <h3 className="px-2 pb-1.5 text-[11px] font-semibold text-slate-800 uppercase tracking-wider">
+            <h3 className="px-2 pb-1.5 text-xs font-semibold text-slate-800 uppercase tracking-wider">
               <span className="border-b-2 border-[#0F172A] pb-0.5">Surface &amp; FX Controls</span>
             </h3>
             <div className="space-y-4 p-3 rounded-lg border border-slate-100 bg-white shadow-[0_6px_14px_-4px_rgba(15,23,42,0.12)]">
               <div className="space-y-2">
                 <div className="flex justify-between items-center">
                   <Label className="text-xs font-medium text-slate-800">Border Radius</Label>
-                  <span className="text-[10px] font-mono text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded">
+                  <span className="text-xs font-mono text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">
                     {globalStyles.borderRadius || '12px'}
                   </span>
                 </div>
@@ -260,7 +260,7 @@ export function DesignSystemPanel() {
                       key={r}
                       type="button"
                       onClick={() => handleFXChange({ radius: r })}
-                      className={`h-9 rounded-md border text-[10px] font-medium ${
+                      className={`h-9 rounded-md border text-xs font-medium ${
                         globalStyles.borderRadius === r
                           ? 'bg-[#0F172A] border-[#0F172A] text-white'
                           : 'bg-white border-slate-200 text-slate-500 hover:border-slate-300'
@@ -280,7 +280,7 @@ export function DesignSystemPanel() {
                       key={s}
                       type="button"
                       onClick={() => handleFXChange({ shadow: s })}
-                      className={`h-9 rounded-md border capitalize text-[10px] font-medium ${
+                      className={`h-9 rounded-md border capitalize text-xs font-medium ${
                         globalStyles.shadows === s
                           ? 'bg-[#0F172A] border-[#0F172A] text-white'
                           : 'bg-white border-slate-200 text-slate-500 hover:border-slate-300'
@@ -296,7 +296,7 @@ export function DesignSystemPanel() {
                 <div className="flex items-center justify-between">
                   <div className="min-w-0 pr-3">
                     <p className="text-xs font-medium text-slate-800">Glassmorphism</p>
-                    <p className="text-[10px] text-slate-400">Frosted glass cards &amp; forms</p>
+                    <p className="text-xs text-slate-500">Frosted glass cards &amp; forms</p>
                   </div>
                   <Switch
                     checked={Boolean(globalStyles.glassmorphism)}
@@ -307,7 +307,7 @@ export function DesignSystemPanel() {
                 <div className="flex items-center justify-between">
                   <div className="min-w-0 pr-3">
                     <p className="text-xs font-medium text-slate-800">Smooth Animations</p>
-                    <p className="text-[10px] text-slate-400">Enable micro-interactions</p>
+                    <p className="text-xs text-slate-500">Enable micro-interactions</p>
                   </div>
                   <Switch
                     checked={globalStyles.animations !== false}
@@ -321,7 +321,7 @@ export function DesignSystemPanel() {
 
           {/* FX Presets */}
           <div>
-            <h3 className="px-2 pb-1.5 text-[11px] font-semibold text-slate-800 uppercase tracking-wider">
+            <h3 className="px-2 pb-1.5 text-xs font-semibold text-slate-800 uppercase tracking-wider">
               <span className="border-b-2 border-[#0F172A] pb-0.5">FX Presets</span>
             </h3>
             <div className="space-y-1.5">
@@ -338,7 +338,7 @@ export function DesignSystemPanel() {
                     </div>
                     <span className="text-xs font-medium text-slate-800 truncate">{preset.name}</span>
                   </div>
-                  <span className="text-[10px] font-medium text-slate-400 opacity-0 group-hover:opacity-100">Apply</span>
+                  <span className="text-xs font-medium text-slate-500 opacity-0 group-hover:opacity-100">Apply</span>
                 </button>
               ))}
             </div>
