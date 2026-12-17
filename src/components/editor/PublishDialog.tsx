@@ -19,12 +19,14 @@ import {
   AlertCircle,
   ExternalLink,
   Loader2,
+  RefreshCw,
 } from 'lucide-react';
 import useBuilderStore from '@/store/useBuilderStore';
 import { publishService } from '@/services/publishService';
 import { cn } from '@/lib/utils';
 import { SITE_HOST } from '@/api/client';
 import { extractApiErrorMessage } from '@/utils/errorUtils';
+import { describeRequestError, isRetryableRequestError } from '@/lib/networkErrors';
 import { countPlaceholderLinks, getMissingNavLinkedSlugs } from '@/lib/defaultPageData';
 const fieldClass =
   'h-11 border border-slate-200 bg-white text-sm text-[#0F172A] shadow-none hover:border-slate-300 hover:shadow-none focus:border-[#0F172A] focus:shadow-none focus-visible:border-[#0F172A] focus-visible:ring-2 focus-visible:ring-[#0F172A]/15';
@@ -58,6 +60,7 @@ export function PublishDialog({ open, onOpenChange, websiteId }) {
   const [dialogMode, setDialogMode] = useState<'publish' | 'update'>('publish');
   const [statusNote, setStatusNote] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
+  const [canRetryPublish, setCanRetryPublish] = useState(false);
   const [editingSubdomain, setEditingSubdomain] = useState(false);
   const [confirmDeadLinks, setConfirmDeadLinks] = useState(false);
   const initializedFor = useRef<string | null>(null);
@@ -148,12 +151,14 @@ export function PublishDialog({ open, onOpenChange, websiteId }) {
     setPublishStatus('publishing');
     setSaveStatus('publishing');
     setErrorMessage('');
+    setCanRetryPublish(false);
 
     try {
       await flushSaveActiveWebsite?.();
       if (useBuilderStore.getState().editor.saveStatus === 'error') {
         setPublishStatus('error');
-        setErrorMessage('Could not save your latest changes before publishing. Please resolve the save error and try again.');
+        setErrorMessage('Could not save your latest changes before publishing. Check your connection, then try again.');
+        setCanRetryPublish(true);
         return;
       }
       const response = await publishService.publishWebsite({
@@ -190,7 +195,12 @@ export function PublishDialog({ open, onOpenChange, websiteId }) {
       setPublishStatus('error');
       setSaveStatus('publish-error');
       const fallback = isUpdate ? 'Could not update the website. Try again.' : 'Publishing failed. Try again.';
-      setErrorMessage(extractApiErrorMessage(error, fallback));
+      // WS-004: name connection and server failures instead of a raw "Network Error".
+      setErrorMessage(
+        describeRequestError(error, isUpdate ? 'update your live site' : 'publish your website') ??
+          extractApiErrorMessage(error, fallback),
+      );
+      setCanRetryPublish(isRetryableRequestError(error));
       console.error('Publishing failed:', error);
     } finally {
       setIsPublishing(false);
@@ -241,7 +251,20 @@ export function PublishDialog({ open, onOpenChange, websiteId }) {
           {publishStatus === 'error' && (
             <div className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5 text-sm text-rose-700">
               <AlertCircle className="h-4 w-4 shrink-0" />
-              <span>{errorMessage || (isUpdate ? 'Could not update the website. Try again.' : 'Publishing failed. Try again.')}</span>
+              <span className="min-w-0 flex-1">{errorMessage || (isUpdate ? 'Could not update the website. Try again.' : 'Publishing failed. Try again.')}</span>
+              {canRetryPublish && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => void handlePublish(false)}
+                  disabled={isPublishing}
+                  className="h-7 shrink-0 gap-1 border-rose-300 bg-white px-2 text-xs text-rose-700 hover:bg-rose-100"
+                >
+                  <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                  Retry
+                </Button>
+              )}
             </div>
           )}
 

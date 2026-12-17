@@ -76,6 +76,7 @@ import {
     toWebsiteSavePayload,
 } from '@/builder/websiteDocument';
 import { toast } from '@/hooks/use-toast';
+import { describeRequestError } from '@/lib/networkErrors';
 
 export { USE_WEBSITE_API };
 
@@ -350,6 +351,8 @@ export interface BuilderStore {
     setWebsites: (websites: Website[]) => void;
     startTemplateEditing: (template: any) => void;
     stopTemplateEditing: () => void;
+    /** WS-004: last dashboard load failure (null when the last load worked). */
+    websitesLoadError: string | null;
     fetchWebsites: (institutionId?: string, isAdmin?: boolean) => Promise<void>;
     fetchAssets: (scope?: AssetScope) => Promise<void>;
     createWebsite: (name: string, template?: string, institutionId?: string) => Promise<string>;
@@ -441,6 +444,7 @@ const useBuilderStore = create<BuilderStore>()(
             historyIndex: -1,
             templateEditor: null,
             clipboard: null,
+            websitesLoadError: null,
 
             resetWorkspace: () => {
                 _lastHistoryGroup = null;
@@ -455,6 +459,7 @@ const useBuilderStore = create<BuilderStore>()(
                     historyIndex: -1,
                     templateEditor: null,
                     clipboard: null,
+                    websitesLoadError: null,
                 });
             },
 
@@ -601,9 +606,14 @@ const useBuilderStore = create<BuilderStore>()(
                         ...deletedWebsites,
                     ];
 
-                    set({ websites: merged });
+                    set({ websites: merged, websitesLoadError: null });
                 } catch (error) {
                     console.error("Failed to fetch websites from backend:", error);
+                    set({
+                        websitesLoadError:
+                            describeRequestError(error, 'load your websites') ??
+                            "Couldn't load your websites. Please retry.",
+                    });
                 }
             },
 
@@ -779,7 +789,17 @@ const useBuilderStore = create<BuilderStore>()(
                         }));
                     } catch (error) {
                         console.error("Auto-save failed:", error);
+                        const wasAlreadyFailing = get().editor.saveStatus === 'error';
                         set((current) => ({ editor: { ...current.editor, saveStatus: 'error' } }));
+                        const networkMessage = describeRequestError(error, 'save your latest changes');
+                        if (networkMessage && !wasAlreadyFailing) {
+                            // WS-004: never fail silently; the toolbar keeps a Retry save button.
+                            toast({
+                                title: 'Changes not saved',
+                                description: `${networkMessage} Your edits stay in this tab until they save.`,
+                                variant: 'destructive',
+                            });
+                        }
                         if (isRevisionConflict(error)) {
                             toast({
                                 title: 'Changed elsewhere',

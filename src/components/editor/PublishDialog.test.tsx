@@ -165,7 +165,7 @@ describe('PublishDialog', () => {
 
     await waitFor(() => {
       expect(
-        screen.getByText('Could not save your latest changes before publishing. Please resolve the save error and try again.')
+        screen.getByText('Could not save your latest changes before publishing. Check your connection, then try again.')
       ).toBeInTheDocument();
     });
     expect(publishService.publishWebsite).not.toHaveBeenCalled();

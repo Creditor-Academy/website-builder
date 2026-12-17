@@ -3,7 +3,7 @@ import { useBuilder } from '@/contexts/BuilderContext';
 import useBuilderStore from '@/store/useBuilderStore';
 import {
   Undo2, Redo2, Eye, Download, Play, Sparkles, Home,
-  HelpCircle, Palette, MoreVertical, Monitor, Tablet, Smartphone, Minus, Plus,
+  HelpCircle, Palette, MoreVertical, Monitor, Tablet, Smartphone, Minus, Plus, RefreshCw,
 } from 'lucide-react';
 import { DEVICE_WIDTHS, ZOOM_PRESETS } from '@/builder/types';
 import { statusLabel } from '@/builder/api';
@@ -171,6 +171,21 @@ export function EditorToolbar({ websiteId = '', onTabChange = (_tab: string) => 
             <div className={`h-1.5 w-1.5 rounded-full ${editor.saveStatus === 'error' || editor.saveStatus === 'publish-error' ? 'bg-rose-400' : editor.saveStatus === 'saving' || editor.saveStatus === 'publishing' ? 'bg-amber-400' : 'bg-emerald-400'}`} />
             <span className="text-[10px] font-medium text-white/50">{statusLabel(editor.saveStatus || 'idle')}</span>
           </div>
+
+          {editor.saveStatus === 'error' && !isTemplateEditor && (
+            // WS-004: a failed autosave is visible at every width, with a way to try again.
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => void store.saveActiveWebsite?.()}
+              className="h-7 shrink-0 gap-1 rounded-lg bg-rose-500/15 px-2 text-[11px] font-semibold text-rose-200 hover:bg-rose-500/25 hover:text-white"
+              title="Your latest changes did not save. Click to try again."
+              aria-label="Changes not saved. Retry save"
+            >
+              <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="hidden sm:inline">Retry save</span>
+            </Button>
+          )}
         </div>
 
         <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
