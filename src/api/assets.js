@@ -28,7 +28,7 @@ const isWebsiteMissingError = (error) => {
 
 const assetApi = {
   listAssets: (scope = {}) => apiClient.get('/assets', { params: toParams(scope) }),
-  uploadAsset: (file, scope = {}) => {
+  uploadAsset: (file, scope = {}, onProgress) => {
     const formData = new FormData();
     formData.append('file', file);
     Object.entries(toUploadScope(scope)).forEach(([key, value]) => {
@@ -39,6 +39,9 @@ const assetApi = {
       headers: {
         'Content-Type': 'multipart/form-data',
       },
+      ...(typeof onProgress === 'function'
+        ? { onUploadProgress: (event) => onProgress(event?.loaded ?? 0, event?.total ?? null) }
+        : {}),
     });
   },
   importAssetFromUrl: (data, scope = {}) => apiClient.post('/assets/import-url', {

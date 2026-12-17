@@ -379,7 +379,7 @@ export interface BuilderStore {
     deleteComponent: (sectionId: string, componentId: string) => void;
     moveComponent: (fromSectionId: string, toSectionId: string, componentId: string, position?: { x: number; y: number }) => void;
     addAsset: (asset: Omit<Asset, 'id' | 'date'>) => void;
-    uploadAsset: (file: File, scope?: AssetScope) => Promise<Asset>;
+    uploadAsset: (file: File, scope?: AssetScope, options?: { onProgress?: (loaded: number, total: number | null) => void }) => Promise<Asset>;
     importAssetFromUrl: (name: string, url: string, scope?: AssetScope) => Promise<Asset>;
     importStockAsset: (item: { name: string; url: string; media?: 'image' | 'video'; provider?: string; providerId?: string | number }, scope?: AssetScope) => Promise<Asset>;
     deleteAsset: (id: string, scope?: AssetScope) => Promise<void>;
@@ -1330,13 +1330,13 @@ const useBuilderStore = create<BuilderStore>()(
                 ]
             })),
 
-            uploadAsset: async (file, scope = {}) => {
+            uploadAsset: async (file, scope = {}, options = {}) => {
                 try {
                     const sizeError = getAssetUploadSizeError(file);
                     if (sizeError) throw new Error(sizeError);
 
                     const { default: assetApi } = await import('../api/assets');
-                    const response = await assetApi.uploadAsset(file, scope);
+                    const response = await assetApi.uploadAsset(file, scope, options?.onProgress);
                     const asset = attachCurrentOwner(normalizeAsset(response.data.asset, scope));
 
                     if (scope.websiteId) {
