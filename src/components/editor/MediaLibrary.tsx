@@ -8,6 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import useBuilderStore from '@/store/useBuilderStore';
 import { useToast } from '@/hooks/use-toast';
+import { uploadSuccessToast } from '@/lib/uploadFeedback';
 import { DuplicateAssetDialog } from '@/components/ui/DuplicateAssetDialog';
 import { getAssetUploadSizeError } from '@/lib/assetUpload';
 
@@ -94,7 +95,8 @@ export function MediaLibrary({ open, onOpenChange, onSelect }: MediaLibraryProps
     const doUpload = async (file: File) => {
         if (!activeWebsiteId) return;
         try {
-            await uploadAsset(file, { websiteId: activeWebsiteId });
+            const uploaded = await uploadAsset(file, { websiteId: activeWebsiteId });
+            toast(uploadSuccessToast(file, uploaded));
         } catch (error: any) {
             toast({
                 variant: "destructive",

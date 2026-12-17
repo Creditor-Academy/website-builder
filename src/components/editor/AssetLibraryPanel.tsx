@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import useBuilderStore from '@/store/useBuilderStore';
 import type { Asset } from '@/store/useBuilderStore';
 import { useToast } from '@/hooks/use-toast';
+import { uploadPercent, uploadProgressLabel, uploadSuccessToast } from '@/lib/uploadFeedback';
 import { DuplicateAssetDialog } from '@/components/ui/DuplicateAssetDialog';
 import { isAdminGlobalAsset, isAssetVisibleToUsers, canDeleteAsset } from '@/lib/assetVisibility';
 import { PexelsStockBrowser } from '@/components/dashboard/PexelsStockSection';
@@ -177,6 +178,7 @@ export function AssetLibraryPanel() {
     const [pexelsQuery, setPexelsQuery] = useState('');
     const [importingStockId, setImportingStockId] = useState<string | null>(null);
     const [isUploading, setIsUploading] = useState(false);
+    const [uploadProgress, setUploadProgress] = useState<{ name: string; percent: number | null } | null>(null);
     const [isUrlDialogOpen, setIsUrlDialogOpen] = useState(false);
     const [urlInput, setUrlInput] = useState('');
     const [urlName, setUrlName] = useState('');
@@ -292,16 +294,12 @@ export function AssetLibraryPanel() {
     const doUpload = async (file: File) => {
         if (!activeWebsiteId) return;
         setIsUploading(true);
+        setUploadProgress({ name: file.name, percent: 0 });
         try {
-            const uploaded = await uploadAsset(file, { websiteId: activeWebsiteId });
-            const isImage = file.type.startsWith('image/');
-            const convertedToWebp = isImage && !file.type.includes('svg') && (!file.type.includes('webp') || uploaded?.url?.toLowerCase().includes('.webp'));
-            toast({
-                title: "Upload Complete",
-                description: convertedToWebp
-                    ? `${file.name} uploaded and optimized to WebP.`
-                    : `${file.name} added to your asset library.`,
+            const uploaded = await uploadAsset(file, { websiteId: activeWebsiteId }, {
+                onProgress: (loaded, total) => setUploadProgress({ name: file.name, percent: uploadPercent(loaded, total) }),
             });
+            toast(uploadSuccessToast(file, uploaded));
         } catch (error: any) {
             toast({
                 variant: "destructive",
@@ -310,6 +308,7 @@ export function AssetLibraryPanel() {
             });
         } finally {
             setIsUploading(false);
+            setUploadProgress(null);
         }
     };
 
@@ -456,8 +455,15 @@ export function AssetLibraryPanel() {
                 </div>
                 {isUploading && (
                     <div className="mt-2 flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700" role="status" aria-live="polite">
-                        <Loader2 className="h-3.5 w-3.5 animate-spin text-[#0F172A]" />
-                        <span>Optimizing & uploading asset...</span>
+                        <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-[#0F172A]" />
+                        <div className="min-w-0 flex-1">
+                            <span className="block truncate">{uploadProgressLabel(uploadProgress?.name || 'asset', uploadProgress?.percent ?? null)}</span>
+                            {uploadProgress?.percent !== null && uploadProgress?.percent !== undefined && (
+                                <div className="mt-1 h-1 w-full overflow-hidden rounded-full bg-slate-200" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={uploadProgress.percent}>
+                                    <div className="h-full bg-[#0F172A] transition-[width]" style={{ width: `${uploadProgress.percent}%` }} />
+                                </div>
+                            )}
+                        </div>
                     </div>
                 )}
             </div>

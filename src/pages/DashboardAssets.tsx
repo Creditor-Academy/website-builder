@@ -10,6 +10,7 @@ import { Label } from "../components/ui/label";
 import { DuplicateAssetDialog } from "../components/ui/DuplicateAssetDialog";
 import { cn } from '@/lib/utils';
 import { useToast } from "../hooks/use-toast";
+import { uploadSuccessToast } from '@/lib/uploadFeedback';
 import useBuilderStore from '../store/useBuilderStore';
 import type { Asset } from '../store/useBuilderStore';
 import { DashboardPageShell, dashboardFilterPillClass, dashboardSearchInputClass, dashboardFilterScrollClass, dashboardToolbarClass } from '@/components/dashboard/DashboardPageShell';
@@ -129,7 +130,7 @@ export default function DashboardAssets() {
         try {
             const asset = await uploadAsset(file, uploadScope);
             if (isAdmin && asset?.id) rememberAssetVisibleToUsers(asset.id);
-            toast({ title: "Asset Uploaded", description: "Your asset has been successfully uploaded." });
+            toast(uploadSuccessToast(file, asset));
         } catch (error: any) {
             toast({
                 variant: "destructive",
