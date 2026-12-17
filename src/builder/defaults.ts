@@ -201,9 +201,9 @@ export function createGalleryElement(parentId: string, order = 0): CanvasElement
     type: 'gallery',
     content: {
       images: [
-        { src: canvasPlaceholderImg, alt: 'Gallery image 1' },
-        { src: canvasPlaceholderImg, alt: 'Gallery image 2' },
-        { src: canvasPlaceholderImg, alt: 'Gallery image 3' },
+        { src: canvasPlaceholderImg, alt: '' },
+        { src: canvasPlaceholderImg, alt: '' },
+        { src: canvasPlaceholderImg, alt: '' },
       ],
     },
     styles: {
