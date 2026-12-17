@@ -140,6 +140,30 @@ function fitPlacementInContainer(
   };
 }
 
+/**
+ * WS-006: when the first element lands in an empty canvas section (for example a
+ * new Heading on a blank page or in a fresh "Section"), mark that section as a
+ * placeholder so growSurfacesToFit sizes it to its content instead of keeping
+ * the 800 px empty surface (840 px once padded).
+ */
+export function insertElementFitting(
+  sections: CanvasSection[],
+  containerId: string,
+  element: CanvasElement,
+  index?: number
+): CanvasSection[] {
+  const host = sections.find((section) => (section.children || []).some((container) => container.id === containerId));
+  const prepared =
+    host && isEmptyCanvasSection(host)
+      ? sections.map((section) =>
+          section.id === host.id
+            ? { ...section, properties: { ...(section.properties || {}), placeholder: true } }
+            : section
+        )
+      : sections;
+  return insertElement(prepared, containerId, element, index);
+}
+
 export function addElementToPage(
   page: { id: string; sections?: unknown[]; globalStyles?: Record<string, unknown> },
   selectedId: string | null,
@@ -158,26 +182,26 @@ export function addElementToPage(
   if (found?.kind === 'container') {
     const container = found.node as CanvasContainer;
     const element = make(container, container.children?.length || 0);
-    return { sections: growSurfacesToFit(insertElement(sections, container.id, element)), selectId: element.id, selectKind: 'element' };
+    return { sections: growSurfacesToFit(insertElementFitting(sections, container.id, element)), selectId: element.id, selectKind: 'element' };
   }
 
   if (found?.kind === 'element' && found.container) {
     const index = (found.container.children || []).findIndex((element) => element.id === found.node.id) + 1;
     const element = make(found.container, index);
-    return { sections: growSurfacesToFit(insertElement(sections, found.container.id, element, index)), selectId: element.id, selectKind: 'element' };
+    return { sections: growSurfacesToFit(insertElementFitting(sections, found.container.id, element, index)), selectId: element.id, selectKind: 'element' };
   }
 
   if (found?.kind === 'section' && found.section?.kind === 'canvas' && found.section.children?.[0]) {
     const container = found.section.children[0];
     const element = make(container, container.children.length);
-    return { sections: growSurfacesToFit(insertElement(sections, container.id, element)), selectId: element.id, selectKind: 'element' };
+    return { sections: growSurfacesToFit(insertElementFitting(sections, container.id, element)), selectId: element.id, selectKind: 'element' };
   }
 
   if (!found) {
     const emptyContainer = sections.find(isEmptyCanvasSection)?.children?.[0];
     if (emptyContainer) {
       const element = make(emptyContainer, emptyContainer.children?.length || 0);
-      return { sections: growSurfacesToFit(insertElement(sections, emptyContainer.id, element)), selectId: element.id, selectKind: 'element' };
+      return { sections: growSurfacesToFit(insertElementFitting(sections, emptyContainer.id, element)), selectId: element.id, selectKind: 'element' };
     }
   }
 
@@ -324,7 +348,7 @@ export function addItemAtDropTarget(
       const element = container
         ? fitPlacementInContainer(container, makeThemed(target.parentId, index), at)
         : withFreePlacement(makeThemed(target.parentId, index), at || nextFreeOrigin([]));
-      return { sections: growSurfacesToFit(insertElement(sections, target.parentId, element, index)), selectId: element.id, selectKind: 'element' };
+      return { sections: growSurfacesToFit(insertElementFitting(sections, target.parentId, element, index)), selectId: element.id, selectKind: 'element' };
     }
     if (target.parentKind === 'section') {
       const found = findNode(sections, target.parentId);
@@ -348,7 +372,7 @@ export function addItemAtDropTarget(
           makeThemed(existing.id, existing.children.length),
           at
         );
-        return { sections: growSurfacesToFit(insertElement(sections, existing.id, element)), selectId: element.id, selectKind: 'element' };
+        return { sections: growSurfacesToFit(insertElementFitting(sections, existing.id, element)), selectId: element.id, selectKind: 'element' };
       }
       const container = createContainer(target.parentId, found?.section?.children?.length || 0);
       const element = withFreePlacement(makeThemed(container.id, 0), at || nextFreeOrigin([]));
