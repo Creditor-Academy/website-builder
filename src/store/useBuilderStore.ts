@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { isGuidedTourDone } from '@/lib/guidedTour';
 import { v4 as uuidv4 } from 'uuid';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import {
@@ -83,15 +84,6 @@ let _saveTimer: ReturnType<typeof setTimeout> | null = null;
 const _inFlightSaves = new Map<string, Promise<void>>();
 const _queuedSavePromises = new Map<string, Promise<void>>();
 let _lastHistoryGroup: string | null = null;
-const TOUR_STORAGE_KEY = 'athena_guided_tour_done';
-
-function isGuidedTourDone(): boolean {
-    try {
-        return typeof window !== 'undefined' && window.localStorage?.getItem(TOUR_STORAGE_KEY) === '1';
-    } catch {
-        return false;
-    }
-}
 
 const SAVE_DEBOUNCE_MS = 800;
 const MAX_HISTORY = 50;
