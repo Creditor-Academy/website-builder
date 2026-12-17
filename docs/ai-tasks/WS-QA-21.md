@@ -24,7 +24,8 @@ Product context: [docs/product/features.md](../product/features.md), [docs/produ
 - Scope and hours as approved in the Sprint 4 plan (FINAL, 10 Dec 2026).
 - No secrets or .env values in code, prompts or PRs.
 
-## Current state (checked 12 Dec 2026)
+## Current state (checked 16 Dec 2026)
+The published contact and canvas form script shows "Thank you! Your message has been sent.", resets the button after 2 seconds, and aborts a request that is still pending after 8 seconds. The change is in the backend static site generator on this same branch name.
 Repo: Creditor-Academy/website-builder (inferred: owner repo within product)
 Last commit on default branch: 2d413110 "Merge pull request #59 from Creditor-Academy/pre-development" (author withheld, 2026-12-12)
 - No PR, branch or commit in this repo references this task yet. Specific files/functions: TODO (Team Lead to confirm).

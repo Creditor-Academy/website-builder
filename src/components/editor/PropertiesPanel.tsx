@@ -129,6 +129,11 @@ export function PropertiesPanel() {
                     className="bg-white border-slate-200 resize-none h-24 text-xs"
                     placeholder="Describe your page for search engines..."
                   />
+                  {!(page.meta?.description || '').trim() && (
+                    <p className="text-[10px] font-medium text-amber-600">
+                      Add a meta description. Without one, the published page uses a generic description.
+                    </p>
+                  )}
                 </div>
                 <div className="space-y-2 pt-2">
                   <div className="flex items-center justify-between p-4 bg-gradient-to-r from-slate-50 to-white rounded-xl border border-slate-200 hover:border-primary/50 transition-all duration-200">
@@ -575,7 +580,7 @@ export function PropertiesPanel() {
               <Button variant="outline" size="sm" className="text-[9px] h-8 border-dashed" onClick={() => {
                 const newImage = { 
                   id: uuidv4(), 
-                  url: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=800&q=80',
+                  url: 'https://webstudio.lmsathena.com/defaults/cover.png',
                   title: 'New Image', 
                   category: 'Gallery' 
                 };
@@ -989,7 +994,7 @@ export function PropertiesPanel() {
                   const newLogo = { 
                     id: uuidv4(), 
                     name: 'Company Logo',
-                    url: 'https://images.unsplash.com/photo-1552664730-d307ca884978?w=200&h=100&fit=crop'
+                    url: 'https://webstudio.lmsathena.com/defaults/cover.png'
                   };
                   handleContentChange('logos', [...(content.logos || []), newLogo]);
                 }}

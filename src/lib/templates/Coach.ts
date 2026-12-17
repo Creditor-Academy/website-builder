@@ -40,7 +40,7 @@ export const createCoachHeroSection = () => ({
     headline: 'Master Your Craft Through Expert Coaching',
     subheadline: 'Join 10,000+ students in the most comprehensive online training program designed to accelerate your career and personal growth.',
     ctaText: 'Enroll Now',
-    imageUrl: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=1200&q=80',
+    imageUrl: 'https://webstudio.lmsathena.com/defaults/cover.png',
   },
   components: [],
 });
@@ -103,7 +103,7 @@ export const createCoachInstructorSection = () => ({
   content: {
     headline: 'Meet Your Coach',
     description: 'Sarah Johnson is an industry leader with over 15 years of experience in business psychology and strategic growth. She has mentored hundreds of top-tier executives and entrepreneurs.',
-    imageUrl: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=1200&q=80',
+    imageUrl: 'https://webstudio.lmsathena.com/defaults/cover.png',
   },
   components: [],
 });

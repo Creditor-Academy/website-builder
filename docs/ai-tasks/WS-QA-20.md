@@ -24,7 +24,8 @@ Product context: [docs/product/features.md](../product/features.md), [docs/produ
 - Scope and hours as approved in the Sprint 4 plan (FINAL, 10 Dec 2026).
 - No secrets or .env values in code, prompts or PRs.
 
-## Current state (checked 12 Dec 2026)
+## Current state (checked 16 Dec 2026)
+New-site defaults in `src/lib/defaultPageData.ts`, `src/lib/templates/*`, and the editor's new-image defaults point at `https://webstudio.lmsathena.com/defaults/cover.png`. That file is in `public/defaults/cover.png`. The live asset bucket stays `buildora-assets`; DevOps aliases `athena-webstudio-assets`. This branch does not rename the bucket.
 Repo: Creditor-Academy/website-builder (inferred: owner repo within product)
 Last commit on default branch: 2d413110 "Merge pull request #59 from Creditor-Academy/pre-development" (author withheld, 2026-12-12)
 - No PR, branch or commit in this repo references this task yet. Specific files/functions: TODO (Team Lead to confirm).

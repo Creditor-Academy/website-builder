@@ -37,7 +37,7 @@ export const createRestaurantHero = () => ({
     subheadline: 'Experience the perfect blend of traditional flavors and contemporary elegance at Lumière.',
     ctaText: 'View Menu',
     ctaSecondaryText: 'Book a Table',
-    imageUrl: 'https://images.unsplash.com/photo-1514933651103-005eec06c04b?w=1200&q=80',
+    imageUrl: 'https://webstudio.lmsathena.com/defaults/cover.png',
   },
 });
 
@@ -51,7 +51,7 @@ export const createRestaurantAbout = () => ({
   content: {
     headline: 'Our Philosophy',
     description: 'At Lumière, we believe that dining is an art form. Every dish tells a story of local ingredients, passionate preparation, and timeless culinary traditions reimagined for the modern palate.',
-    imageUrl: 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=800&q=80',
+    imageUrl: 'https://webstudio.lmsathena.com/defaults/cover.png',
   },
 });
 
@@ -65,9 +65,9 @@ export const createRestaurantMenuSection = () => ({
   content: {
     headline: 'Signature Dishes',
     services: [
-      { id: uuidv4(), title: 'Duck Confit', description: 'Slow-cooked duck leg, pomme purée, cherry reduction', imageUrl: 'https://images.unsplash.com/photo-1544025162-831e34589d75?w=600&q=80' },
-      { id: uuidv4(), title: 'Seared Scallops', description: 'Cauliflower purée, brown butter, capers, lemon', imageUrl: 'https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=600&q=80' },
-      { id: uuidv4(), title: 'Beef Tartare', description: 'Hand-cut tenderloin, quail egg, truffle toast', imageUrl: 'https://images.unsplash.com/photo-1594041680534-e8c8cdebd659?w=600&q=80' },
+      { id: uuidv4(), title: 'Duck Confit', description: 'Slow-cooked duck leg, pomme purée, cherry reduction', imageUrl: 'https://webstudio.lmsathena.com/defaults/cover.png' },
+      { id: uuidv4(), title: 'Seared Scallops', description: 'Cauliflower purée, brown butter, capers, lemon', imageUrl: 'https://webstudio.lmsathena.com/defaults/cover.png' },
+      { id: uuidv4(), title: 'Beef Tartare', description: 'Hand-cut tenderloin, quail egg, truffle toast', imageUrl: 'https://webstudio.lmsathena.com/defaults/cover.png' },
     ],
   },
 });
@@ -82,9 +82,9 @@ export const createRestaurantGallery = () => ({
   content: {
     headline: 'The Atmosphere',
     images: [
-      { id: uuidv4(), url: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=800&q=80' },
-      { id: uuidv4(), url: 'https://images.unsplash.com/photo-1559339352-11d035aa65de?w=800&q=80' },
-      { id: uuidv4(), url: 'https://images.unsplash.com/photo-1505826759037-1c67cb0b5220?w=800&q=80' },
+      { id: uuidv4(), url: 'https://webstudio.lmsathena.com/defaults/cover.png' },
+      { id: uuidv4(), url: 'https://webstudio.lmsathena.com/defaults/cover.png' },
+      { id: uuidv4(), url: 'https://webstudio.lmsathena.com/defaults/cover.png' },
     ],
   },
 });

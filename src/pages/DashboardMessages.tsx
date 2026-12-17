@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useSearchParams, useOutletContext, useLocation } from 'react-router-dom';
+import { useSearchParams, useLocation } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import {
     MessageSquare, Bell, CheckCircle, Reply, Search, X, Mail, User, Calendar,
@@ -38,14 +38,11 @@ export default function DashboardMessages() {
     const [selectedWebsiteId, setSelectedWebsiteId] = useState<string>(searchParams.get('websiteId') || 'all');
     const [searchTerm, setSearchTerm] = useState('');
 
-    const { isAdmin } = useOutletContext<{ isAdmin: boolean }>() || { isAdmin: false };
-
     const fetchWebsites = async () => {
         try {
             setIsLoadingWebsites(true);
-            const res = isAdmin 
-                ? await websiteApi.getWebsitesAll() 
-                : await websiteApi.getWebsites();
+            // Messages stay on sites this user owns, including for admin logins.
+            const res = await websiteApi.getWebsites();
             const rawWebsites = res?.data?.websites || [];
             const fetchedWebsites = Array.isArray(rawWebsites) ? rawWebsites : (rawWebsites.websites || []);
             setWebsites(fetchedWebsites);
@@ -84,7 +81,7 @@ export default function DashboardMessages() {
 
     useEffect(() => {
         fetchWebsites();
-    }, [isAdmin]);
+    }, []);
 
     useEffect(() => {
         fetchMessages();
