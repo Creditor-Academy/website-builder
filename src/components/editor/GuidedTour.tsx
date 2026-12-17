@@ -2,8 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Sparkles, X, ChevronRight, ChevronLeft, Lightbulb, CheckCircle2 } from 'lucide-react';
 import useBuilderStore from '@/store/useBuilderStore';
-
-const TOUR_STORAGE_KEY = 'athena_guided_tour_done';
+import { markGuidedTourDone } from '@/lib/guidedTour';
 
 const TOUR_STEPS = [
   {
@@ -72,11 +71,7 @@ export function GuidedTour() {
   const [spotlight, setSpotlight] = useState({ x: 0, y: 0, width: 0, height: 0 });
 
   const finishTour = () => {
-    try {
-      window.localStorage.setItem(TOUR_STORAGE_KEY, '1');
-    } catch {
-      // ignore storage quota/SSR errors
-    }
+    markGuidedTourDone();
     setTourState({ isActive: false, isFinished: true });
   };
 
@@ -106,10 +101,16 @@ export function GuidedTour() {
 
     updateSpotlight();
     const raf = window.requestAnimationFrame(updateSpotlight);
+    // Re-measure after panel and toolbar transitions settle, so the last step's
+    // spotlight lands on the Publish Site button rather than where it was mid-animation.
+    const settle = window.setTimeout(updateSpotlight, 320);
     window.addEventListener('resize', updateSpotlight);
+    window.addEventListener('scroll', updateSpotlight, true);
     return () => {
       window.cancelAnimationFrame(raf);
+      window.clearTimeout(settle);
       window.removeEventListener('resize', updateSpotlight);
+      window.removeEventListener('scroll', updateSpotlight, true);
     };
   }, [tour.isActive, tour.step, currentStepData]);
 
