@@ -8,6 +8,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "../components/ui/dialog";
 import { Label } from "../components/ui/label";
 import { DuplicateAssetDialog } from "../components/ui/DuplicateAssetDialog";
+import { SkeletonImage } from "@/components/ui/SkeletonImage";
 import { cn } from '@/lib/utils';
 import { useToast } from "../hooks/use-toast";
 import { uploadSuccessToast } from '@/lib/uploadFeedback';
@@ -516,7 +517,7 @@ export default function DashboardAssets() {
                                     >
                                         <DashboardCardMedia aspect className="aspect-square">
                                            {item.type === 'image' ? (
-                                               <img src={item.url} alt={item.name} loading="lazy" decoding="async" className="w-full h-full object-cover" />
+                                               <SkeletonImage src={item.url} alt={item.name} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                                            ) : (
                                                <div className="w-full h-full bg-[#131b2e] flex items-center justify-center">
                                                    <Video className="w-8 h-8 text-white/40" />
