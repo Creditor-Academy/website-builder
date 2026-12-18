@@ -354,6 +354,25 @@ export function indexablePages(): SeoPage[] {
   return SEO_PAGES.filter((entry) => entry.robots === "index, follow");
 }
 
+/**
+ * Template layout pages (about 22 words each). They stay live and indexable, but are not
+ * submitted in the sitemap until they carry real content. Remove a path from this list once
+ * its page has real copy and it will be listed again.
+ */
+export const SITEMAP_EXCLUDED_PATHS: readonly string[] = [
+  "/services",
+  "/about",
+  "/blog",
+  "/careers",
+  "/help",
+  "/status",
+  "/start",
+];
+
+export function sitemapPages(): SeoPage[] {
+  return indexablePages().filter((entry) => !SITEMAP_EXCLUDED_PATHS.includes(entry.path));
+}
+
 type JsonLdNode = Record<string, unknown>;
 
 export function buildJsonLd(page: SeoPage, canonicalPath: string | null): JsonLdNode {
@@ -563,7 +582,7 @@ export function renderHead(page: SeoPage, canonicalPath: string | null, preloadH
   return lines.join("\n    ");
 }
 
-export function renderSitemap(pages: SeoPage[] = indexablePages()): string {
+export function renderSitemap(pages: SeoPage[] = sitemapPages()): string {
   const urls = pages
     .map((entry) => {
       const freq = entry.path === "/" ? "weekly" : "monthly";
