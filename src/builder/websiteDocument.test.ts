@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  cleanPageChromeLabels,
   extractWebsiteFromResponse,
   isRevisionConflict,
   mapWebsiteFromApi,
@@ -59,5 +60,35 @@ describe('website document contract', () => {
       id: 'w2',
       revision: 3,
     });
+  });
+
+  it('WS-QA-17: never keeps or saves [object Object] nav and footer labels', () => {
+    const page = cleanPageChromeLabels({
+      id: 'home',
+      navbar: {
+        logo: { text: '[object Object]' },
+        links: [
+          { label: '[object Object]', href: '/about-us' },
+          { label: { text: 'Blog' }, href: '/blog' },
+          { label: 'Contact', href: '/contact' },
+        ],
+      },
+      footer: { columns: [{ links: [{ label: { label: 'Privacy' }, href: '/privacy' }] }] },
+    }) as any;
+    expect(page.navbar.logo.text).toBe('');
+    expect(page.navbar.links.map((l: any) => l.label)).toEqual(['About Us', 'Blog', 'Contact']);
+    expect(page.footer.columns[0].links[0].label).toBe('Privacy');
+
+    const payload = toWebsiteSavePayload({
+      id: 'site-1', name: 'Campus', status: 'Draft', lastEdited: '2026-12-18', activePageId: 'home',
+      pages: [{ id: 'home', name: 'Home', sections: [], navbar: { links: [{ label: '[object Object]', href: '/news' }] } }],
+    });
+    const saved = (payload.content as any).pages[0].navbar.links[0].label;
+    expect(saved).toBe('News');
+  });
+
+  it('WS-QA-17: leaves clean pages untouched', () => {
+    const page = { id: 'home', navbar: { links: [{ label: 'About', href: '/about' }] } };
+    expect(cleanPageChromeLabels(page)).toBe(page);
   });
 });
