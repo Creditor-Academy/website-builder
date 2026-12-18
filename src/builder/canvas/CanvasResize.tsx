@@ -10,6 +10,7 @@ import { useCanvasEngine } from './CanvasEngineContext';
 import { requestOverlayMeasure, useOverlayBox } from './useOverlayBox';
 import { growOffsetParents } from '@/builder/freeMove';
 import { preserveNavbarFlowSlot } from './navbarSlot';
+import { warnIfCoveringFormControl } from './formCover';
 
 const HANDLE_POSITIONS: Record<ResizeHandle, string> = {
   'top-left': 'left-0 top-0 -translate-x-1/2 -translate-y-1/2 cursor-nwse-resize',
@@ -199,6 +200,7 @@ export function CanvasResize() {
         updateCanvasStyles(selectedId, patch);
       }
       setResizePreview(null);
+      warnIfCoveringFormControl([selectedId]);
     };
 
     window.addEventListener('pointermove', onMove, { passive: false });
