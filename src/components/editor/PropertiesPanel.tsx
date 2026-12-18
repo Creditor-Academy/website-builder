@@ -130,7 +130,7 @@ export function PropertiesPanel() {
                     placeholder="Describe your page for search engines..."
                   />
                   {!(page.meta?.description || '').trim() && (
-                    <p className="text-[10px] font-medium text-amber-600">
+                    <p className="text-xs font-medium text-amber-600">
                       Add a meta description. Without one, the published page uses a generic description.
                     </p>
                   )}

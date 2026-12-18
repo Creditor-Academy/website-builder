@@ -23,6 +23,25 @@ import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import websiteApi from '@/api/website';
 import { SITE_HOST } from '@/api/client';
+
+type WebsiteSettingsBody = {
+    settings?: {
+        seo?: {
+            formWebhook?: {
+                url?: unknown;
+            };
+        };
+    };
+};
+
+type DomainsResponse = {
+    data?: { domains?: unknown[] } | unknown[];
+};
+
+type WebsiteSettingsResponse = {
+    data?: WebsiteSettingsBody & { data?: WebsiteSettingsBody };
+};
+
 export function SiteSettings() {
     const { state } = useBuilder();
     const { activeWebsite } = state;
@@ -44,11 +63,14 @@ export function SiteSettings() {
     useEffect(() => {
         if (!activeWebsite) return;
         websiteApi.getDomains(activeWebsite.id)
-            .then((res: any) => setDomains(res.data?.domains || res.data || []))
+            .then((res: DomainsResponse) => {
+                const payload = res.data;
+                setDomains(Array.isArray(payload) ? payload : payload?.domains || []);
+            })
             .catch(() => { });
         websiteApi.getWebsiteById?.(activeWebsite.id)
-            ?.then((res: any) => {
-                const body = res?.data?.data?.settings ? res.data.data : res?.data;
+            ?.then((res: WebsiteSettingsResponse) => {
+                const body = res.data?.data?.settings ? res.data.data : res.data;
                 const settings = body?.settings;
                 if (!settings || typeof settings !== 'object') return;
                 const url = settings?.seo?.formWebhook?.url;
@@ -203,7 +225,7 @@ export function SiteSettings() {
                                     placeholder="https://hooks.example/forms"
                                     className={inputClass}
                                 />
-                                <p className="text-[11px] text-white/75">Submissions are signed and sent here. Leave blank to turn it off.</p>
+                                <p className="text-xs text-white/75">Submissions are signed and sent here. Leave blank to turn it off.</p>
                             </div>
                             <div className="space-y-2">
                                 <Label className={fieldLabelClass}>Custom Domain</Label>
