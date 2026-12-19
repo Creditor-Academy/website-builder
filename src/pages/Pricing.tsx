@@ -20,6 +20,9 @@ import { useTheme } from "@/hooks/useTheme";
 import { pageFrameClass } from "@/components/landing/pageFrame";
 import MarketingNav from "@/components/landing/MarketingNav";
 import { internalPath } from "@/seo/metadata";
+import { useOptionalAuthSession } from "@/components/auth/AuthSessionProvider";
+import TilledCheckoutDialog, { type CheckoutPlanSelection } from "@/components/payments/TilledCheckoutDialog";
+import { toast } from "sonner";
 
 interface PricingPlan {
   id: string;
@@ -198,9 +201,11 @@ const FAQS = [
 
 export default function Pricing() {
   const { setTheme, isDark } = useTheme();
+  const auth = useOptionalAuthSession();
   const [isAnnual, setIsAnnual] = useState(true);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [showComparison, setShowComparison] = useState(false);
+  const [checkoutPlan, setCheckoutPlan] = useState<CheckoutPlanSelection | null>(null);
 
   useEffect(() => {
     document.body.style.backgroundColor = isDark ? "#020617" : "#f8fafc";
@@ -418,20 +423,44 @@ export default function Pricing() {
 
                   {/* Action CTA Button */}
                   <div>
-                    <Link
-                      to={plan.ctaLink}
-                      className={cn(
-                        "w-full flex items-center justify-center gap-2 rounded-xl py-3 px-4 text-xs font-bold uppercase tracking-wider transition-all duration-200 shadow-sm",
-                        isPopular
-                          ? "bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white shadow-blue-500/20 hover:shadow-blue-500/35 hover:-translate-y-0.5"
-                          : isDark
-                          ? "bg-slate-800 hover:bg-slate-700 text-white"
-                          : "bg-slate-100 hover:bg-slate-200 text-slate-800",
-                      )}
-                    >
-                      <span>{plan.ctaText}</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </Link>
+                    {auth?.isAuthenticated && (plan.id === "pro" || plan.id === "agency") ? (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setCheckoutPlan({
+                            id: plan.id,
+                            name: plan.name,
+                            tagline: plan.tagline,
+                          })
+                        }
+                        className={cn(
+                          "w-full flex items-center justify-center gap-2 rounded-xl py-3 px-4 text-xs font-bold uppercase tracking-wider transition-all duration-200 shadow-sm cursor-pointer",
+                          isPopular
+                            ? "bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white shadow-blue-500/20 hover:shadow-blue-500/35 hover:-translate-y-0.5"
+                            : isDark
+                            ? "bg-slate-800 hover:bg-slate-700 text-white"
+                            : "bg-slate-100 hover:bg-slate-200 text-slate-800",
+                        )}
+                      >
+                        <span>Upgrade with Card</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </button>
+                    ) : (
+                      <Link
+                        to={plan.ctaLink}
+                        className={cn(
+                          "w-full flex items-center justify-center gap-2 rounded-xl py-3 px-4 text-xs font-bold uppercase tracking-wider transition-all duration-200 shadow-sm",
+                          isPopular
+                            ? "bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white shadow-blue-500/20 hover:shadow-blue-500/35 hover:-translate-y-0.5"
+                            : isDark
+                            ? "bg-slate-800 hover:bg-slate-700 text-white"
+                            : "bg-slate-100 hover:bg-slate-200 text-slate-800",
+                        )}
+                      >
+                        <span>{plan.ctaText}</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </Link>
+                    )}
                   </div>
                 </motion.div>
               );
@@ -648,6 +677,17 @@ export default function Pricing() {
 
       {/* Global Footer */}
       <Footer isDark={isDark} />
+
+      <TilledCheckoutDialog
+        open={Boolean(checkoutPlan)}
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen) setCheckoutPlan(null);
+        }}
+        plan={checkoutPlan}
+        onSuccess={(order) => {
+          toast.success(`Payment confirmed for ${checkoutPlan?.name ?? 'your plan'} (Order ${order.id.slice(0, 8)}…)`);
+        }}
+      />
     </div>
   );
 }

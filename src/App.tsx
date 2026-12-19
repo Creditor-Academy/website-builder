@@ -42,6 +42,7 @@ const GuideArticle = React.lazy(() => import("./pages/GuideArticle"));
 const GoogleCallback = React.lazy(() => import("./pages/GoogleCallback"));
 const DashboardMessages = React.lazy(() => import("./pages/DashboardMessages"));
 const DashboardAuditLogs = React.lazy(() => import("./pages/DashboardAuditLogs"));
+const DashboardBilling = React.lazy(() => import("./pages/DashboardBilling"));
 const DashboardProfile = React.lazy(() => import("./pages/DashboardProfile"));
 
 import { ScrollToTop } from "./components/utils/ScrollToTop";
@@ -81,6 +82,7 @@ const App = () => (
                 <Route path="assets" element={<DashboardAssets />} />
                 <Route path="messages" element={<DashboardMessages />} />
                 {/* <Route path="settings" element={<DashboardSettings />} /> */}
+                <Route path="billing" element={<DashboardBilling />} />
                 <Route path="profile" element={<DashboardProfile />} />
                 {/* Old admin paths — redirect to /admin/* */}
                 <Route path="users" element={<Navigate to="/admin/users" replace />} />
@@ -100,6 +102,7 @@ const App = () => (
                 <Route path="assets" element={<DashboardAssets />} />
                 <Route path="messages" element={<DashboardMessages />} />
                 <Route path="audit" element={<DashboardAuditLogs />} />
+                <Route path="billing" element={<DashboardBilling />} />
                 <Route path="profile" element={<DashboardProfile />} />
               </Route>
               <Route path="/builder/:id" element={<WebsiteEditor />} />

@@ -37,6 +37,10 @@ export function useAuthSession() {
   return ctx;
 }
 
+export function useOptionalAuthSession(): AuthSessionContextValue | null {
+  return useContext(AuthSessionContext);
+}
+
 export function AuthSessionProvider({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate();
   const [user, setUser] = useState<AuthUser | null>(() => getStoredUser());
