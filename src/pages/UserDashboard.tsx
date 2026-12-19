@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useLocation, useNavigate, useOutletContext } from 'react-router-dom';
 import type { DashboardOutletContext } from '@/layouts/DashboardLayout';
 import {
@@ -310,6 +310,9 @@ const UserDashboard = () => {
     const [renameName, setRenameName] = useState('');
     const [isRenaming, setIsRenaming] = useState(false);
     const [isDuplicating, setIsDuplicating] = useState<string | null>(null);
+    // WS-QA-18 (WS-028): state updates land after the next render, so a fast double click can
+    // pass the isDuplicating check twice. The ref blocks the second call at once.
+    const duplicateInFlightRef = useRef(false);
     const [isRestoring, setIsRestoring] = useState<string | null>(null);
     const [isLoadingSites, setIsLoadingSites] = useState(true);
 
@@ -459,7 +462,8 @@ const UserDashboard = () => {
     };
 
     const handleDuplicate = async (site: any) => {
-        if (!site?.id || isDuplicating) return;
+        if (!site?.id || isDuplicating || duplicateInFlightRef.current) return;
+        duplicateInFlightRef.current = true;
         try {
             setIsDuplicating(site.id);
             await duplicateWebsite(site.id);
@@ -471,6 +475,7 @@ const UserDashboard = () => {
                 variant: 'destructive',
             });
         } finally {
+            duplicateInFlightRef.current = false;
             setIsDuplicating(null);
         }
     };

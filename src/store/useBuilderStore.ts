@@ -84,6 +84,7 @@ export { USE_WEBSITE_API };
 let _saveTimer: ReturnType<typeof setTimeout> | null = null;
 const _inFlightSaves = new Map<string, Promise<void>>();
 const _queuedSavePromises = new Map<string, Promise<void>>();
+const duplicateWebsiteInFlight = new Map<string, Promise<void>>();
 let _lastHistoryGroup: string | null = null;
 
 const SAVE_DEBOUNCE_MS = 800;
@@ -923,7 +924,12 @@ const useBuilderStore = create<BuilderStore>()(
             },
 
             duplicateWebsite: async (id: string) => {
-                if (USE_WEBSITE_API) {
+                if (!USE_WEBSITE_API) return;
+                // WS-QA-18 (WS-028): one duplicate request per website at a time, so a repeated
+                // call (double click, two buttons) creates exactly one "(Copy)".
+                const pending = duplicateWebsiteInFlight.get(id);
+                if (pending) return pending;
+                const run = (async () => {
                     try {
                         const { default: websiteApi } = await import('../api/website');
                         await websiteApi.duplicateWebsite(id);
@@ -931,8 +937,12 @@ const useBuilderStore = create<BuilderStore>()(
                     } catch (error) {
                         console.error("Failed to duplicate website:", error);
                         throw error;
+                    } finally {
+                        duplicateWebsiteInFlight.delete(id);
                     }
-                }
+                })();
+                duplicateWebsiteInFlight.set(id, run);
+                return run;
             },
 
             restoreWebsite: async (id: string) => {
