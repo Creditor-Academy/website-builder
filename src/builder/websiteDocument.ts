@@ -52,10 +52,89 @@ export class RevisionConflictError extends Error {
   }
 }
 
+const OBJECT_STRING = '[object Object]';
+
+/** Turns a nav/footer label into plain text; objects and the literal "[object Object]" never survive. */
+export function cleanLinkLabel(label: unknown, href?: unknown): string {
+  let text = '';
+  if (typeof label === 'string') {
+    text = label;
+  } else if (label && typeof label === 'object') {
+    const record = label as Record<string, unknown>;
+    const inner = record.text ?? record.label ?? record.name;
+    text = typeof inner === 'string' ? inner : '';
+  }
+  text = text.split(OBJECT_STRING).join('').trim();
+  if (text) return text;
+  const slug = typeof href === 'string' ? href.replace(/^[#/]+/, '').split(/[/?#]/)[0] : '';
+  if (!slug) return typeof href === 'string' && /^\/?$/.test(href) ? 'Home' : 'Link';
+  return slug
+    .split(/[-_]+/)
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+}
+
+function cleanLinkList(links: unknown): unknown {
+  if (!Array.isArray(links)) return links;
+  let changed = false;
+  const next = links.map((link) => {
+    if (!link || typeof link !== 'object') return link;
+    const record = link as Record<string, unknown>;
+    if (!('label' in record)) return link;
+    const label = cleanLinkLabel(record.label, record.href ?? record.url);
+    if (label === record.label) return link;
+    changed = true;
+    return { ...record, label };
+  });
+  return changed ? next : links;
+}
+
+/**
+ * WS-QA-17 (WS-017): '[object Object]' nav and footer labels came from objects saved as labels.
+ * Clean them whenever pages are read or written, so old junk is not shown and never saved again.
+ */
+export function cleanPageChromeLabels<T extends Record<string, unknown>>(page: T): T {
+  let next = page;
+  const navbar = page.navbar as Record<string, unknown> | null | undefined;
+  if (navbar && typeof navbar === 'object') {
+    const links = cleanLinkList(navbar.links);
+    const logo = navbar.logo as Record<string, unknown> | undefined;
+    const logoText = logo && typeof logo === 'object' && logo.text === OBJECT_STRING ? '' : undefined;
+    if (links !== navbar.links || logoText !== undefined) {
+      next = {
+        ...next,
+        navbar: {
+          ...navbar,
+          ...(links !== navbar.links ? { links } : {}),
+          ...(logoText !== undefined ? { logo: { ...logo, text: logoText } } : {}),
+        },
+      };
+    }
+  }
+  const footer = page.footer as Record<string, unknown> | null | undefined;
+  if (footer && typeof footer === 'object') {
+    const links = cleanLinkList(footer.links);
+    const columns = Array.isArray(footer.columns)
+      ? footer.columns.map((column: unknown) => {
+          if (!column || typeof column !== 'object') return column;
+          const col = column as Record<string, unknown>;
+          const colLinks = cleanLinkList(col.links);
+          return colLinks === col.links ? column : { ...col, links: colLinks };
+        })
+      : footer.columns;
+    const columnsChanged = Array.isArray(columns) && (columns as unknown[]).some((c, i) => c !== (footer.columns as unknown[])[i]);
+    if (links !== footer.links || columnsChanged) {
+      next = { ...next, footer: { ...footer, links, ...(columnsChanged ? { columns } : {}) } };
+    }
+  }
+  return next;
+}
+
 export function mapWebsitePages(rawPages: unknown): any[] {
   if (!Array.isArray(rawPages)) return [];
   return rawPages.map((page) => {
-    const record = page && typeof page === 'object' ? (page as Record<string, unknown>) : {};
+    const record = cleanPageChromeLabels(page && typeof page === 'object' ? (page as Record<string, unknown>) : {});
     const id = String(record.id || '');
     return {
       ...record,
