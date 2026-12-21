@@ -34,7 +34,7 @@ function CatalogCard({ item, onAdd }: { item: CatalogItem; onAdd: (item: Catalog
       aria-label={`Add ${item.name}`}
       title={`Drag ${item.name} onto the canvas, or click to add`}
       className={cn(
-        'flex cursor-grab flex-col gap-1.5 rounded-lg border border-slate-100 bg-white p-2.5 text-left hover:shadow-[0_4px_4px_-2px_rgba(8,12,22,0.28)] active:cursor-grabbing',
+        'flex cursor-grab flex-col gap-1.5 rounded-lg border border-slate-100 bg-white p-2 text-left hover:shadow-[0_4px_4px_-2px_rgba(8,12,22,0.28)] active:cursor-grabbing',
         isDragging && 'opacity-40'
       )}
       style={{ touchAction: 'none' }}
@@ -45,13 +45,13 @@ function CatalogCard({ item, onAdd }: { item: CatalogItem; onAdd: (item: Catalog
         event.stopPropagation();
       }}
     >
-      <div className="flex w-full min-w-0 items-center gap-2">
+      <div className="flex w-full min-w-0 items-center gap-1.5">
         <div className="flex h-4 w-4 shrink-0 items-center justify-center rounded-md bg-[#0F172A] text-white">
           <item.icon className="h-2.5 w-2.5" strokeWidth={1.75} aria-hidden="true" />
         </div>
-        <p className="min-w-0 text-xs font-medium leading-tight text-slate-800 break-words">{item.name}</p>
+        <p className="min-w-0 text-xs font-medium leading-snug text-slate-900 whitespace-normal [overflow-wrap:normal] [word-break:normal]">{item.name}</p>
       </div>
-      <p className="text-[10px] leading-snug text-slate-600 break-words">{item.description}</p>
+      <p className="text-xs leading-snug text-slate-600">{item.description}</p>
     </div>
   );
 }
@@ -130,7 +130,7 @@ export function ElementsPanel() {
         <div className="space-y-4 px-2 pb-4">
           {grouped.map((group) => (
             <div key={group.name}>
-              <h3 className="mb-1 px-2 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-800">
+              <h3 className="mb-1 px-2 pb-1.5 text-xs font-semibold uppercase tracking-wider text-slate-800">
                 <span className="border-b-2 border-slate-800 px-1">{group.name}</span>
               </h3>
               <div className="grid grid-cols-2 gap-2">

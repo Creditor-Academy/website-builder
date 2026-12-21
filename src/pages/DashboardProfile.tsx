@@ -33,6 +33,7 @@ export default function DashboardProfile() {
     const [name, setName] = useState(stored?.name || '');
     const [savedName, setSavedName] = useState(stored?.name || '');
     const [editingName, setEditingName] = useState(false);
+    const [nameError, setNameError] = useState('');
     const [email] = useState(stored?.email || '');
     const [role] = useState(stored?.role || 'USER');
     const [memberSince, setMemberSince] = useState(stored?.created_at || stored?.createdAt || '');
@@ -72,20 +73,24 @@ export default function DashboardProfile() {
     }, []);
 
     const saveProfile = async () => {
-        if (name.trim().length < 2) {
-            toast({ title: 'Name too short', variant: 'destructive' });
+        const cleaned = name.trim().replace(/\s+/g, ' ');
+        const alnumCount = (cleaned.match(/[a-zA-Z0-9]/g) || []).length;
+        if (cleaned.length < 2 || alnumCount < 2 || /[,;]+$/.test(cleaned)) {
+            setNameError('Enter a valid display name with at least 2 letters or numbers.');
+            toast({ title: 'Invalid display name', description: 'Enter a valid display name.', variant: 'destructive' });
             return;
         }
+        setNameError('');
         setSavingProfile(true);
         try {
-            await updateUserProfile(name.trim());
+            await updateUserProfile(cleaned);
             const current = JSON.parse(localStorage.getItem('user') || 'null');
             if (current) {
-                localStorage.setItem('user', JSON.stringify({ ...current, name: name.trim() }));
-                window.dispatchEvent(new CustomEvent('userUpdated', { detail: { name: name.trim() } }));
+                localStorage.setItem('user', JSON.stringify({ ...current, name: cleaned }));
+                window.dispatchEvent(new CustomEvent('userUpdated', { detail: { name: cleaned } }));
             }
-            setSavedName(name.trim());
-            setName(name.trim());
+            setSavedName(cleaned);
+            setName(cleaned);
             setEditingName(false);
             toast({ title: 'Profile updated ✓' });
         } catch (e: any) {
@@ -101,6 +106,7 @@ export default function DashboardProfile() {
 
     const cancelEditName = () => {
         setName(savedName);
+        setNameError('');
         setEditingName(false);
     };
 
@@ -193,11 +199,17 @@ export default function DashboardProfile() {
                                                 type="text"
                                                 value={name}
                                                 disabled={!editingName}
-                                                onChange={(e) => setName(e.target.value)}
+                                                onChange={(e) => {
+                                                    setName(e.target.value);
+                                                    if (nameError) setNameError('');
+                                                }}
+                                                aria-invalid={Boolean(nameError)}
                                                 className={cn(
                                                     'w-full pl-10 pr-4 py-2.5 border rounded-md text-sm outline-none transition-all shadow-sm',
                                                     editingName
-                                                        ? 'bg-white border-slate-300 text-navy focus:ring-1 focus:ring-navy focus:border-navy'
+                                                        ? nameError
+                                                            ? 'bg-white border-rose-400 text-navy focus:ring-1 focus:ring-rose-400 focus:border-rose-400'
+                                                            : 'bg-white border-slate-300 text-navy focus:ring-1 focus:ring-navy focus:border-navy'
                                                         : 'bg-slate-50 border-slate-200 text-slate-600 cursor-not-allowed',
                                                 )}
                                                 placeholder="Your full name"
@@ -236,6 +248,11 @@ export default function DashboardProfile() {
                                             </button>
                                         )}
                                     </div>
+                                    {nameError && (
+                                        <p className="mt-1.5 text-xs font-medium text-rose-600" role="alert">
+                                            {nameError}
+                                        </p>
+                                    )}
                                 </div>
 
 
@@ -333,7 +350,7 @@ export default function DashboardProfile() {
                                                 {eyeToggle(showNew, () => setShowNew((v) => !v))}
                                             </div>
                                         </div>
-                                        <p className="text-[10px] text-slate-400 mt-1">Min 8 characters</p>
+                                        <p className="text-[11px] text-slate-600 mt-1">Min 8 characters</p>
                                     </div>
 
                                     <div>

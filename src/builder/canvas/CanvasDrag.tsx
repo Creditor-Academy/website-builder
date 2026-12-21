@@ -6,6 +6,7 @@ import { selectedIdsOf } from '@/builder/selection';
 import { growOffsetParents } from '@/builder/freeMove';
 import { clientDeltaToCanvas } from './coordinates';
 import { collectSnapDomContext, snapNonOverlappingBox } from './guides';
+import { warnIfCoveringFormControl } from './formCover';
 import { useCanvasEngine } from './CanvasEngineContext';
 import { requestOverlayMeasure } from './useOverlayBox';
 import { preserveNavbarFlowSlot } from './navbarSlot';
@@ -177,6 +178,7 @@ export function useFreePositionDrag(nodeId: string, enabled: boolean, options?: 
           return { id: item.id, position: { ...currentPos, x: item.x, y: item.y } };
         })
       );
+      warnIfCoveringFormControl(last.map((item) => item.id));
     };
 
     window.addEventListener('pointermove', onMove, { passive: false });

@@ -74,7 +74,7 @@ export const componentRegistry: Record<EditorComponentType, RegistryEntry> = {
     type: 'image',
     label: 'Image',
     defaultProps: {
-      src: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800&q=80',
+      src: 'https://webstudio.lmsathena.com/defaults/cover.png',
       alt: 'Placeholder image',
     },
     defaultStyles: {

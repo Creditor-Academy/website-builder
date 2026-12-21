@@ -1,10 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useLocation, useNavigate, useOutletContext } from 'react-router-dom';
 import type { DashboardOutletContext } from '@/layouts/DashboardLayout';
 import {
     Plus, Globe, Trash2, Search, MessageSquare, Pencil,
     ArrowRight, LayoutTemplate, ListFilter, CheckCircle, Loader2, AlertTriangle,
-    Copy, MoreVertical
+    Copy, MoreVertical, RotateCcw, RefreshCw
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -32,7 +32,8 @@ import useBuilderStore, { websitesForCurrentUser } from '@/store/useBuilderStore
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { SiteThumbnail } from '@/components/dashboard/SiteThumbnail';
-import Loading from '@/components/Common/LoadingUI';
+import { SkeletonImage } from '@/components/ui/SkeletonImage';
+import { Skeleton } from '@/components/ui/skeleton';
 import {
     DashboardHeroHeader,
     dashboardHeroPrimaryClass,
@@ -58,7 +59,7 @@ import templateApi from '@/api/templates';
 import { updateUserProfile } from "../api/user";
 import { parseStockSearchQuery } from '@/lib/stockSearch';
 
-const WebsiteCard = ({ site, onDelete, onEdit, onViewMessages, onRename, onDuplicate, isDuplicating, dbTemplates = [] }: any) => {
+const WebsiteCard = ({ site, onDelete, onRestore, onEdit, onViewMessages, onRename, onDuplicate, isDuplicating, isRestoring, dbTemplates = [] }: any) => {
     const activeTemplateId = site.templateId || site.sourceTemplateId || 'blank';
     const localTemplate = templatesList.find((t) => t.id === activeTemplateId);
     const dbTemplate = dbTemplates.find(
@@ -101,7 +102,7 @@ const WebsiteCard = ({ site, onDelete, onEdit, onViewMessages, onRename, onDupli
             <DashboardCardBody>
                 <div className="mb-1 flex items-center justify-between gap-2">
                     <DashboardCardTitle className="mb-0 line-clamp-2 min-h-[2.75rem]">
-                        {site.name}
+                        {site.name?.trim() || 'Untitled Project'}
                     </DashboardCardTitle>
                 </div>
                 <DashboardCardMeta date={projectDate} status={publishStatus} />
@@ -130,6 +131,15 @@ const WebsiteCard = ({ site, onDelete, onEdit, onViewMessages, onRename, onDupli
                                 </button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end" className="w-44 rounded-xl p-1 bg-white border border-slate-200 shadow-xl">
+                                {site.status?.toLowerCase() === 'deleted' ? (
+                                    <DropdownMenuItem
+                                        disabled={isRestoring}
+                                        onClick={(e) => { e.stopPropagation(); onRestore?.(); }}
+                                        className="cursor-pointer gap-2 rounded-lg text-emerald-700 hover:text-emerald-800 focus:bg-emerald-50"
+                                    >
+                                        {isRestoring ? <Loader2 className="h-4 w-4 animate-spin" /> : <RotateCcw className="h-4 w-4" />} Restore
+                                    </DropdownMenuItem>
+                                ) : null}
                                 <DropdownMenuItem
                                     onClick={(e) => { e.stopPropagation(); onRename?.(); }}
                                     className="cursor-pointer gap-2 rounded-lg text-slate-700 hover:text-slate-900 focus:bg-slate-50"
@@ -190,13 +200,75 @@ const FilterEmptyState = ({ filterLabel }: { filterLabel: string }) => (
 
 const WEBSITE_NAME_MAX_LENGTH = 100;
 
+function validateProjectName(raw: string): string | null {
+    const trimmed = raw.trim();
+    if (!trimmed) return null;
+    if (trimmed.length > WEBSITE_NAME_MAX_LENGTH) {
+        return `name: Name must not exceed ${WEBSITE_NAME_MAX_LENGTH} characters`;
+    }
+    const alnumCount = (trimmed.match(/[a-zA-Z0-9]/g) || []).length;
+    if (alnumCount < 2 || /[,;]+$/.test(trimmed)) {
+        return 'Enter a clean project name with at least 2 letters or numbers (no trailing punctuation).';
+    }
+    return null;
+}
+
+/** WS-004: placeholder cards while the project list loads. */
+const WebsiteCardSkeletonGrid = () => (
+    <div className={dashboardCardGridClass} role="status" aria-live="polite" aria-label="Loading websites">
+        {Array.from({ length: 6 }).map((_, i) => (
+            <div key={i} className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+                <Skeleton className="aspect-[16/10] w-full rounded-none bg-slate-100" />
+                <div className="space-y-3 p-4">
+                    <Skeleton className="h-4 w-2/3 bg-slate-100" />
+                    <Skeleton className="h-3 w-1/3 bg-slate-100" />
+                    <div className="flex gap-2 pt-2">
+                        <Skeleton className="h-8 flex-1 bg-slate-100" />
+                        <Skeleton className="h-8 w-8 bg-slate-100" />
+                    </div>
+                </div>
+            </div>
+        ))}
+        <span className="sr-only">Loading websites</span>
+    </div>
+);
+
+/** WS-004: shown instead of the empty state when the project list could not load. */
+const LoadErrorPanel = ({ message, onRetry }: { message: string; onRetry: () => void }) => (
+    <div
+        role="alert"
+        className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-rose-200 bg-rose-50 px-6 py-12 text-center"
+    >
+        <AlertTriangle className="h-8 w-8 text-rose-500" aria-hidden="true" />
+        <p className="max-w-md text-sm font-medium text-rose-800">{message}</p>
+        <Button onClick={onRetry} variant="outline" className="gap-2 border-rose-300 bg-white text-rose-700 hover:bg-rose-100">
+            <RefreshCw className="h-4 w-4" aria-hidden="true" />
+            Retry
+        </Button>
+    </div>
+);
+
+/** WS-004: the list below may be out of date because the last refresh failed. */
+const LoadErrorBanner = ({ message, onRetry }: { message: string; onRetry: () => void }) => (
+    <div role="alert" className="mb-4 flex flex-wrap items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+        <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
+        <span className="min-w-0 flex-1">{message} The list below may be out of date.</span>
+        <Button size="sm" variant="outline" onClick={onRetry} className="gap-1.5 bg-white">
+            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+            Retry
+        </Button>
+    </div>
+);
+
 const UserDashboard = () => {
     const navigate = useNavigate();
     const location = useLocation();
     const websites = useBuilderStore((state) => state.websites) ?? [];
     const fetchWebsites = useBuilderStore((state) => state.fetchWebsites);
+    const websitesLoadError = useBuilderStore((state) => state.websitesLoadError);
     const createWebsite = useBuilderStore((state) => state.createWebsite);
     const deleteWebsite = useBuilderStore((state) => state.deleteWebsite);
+    const restoreWebsite = useBuilderStore((state) => state.restoreWebsite);
     const updateWebsite = useBuilderStore((state) => state.updateWebsite);
     const duplicateWebsite = useBuilderStore((state) => state.duplicateWebsite);
     const user = (() => {
@@ -219,7 +291,8 @@ const UserDashboard = () => {
     const { toast } = useToast();
 
     const [newSiteName, setNewSiteName] = useState('');
-    const nameExceedsLimit = newSiteName.length > WEBSITE_NAME_MAX_LENGTH;
+    const nameValidationError = validateProjectName(newSiteName);
+    const nameExceedsLimit = Boolean(nameValidationError);
     const [isDialogOpen, setIsDialogOpen] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
     const [selectedTemplate, setSelectedTemplate] = useState('blank');
@@ -237,6 +310,10 @@ const UserDashboard = () => {
     const [renameName, setRenameName] = useState('');
     const [isRenaming, setIsRenaming] = useState(false);
     const [isDuplicating, setIsDuplicating] = useState<string | null>(null);
+    // WS-QA-18 (WS-028): state updates land after the next render, so a fast double click can
+    // pass the isDuplicating check twice. The ref blocks the second call at once.
+    const duplicateInFlightRef = useRef(false);
+    const [isRestoring, setIsRestoring] = useState<string | null>(null);
     const [isLoadingSites, setIsLoadingSites] = useState(true);
 
     // Γ£à Listen for userUpdated event (userName itself is kept in sync by DashboardLayout)
@@ -248,6 +325,8 @@ const UserDashboard = () => {
         return () => window.removeEventListener("userUpdated", handleUserUpdated);
     }, []);
 
+    const [reloadKey, setReloadKey] = useState(0);
+
     useEffect(() => {
         let mounted = true;
         setIsLoadingSites(true);
@@ -257,7 +336,9 @@ const UserDashboard = () => {
         return () => {
             mounted = false;
         };
-    }, [isAdmin, fetchWebsites]);
+    }, [isAdmin, fetchWebsites, reloadKey]);
+
+    const retryLoadSites = () => setReloadKey((key) => key + 1);
 
     useEffect(() => {
         templateApi.getWebsiteTemplates()
@@ -356,12 +437,18 @@ const UserDashboard = () => {
     };
 
     const handleConfirmRename = async () => {
-        if (!renameTarget?.id || !renameName.trim() || isRenaming) return;
+        const cleanRename = renameName.trim();
+        if (!renameTarget?.id || !cleanRename || isRenaming) return;
+        const renameErr = validateProjectName(cleanRename);
+        if (renameErr) {
+            toast({ title: 'Invalid project name', description: renameErr, variant: 'destructive' });
+            return;
+        }
         try {
             setIsRenaming(true);
-            await updateWebsite(renameTarget.id, { name: renameName.trim() });
+            await updateWebsite(renameTarget.id, { name: cleanRename });
             await fetchWebsites(undefined, isAdmin);
-            toast({ title: 'Project renamed', description: `Renamed to "${renameName.trim()}".` });
+            toast({ title: 'Project renamed', description: `Renamed to "${cleanRename}".` });
             setRenameTarget(null);
         } catch (err: any) {
             toast({
@@ -375,7 +462,8 @@ const UserDashboard = () => {
     };
 
     const handleDuplicate = async (site: any) => {
-        if (!site?.id || isDuplicating) return;
+        if (!site?.id || isDuplicating || duplicateInFlightRef.current) return;
+        duplicateInFlightRef.current = true;
         try {
             setIsDuplicating(site.id);
             await duplicateWebsite(site.id);
@@ -387,7 +475,25 @@ const UserDashboard = () => {
                 variant: 'destructive',
             });
         } finally {
+            duplicateInFlightRef.current = false;
             setIsDuplicating(null);
+        }
+    };
+
+    const handleRestore = async (site: any) => {
+        if (!site?.id || isRestoring) return;
+        try {
+            setIsRestoring(site.id);
+            await restoreWebsite(site.id);
+            toast({ title: 'Project restored', description: `"${site.name}" is back in your active projects.` });
+        } catch (err: any) {
+            toast({
+                title: 'Could not restore project',
+                description: err?.message || 'Please try again.',
+                variant: 'destructive',
+            });
+        } finally {
+            setIsRestoring(null);
         }
     };
 
@@ -407,7 +513,6 @@ const UserDashboard = () => {
                 variant: 'destructive',
             });
         } finally {
-            setIsCreatingSite(false);
             setIsCreatingSite(false);
         }
     };
@@ -475,9 +580,9 @@ const UserDashboard = () => {
                                                 role="alert"
                                                 className="mt-2 rounded-xl border border-rose-200 bg-white p-3 shadow-lg"
                                             >
-                                                <p className="text-sm font-semibold text-rose-700">Invalid data</p>
+                                                <p className="text-sm font-semibold text-rose-700">Invalid project name</p>
                                                 <p className="mt-1 text-xs text-rose-600">
-                                                    name: Name must not exceed 100 characters
+                                                    {nameValidationError}
                                                 </p>
                                                 <p className="mt-1.5 text-[11px] font-medium text-slate-500">
                                                     {newSiteName.length}/{WEBSITE_NAME_MAX_LENGTH} characters
@@ -583,9 +688,11 @@ const UserDashboard = () => {
                                     >
                                         <div className="relative aspect-[16/10] overflow-hidden bg-slate-100 sm:aspect-[4/3]">
                                             {tpl.image ? (
-                                                <img
+                                                <SkeletonImage
                                                     src={tpl.image}
                                                     alt={tpl.name}
+                                                    loading="lazy"
+                                                    decoding="async"
                                                     className={cn(
                                                         'h-full w-full object-cover transition-transform duration-700',
                                                         selectedTemplate === tpl.id ? 'scale-105' : 'group-hover/template-dialog-card:scale-105',
@@ -687,8 +794,14 @@ const UserDashboard = () => {
                 </div>
             </div>
 
-            {isLoadingSites ? (
-                <Loading label="Loading websites" />
+            {websitesLoadError && !isLoadingSites && siteList.length > 0 && (
+                <LoadErrorBanner message={websitesLoadError} onRetry={retryLoadSites} />
+            )}
+
+            {isLoadingSites && siteList.length === 0 ? (
+                <WebsiteCardSkeletonGrid />
+            ) : websitesLoadError && siteList.length === 0 ? (
+                <LoadErrorPanel message={websitesLoadError} onRetry={retryLoadSites} />
             ) : siteList.filter((w) => w.status?.toLowerCase() !== 'deleted').length === 0 && filterStatus === 'all' && !searchQuery.trim() ? (
                 <EmptyState onAction={() => setIsDialogOpen(true)} />
             ) : filteredWebsites.length === 0 ? (
@@ -710,9 +823,11 @@ const UserDashboard = () => {
                             index={index}
                             dbTemplates={dbTemplates}
                             onDelete={() => setDeleteTarget(site)}
+                            onRestore={() => void handleRestore(site)}
                             onRename={() => { setRenameTarget(site); setRenameName(site.name); }}
                             onDuplicate={() => void handleDuplicate(site)}
                             isDuplicating={isDuplicating === site.id}
+                            isRestoring={isRestoring === site.id}
                             onEdit={() => navigate(`/builder/${site.id}`)}
                             onViewMessages={() => navigate(`/dashboard/messages?websiteId=${site.id}`)}
                         />

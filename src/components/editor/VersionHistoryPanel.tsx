@@ -79,8 +79,8 @@ export function VersionHistoryPanel() {
           ) : versions.length === 0 ? (
             <div className="text-center py-12 space-y-2">
               <History className="w-8 h-8 text-slate-300 mx-auto" />
-              <p className="text-xs text-slate-400">No versions saved yet.</p>
-              <p className="text-[10px] text-slate-400">Versions are created when you publish.</p>
+              <p className="text-xs text-slate-500">No versions saved yet.</p>
+              <p className="text-xs text-slate-500">Versions are created when you publish.</p>
             </div>
           ) : (
             versions
@@ -96,23 +96,23 @@ export function VersionHistoryPanel() {
                         <Tag className="w-3 h-3 text-slate-400" />
                         <span className="text-xs font-bold text-slate-700">{version.label}</span>
                         {index === 0 && (
-                          <Badge variant="secondary" className="text-[9px] px-1.5 py-0">Latest</Badge>
+                          <Badge variant="secondary" className="text-xs px-1.5 py-0">Latest</Badge>
                         )}
                       </div>
-                      <div className="flex items-center gap-1 text-[10px] text-slate-400">
+                      <div className="flex items-center gap-1 text-xs text-slate-500">
                         <Clock className="w-3 h-3" />
                         {formatDate(version.createdAt)}
                       </div>
                     </div>
                     <Badge
                       variant={version.kind === 'published' ? 'default' : 'outline'}
-                      className="text-[9px]"
+                      className="text-xs"
                     >
                       {version.kind}
                     </Badge>
                   </div>
 
-                  <div className="text-[10px] text-slate-400">
+                  <div className="text-xs text-slate-500">
                     {version.snapshot.pages.length} page{version.snapshot.pages.length !== 1 ? 's' : ''}
                   </div>
 

@@ -32,6 +32,24 @@ import {
     validateGaMeasurementId,
     validateGtmContainerId,
 } from '@/lib/headAnalytics';
+
+type WebsiteSettingsBody = {
+    settings?: {
+        seo?: {
+            formWebhook?: {
+                url?: unknown;
+            };
+        };
+    };
+};
+
+type DomainsResponse = {
+    data?: { domains?: unknown[] } | unknown[];
+};
+
+type WebsiteSettingsResponse = {
+    data?: WebsiteSettingsBody & { data?: WebsiteSettingsBody };
+};
 export function SiteSettings() {
     const { state } = useBuilder();
     const { activeWebsite } = state;
@@ -59,6 +77,8 @@ export function SiteSettings() {
     const [domains, setDomains] = useState<any[]>([]);
     const [isConnecting, setIsConnecting] = useState(false);
     const [isVerifying, setIsVerifying] = useState<string | null>(null);
+    const [formWebhookUrl, setFormWebhookUrl] = useState('');
+    const [webhookReady, setWebhookReady] = useState(false);
 
     useEffect(() => {
         if (!activeWebsite) return;
@@ -72,7 +92,20 @@ export function SiteSettings() {
     useEffect(() => {
         if (!activeWebsite) return;
         websiteApi.getDomains(activeWebsite.id)
-            .then((res: any) => setDomains(res.data?.domains || res.data || []))
+            .then((res: DomainsResponse) => {
+                const payload = res.data;
+                setDomains(Array.isArray(payload) ? payload : payload?.domains || []);
+            })
+            .catch(() => { });
+        websiteApi.getWebsiteById?.(activeWebsite.id)
+            ?.then((res: WebsiteSettingsResponse) => {
+                const body = res.data?.data?.settings ? res.data.data : res.data;
+                const settings = body?.settings;
+                if (!settings || typeof settings !== 'object') return;
+                const url = settings?.seo?.formWebhook?.url;
+                setFormWebhookUrl(typeof url === 'string' ? url : '');
+                setWebhookReady(true);
+            })
             .catch(() => { });
     }, [activeWebsite]);
 
@@ -177,15 +210,24 @@ export function SiteSettings() {
                 ...(projectName && projectName !== activeWebsite.name ? { name: projectName } : {}),
                 builderMeta: nextMeta,
             });
-            await websiteApi
-                .updateWebsiteSettings(activeWebsite.id, {
-                    seo: {
-                        gaMeasurementId: cleanGa || null,
-                        gtmContainerId: cleanGtm || null,
-                        customHeadCode: cleanHead || null,
-                    },
-                })
-                .catch(() => {});
+            if (typeof websiteApi.updateWebsiteSettings === 'function') {
+                const current = await websiteApi.getWebsiteById?.(activeWebsite.id);
+                const body = current?.data?.data?.settings ? current.data.data : current?.data;
+                const seo = body?.settings?.seo && typeof body.settings.seo === 'object'
+                    ? body.settings.seo
+                    : {};
+                await websiteApi
+                    .updateWebsiteSettings(activeWebsite.id, {
+                        seo: {
+                            ...seo,
+                            ...(webhookReady ? { formWebhook: { url: formWebhookUrl.trim() } } : {}),
+                            gaMeasurementId: cleanGa || null,
+                            gtmContainerId: cleanGtm || null,
+                            customHeadCode: cleanHead || null,
+                        },
+                    })
+                    .catch(() => {});
+            }
             toast({ title: 'Settings saved', description: 'Your site settings have been updated.' });
         } catch (err) {
             console.error('Failed to save settings:', err);
@@ -196,6 +238,7 @@ export function SiteSettings() {
     }, [
         activeWebsite,
         customHeadCode,
+        formWebhookUrl,
         gaError,
         gaMeasurementId,
         gtmContainerId,
@@ -204,11 +247,12 @@ export function SiteSettings() {
         projectName,
         store,
         toast,
+        webhookReady,
     ]);
 
     if (!activeWebsite) return null;
 
-    const sectionLabelClass = 'text-[10px] font-bold uppercase tracking-widest text-slate-400';
+    const sectionLabelClass = 'text-xs font-bold uppercase tracking-widest text-slate-500';
     const fieldLabelClass = 'text-xs font-bold text-white';
     const inputClass =
         'h-10 text-xs rounded-xl border-white/15 bg-white/10 text-white placeholder:text-white/40 focus-visible:ring-white/30';
@@ -247,6 +291,16 @@ export function SiteSettings() {
                                 />
                             </div>
                             <div className="space-y-2">
+                                <Label className={fieldLabelClass}>Form webhook URL</Label>
+                                <Input
+                                    value={formWebhookUrl}
+                                    onChange={(e) => setFormWebhookUrl(e.target.value)}
+                                    placeholder="https://hooks.example/forms"
+                                    className={inputClass}
+                                />
+                                <p className="text-xs text-white/75">Submissions are signed and sent here. Leave blank to turn it off.</p>
+                            </div>
+                            <div className="space-y-2">
                                 <Label className={fieldLabelClass}>Custom Domain</Label>
                                 <div className="flex gap-2">
                                     <Input
@@ -265,7 +319,7 @@ export function SiteSettings() {
                                         {isConnecting ? <Loader2 className="w-3 h-3 animate-spin" /> : 'Connect'}
                                     </Button>
                                 </div>
-                                <p className="text-[10px] text-white/60">Add your domain purchased from any registrar (GoDaddy, Namecheap, Squarespace, etc.)</p>
+                                <p className="text-xs text-white/75">Add your domain purchased from any registrar (GoDaddy, Namecheap, Squarespace, etc.)</p>
                             </div>
 
                             {/* Connected Domains List */}
@@ -282,7 +336,7 @@ export function SiteSettings() {
                                                         <AlertCircle className="w-3.5 h-3.5 text-amber-400" />
                                                     )}
                                                     <span className="text-xs font-semibold text-white">{d.domain}</span>
-                                                    <span className={`text-[9px] font-bold uppercase px-1.5 py-0.5 rounded ${d.status === 'ACTIVE' ? 'bg-emerald-400/15 text-emerald-300' : 'bg-amber-400/15 text-amber-300'
+                                                    <span className={`text-xs font-bold uppercase px-1.5 py-0.5 rounded ${d.status === 'ACTIVE' ? 'bg-emerald-400/15 text-emerald-300' : 'bg-amber-400/15 text-amber-300'
                                                         }`}>
                                                         {d.status}
                                                     </span>
@@ -317,12 +371,12 @@ export function SiteSettings() {
                                             {/* DNS Instructions for pending custom domains */}
                                             {d.type === 'CUSTOM' && d.status !== 'ACTIVE' && d.dns_records?.validation && d.dns_records.validation.length > 0 && (
                                                 <div className="mt-2 rounded-lg border border-white/10 bg-[#0F172A]/60 p-2.5">
-                                                    <p className="mb-2 text-[10px] font-bold text-slate-300">
+                                                    <p className="mb-2 text-xs font-bold text-slate-300">
                                                         Go to your domain registrar's DNS settings and add these records:
                                                     </p>
                                                     <div className="space-y-1.5">
                                                         {d.dns_records.validation.map((record: any, index: number) => (
-                                                            <div key={index} className="mb-2 flex flex-col gap-1 border-b border-white/10 pb-2 text-[10px] last:mb-0 last:border-0 last:pb-0">
+                                                            <div key={index} className="mb-2 flex flex-col gap-1 border-b border-white/10 pb-2 text-xs last:mb-0 last:border-0 last:pb-0">
                                                                 <div className="flex items-center justify-between">
                                                                     <span className="w-12 flex-shrink-0 text-white/50"><strong>Type</strong></span>
                                                                     <code className="rounded border border-white/15 bg-white/10 px-1 py-0.5 font-bold text-white">{record.type}</code>
@@ -350,7 +404,7 @@ export function SiteSettings() {
                                                             </div>
                                                         ))}
                                                     </div>
-                                                    <p className="mt-2 text-[9px] text-white/50">
+                                                    <p className="mt-2 text-xs text-white/50">
                                                         DNS propagation can take up to 48 hours. Click the refresh button above to check.
                                                     </p>
                                                 </div>
@@ -373,14 +427,14 @@ export function SiteSettings() {
                             <div className={cn(cardClass, 'flex cursor-pointer items-center justify-between p-3 transition-colors hover:bg-white/15')}>
                                 <div className="space-y-1">
                                     <p className="text-xs font-bold text-white">Lazy Loading</p>
-                                    <p className="min-w-0 text-[10px] text-white/60">Load images as they enter the viewport</p>
+                                    <p className="min-w-0 text-xs text-white/75">Load images as they enter the viewport</p>
                                 </div>
                                 <Switch className={switchClass} checked={lazyLoading} onCheckedChange={setLazyLoading} />
                             </div>
                             <div className={cn(cardClass, 'flex cursor-pointer items-center justify-between p-3 transition-colors hover:bg-white/15')}>
                                 <div className="space-y-1">
                                     <p className="text-xs font-bold text-white">Asset Optimization</p>
-                                    <p className="min-w-0 text-[10px] text-white/60">Compress images and minify code</p>
+                                    <p className="min-w-0 text-xs text-white/75">Compress images and minify code</p>
                                 </div>
                                 <Switch className={switchClass} checked={assetOptimization} onCheckedChange={setAssetOptimization} />
                             </div>
@@ -466,17 +520,32 @@ export function SiteSettings() {
                             <h3 className={sectionLabelClass}>Security</h3>
                         </div>
 
-                        <div className={cn(cardClass, 'flex gap-2.5 p-3')}>
-                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/10">
-                                <CheckCircle2 className="w-4 h-4 text-white" />
-                            </div>
-                            <div className="space-y-1">
-                                <p className="text-xs font-bold text-white">SSL certificate active</p>
-                                <p className="text-[10px] font-medium leading-relaxed text-white/60">
-                                    Your site is automatically protected with a 256-bit SSL encryption.
-                                </p>
-                            </div>
-                        </div>
+                        {(() => {
+                            const isSiteLive =
+                                String(activeWebsite?.status || '').toLowerCase() === 'published' ||
+                                Boolean(activeWebsite?.publishedUrl) ||
+                                domains.some((d: any) => String(d?.status || '').toUpperCase() === 'ACTIVE');
+                            return (
+                                <div className={cn(cardClass, 'flex gap-2.5 p-3')}>
+                                    <div className={cn(
+                                        'flex h-8 w-8 shrink-0 items-center justify-center rounded-full',
+                                        isSiteLive ? 'bg-emerald-500/20' : 'bg-white/10'
+                                    )}>
+                                        <CheckCircle2 className={cn('w-4 h-4', isSiteLive ? 'text-emerald-400' : 'text-white/70')} />
+                                    </div>
+                                    <div className="space-y-1">
+                                        <p className="text-xs font-bold text-white">
+                                            {isSiteLive ? 'SSL certificate active' : 'SSL will be issued on publish'}
+                                        </p>
+                                        <p className="text-xs font-medium leading-relaxed text-white/70">
+                                            {isSiteLive
+                                                ? 'Your live site is protected with automatic TLS/SSL encryption.'
+                                                : 'TLS/SSL encryption is provisioned automatically when you publish your website.'}
+                                        </p>
+                                    </div>
+                                </div>
+                            );
+                        })()}
                     </div>
                 </div>
             </div>

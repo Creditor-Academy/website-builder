@@ -44,10 +44,10 @@ export function navbarBrand(navbar: unknown): string {
     const record = navbar as { brand?: unknown; logo?: unknown };
     if (typeof record.logo === 'object' && record.logo && 'text' in record.logo) {
         const text = (record.logo as { text?: unknown }).text;
-        if (typeof text === 'string' && text.trim()) return text;
+        if (typeof text === 'string' && text.trim() && text.trim() !== '[object Object]') return text;
     }
-    if (typeof record.brand === 'string' && record.brand.trim()) return record.brand;
-    if (typeof record.logo === 'string' && record.logo.trim()) return record.logo;
+    if (typeof record.brand === 'string' && record.brand.trim() && record.brand.trim() !== '[object Object]') return record.brand;
+    if (typeof record.logo === 'string' && record.logo.trim() && record.logo.trim() !== '[object Object]') return record.logo;
     return '';
 }
 
@@ -86,7 +86,20 @@ function MiniNavbar({ navbar, globalStyles }: { navbar: any; globalStyles: Recor
     const bg = navStyles.backgroundColor || String(globalStyles.primaryColor || '#0f172a');
     const color = navStyles.textColor || '#ffffff';
     const brand = navbarBrand(navbar);
-    const links: string[] = (navbar.links || []).map((l: any) => l.label || l.text || String(l));
+    const links: string[] = (Array.isArray(navbar.links) ? navbar.links : [])
+        .map((l: any) => {
+            if (typeof l === 'string') return l.trim() === '[object Object]' ? '' : l;
+            if (l && typeof l === 'object') {
+                const candidate =
+                    (typeof l.label === 'string' && l.label) ||
+                    (typeof l.text === 'string' && l.text) ||
+                    (typeof l.name === 'string' && l.name) ||
+                    '';
+                return candidate.trim() === '[object Object]' ? '' : candidate;
+            }
+            return '';
+        })
+        .filter(Boolean);
 
     return (
         <div style={{

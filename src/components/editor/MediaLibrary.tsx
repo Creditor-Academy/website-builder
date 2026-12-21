@@ -8,8 +8,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import useBuilderStore from '@/store/useBuilderStore';
 import { useToast } from '@/hooks/use-toast';
+import { uploadSuccessToast } from '@/lib/uploadFeedback';
 import { DuplicateAssetDialog } from '@/components/ui/DuplicateAssetDialog';
 import { getAssetUploadSizeError } from '@/lib/assetUpload';
+import { SkeletonImage } from '@/components/ui/SkeletonImage';
 
 interface MediaLibraryProps {
     open: boolean;
@@ -94,7 +96,8 @@ export function MediaLibrary({ open, onOpenChange, onSelect }: MediaLibraryProps
     const doUpload = async (file: File) => {
         if (!activeWebsiteId) return;
         try {
-            await uploadAsset(file, { websiteId: activeWebsiteId });
+            const uploaded = await uploadAsset(file, { websiteId: activeWebsiteId });
+            toast(uploadSuccessToast(file, uploaded));
         } catch (error: any) {
             toast({
                 variant: "destructive",
@@ -202,7 +205,7 @@ export function MediaLibrary({ open, onOpenChange, onSelect }: MediaLibraryProps
                                                     onClick={() => handleSelect(item.id)}
                                                 >
                                                     {item.type === 'image' ? (
-                                                        <img src={item.url} alt={item.name} loading="lazy" className="w-full h-full object-cover" />
+                                                        <SkeletonImage src={item.url} alt={item.name} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                                                     ) : (
                                                         <div className="w-full h-full bg-slate-900 flex items-center justify-center">
                                                             <Video className="w-8 h-8 text-white/50" />
@@ -251,7 +254,7 @@ export function MediaLibrary({ open, onOpenChange, onSelect }: MediaLibraryProps
                                                     className={`group relative aspect-square rounded-lg border-2 overflow-hidden cursor-pointer transition-all ${isSelected ? 'border-primary shadow-md' : 'border-transparent hover:border-slate-200'}`}
                                                     onClick={() => handleSelect(item.id)}
                                                 >
-                                                    <img src={item.url} alt={item.name} loading="lazy" className="w-full h-full object-cover" />
+                                                    <SkeletonImage src={item.url} alt={item.name} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                                                     {isGlobal && (
                                                         <div className="absolute top-1.5 left-1.5 flex items-center gap-0.5 bg-amber-400/90 text-amber-900 text-[8px] font-bold px-1.5 py-0.5 rounded-full backdrop-blur-sm">
                                                             <Globe className="w-2.5 h-2.5" />

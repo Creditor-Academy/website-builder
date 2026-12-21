@@ -1,6 +1,6 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useMemo, useState, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { Search, Image as ImageIcon, Video, Monitor, Link as LinkIcon, Plus, Globe, X, Trash2, Save, Loader2 } from 'lucide-react';
+import { Search, Image as ImageIcon, Video, Monitor, Link as LinkIcon, Plus, Globe, X, Trash2, Save, Loader2, Eye, Check } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -10,40 +10,78 @@ import { Label } from "@/components/ui/label";
 import useBuilderStore from '@/store/useBuilderStore';
 import type { Asset } from '@/store/useBuilderStore';
 import { useToast } from '@/hooks/use-toast';
+import { uploadPercent, uploadProgressLabel, uploadSuccessToast } from '@/lib/uploadFeedback';
 import { DuplicateAssetDialog } from '@/components/ui/DuplicateAssetDialog';
 import { isAdminGlobalAsset, isAssetVisibleToUsers, canDeleteAsset } from '@/lib/assetVisibility';
 import { PexelsStockBrowser } from '@/components/dashboard/PexelsStockSection';
 import { cn } from '@/lib/utils';
 import { getAssetUploadSizeError } from '@/lib/assetUpload';
+import { findNode } from '@/builder/tree';
+import { normalizePageSections } from '@/builder/adapter';
+import { assetFitsElement, replacedSourceContent, writeAssetDrag } from '@/builder/assetDrop';
+import type { CanvasElement } from '@/builder/types';
 
 // ── Shared card used in every tab grid ─────────────────────────────────────
 interface AssetCardProps {
     item: Asset;
     copiedId: string | null;
     activeWebsiteId: string | null;
+    canApplyDirect: boolean;
     onCopy: (id: string, url: string) => void;
     onDelete: (id: string) => void;
     onPreview: (item: Asset) => void;
+    onApply: (item: Asset) => void;
 }
 
-function AssetCard({ item, copiedId, onCopy, onDelete, onPreview }: AssetCardProps) {
+function AssetCard({ item, copiedId, canApplyDirect, onCopy, onDelete, onPreview, onApply }: AssetCardProps) {
     const isGlobal = isAdminGlobalAsset(item);
     const canDelete = canDeleteAsset(item);
+    const [imgLoaded, setImgLoaded] = useState(false);
+
     return (
         <div
             role="button"
             tabIndex={0}
-            onClick={() => onPreview(item)}
+            draggable={item.type === 'image' || item.type === 'video'}
+            onDragStart={(e) => {
+                // WS-008: drop on an image (or video) element on the canvas to replace its source.
+                writeAssetDrag(e.dataTransfer, {
+                    id: item.id,
+                    name: item.name,
+                    url: item.url,
+                    type: item.type === 'video' ? 'video' : 'image',
+                });
+                e.dataTransfer.effectAllowed = 'copy';
+            }}
+            onClick={() => (canApplyDirect ? onApply(item) : onPreview(item))}
             onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
-                    onPreview(item);
+                    if (canApplyDirect) {
+                        onApply(item);
+                    } else {
+                        onPreview(item);
+                    }
                 }
             }}
-            className="group relative aspect-square rounded-xl overflow-hidden bg-slate-50 hover:shadow-lg transition-all duration-300 cursor-pointer"
+            title={canApplyDirect ? `Replace the selected element with ${item.name}, or drag it onto an image` : `Preview ${item.name}, or drag it onto an image on the canvas`}
+            className="group relative aspect-square rounded-xl overflow-hidden bg-slate-100 hover:shadow-lg transition-all duration-300 cursor-pointer"
         >
             {item.type === 'image' ? (
-                <img src={item.url} alt={item.name} loading="lazy" className="w-full h-full object-cover" />
+                <>
+                    {!imgLoaded && (
+                        <div className="absolute inset-0 animate-pulse bg-slate-200" aria-hidden="true" />
+                    )}
+                    <img
+                        src={item.url}
+                        alt={item.name}
+                        draggable={false}
+                        loading="lazy"
+                        onLoad={() => setImgLoaded(true)}
+                        onError={() => setImgLoaded(true)}
+                        className={cn('w-full h-full object-cover transition-opacity duration-300', imgLoaded ? 'opacity-100' : 'opacity-0')}
+                    />
+                </>
             ) : (
                 <div className="w-full h-full bg-slate-900 flex items-center justify-center">
                     <Video className="w-6 h-6 text-white/50" />
@@ -51,40 +89,68 @@ function AssetCard({ item, copiedId, onCopy, onDelete, onPreview }: AssetCardPro
             )}
 
             {isGlobal && (
-                <div className="absolute top-1.5 left-1.5 flex items-center gap-0.5 bg-amber-400/90 text-amber-900 text-[8px] font-bold px-1.5 py-0.5 rounded-full backdrop-blur-sm">
+                <div className="absolute top-1.5 left-1.5 flex items-center gap-0.5 bg-amber-400/90 text-amber-900 text-xs font-bold px-1.5 py-0.5 rounded-full backdrop-blur-sm">
                     <Globe className="w-2.5 h-2.5" />
                     Global
                 </div>
             )}
 
-            {canDelete && (
+            <div className="absolute top-1.5 right-1.5 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                 <button
                     type="button"
-                    aria-label="Delete asset"
-                    className="absolute top-1.5 right-1.5 w-6 h-6 rounded-md bg-white text-red-500 items-center justify-center hidden group-hover:flex shadow-sm"
+                    aria-label="Preview asset"
+                    className="w-6 h-6 rounded-md bg-white text-slate-700 flex items-center justify-center shadow-sm hover:bg-slate-50"
                     onClick={(e) => {
                         e.stopPropagation();
-                        onDelete(item.id);
+                        onPreview(item);
                     }}
                 >
-                    <Trash2 className="w-3 h-3" />
+                    <Eye className="w-3 h-3" />
                 </button>
-            )}
-
-            <div className="absolute inset-x-0 bottom-0 p-2 pointer-events-none">
-                <p className="text-[9px] text-white truncate font-medium drop-shadow-sm group-hover:opacity-0">{item.name}</p>
+                {canDelete && (
+                    <button
+                        type="button"
+                        aria-label="Delete asset"
+                        className="w-6 h-6 rounded-md bg-white text-red-500 flex items-center justify-center shadow-sm hover:bg-red-50"
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            onDelete(item.id);
+                        }}
+                    >
+                        <Trash2 className="w-3 h-3" />
+                    </button>
+                )}
             </div>
 
-            <div className="absolute inset-x-0 bottom-0 p-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
+            <div className="absolute inset-x-0 bottom-0 p-2 pointer-events-none">
+                <p className="text-xs text-white truncate font-medium drop-shadow-sm group-hover:opacity-0">{item.name}</p>
+            </div>
+
+            <div className="absolute inset-x-0 bottom-0 p-1.5 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1">
+                {canApplyDirect && (
+                    <Button
+                        size="sm"
+                        className="h-7 text-xs flex-1 font-medium bg-emerald-600 hover:bg-emerald-700 text-white px-2"
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            onApply(item);
+                        }}
+                    >
+                        Apply
+                    </Button>
+                )}
                 <Button
                     size="sm"
-                    className="h-7 text-[10px] w-full font-medium bg-[#0F172A] hover:bg-[#0F172A] text-white"
+                    className={cn(
+                        'h-7 text-xs font-medium bg-[#0F172A] hover:bg-[#0F172A] text-white px-2',
+                        canApplyDirect ? 'shrink-0' : 'w-full'
+                    )}
                     onClick={(e) => {
                         e.stopPropagation();
                         onCopy(item.id, item.url);
                     }}
                 >
-                    {copiedId === item.id ? 'Copied!' : 'Copy Link'}
+                    {copiedId === item.id ? 'Copied!' : canApplyDirect ? 'Copy' : 'Copy Link'}
                 </Button>
             </div>
         </div>
@@ -92,13 +158,27 @@ function AssetCard({ item, copiedId, onCopy, onDelete, onPreview }: AssetCardPro
 }
 
 export function AssetLibraryPanel() {
-    const { activeWebsiteId, deleteAsset, fetchAssets, getScopedAssets, uploadAsset, importAssetFromUrl, importStockAsset } = useBuilderStore();
+    const {
+        activeWebsiteId,
+        deleteAsset,
+        fetchAssets,
+        getScopedAssets,
+        uploadAsset,
+        importAssetFromUrl,
+        importStockAsset,
+        editor,
+        getActivePage,
+        updateCanvasNode,
+        addCanvasElement,
+    } = useBuilderStore();
     const { toast } = useToast();
     const [search, setSearch] = useState('');
     const [libraryTab, setLibraryTab] = useState('all');
     const [pexelsOpen, setPexelsOpen] = useState(false);
     const [pexelsQuery, setPexelsQuery] = useState('');
     const [importingStockId, setImportingStockId] = useState<string | null>(null);
+    const [isUploading, setIsUploading] = useState(false);
+    const [uploadProgress, setUploadProgress] = useState<{ name: string; percent: number | null } | null>(null);
     const [isUrlDialogOpen, setIsUrlDialogOpen] = useState(false);
     const [urlInput, setUrlInput] = useState('');
     const [urlName, setUrlName] = useState('');
@@ -108,6 +188,47 @@ export function AssetLibraryPanel() {
     const [dupFile, setDupFile] = useState<File | null>(null);
     const [dupConflictName, setDupConflictName] = useState('');
     const [previewAsset, setPreviewAsset] = useState<Asset | null>(null);
+
+    const activePage = getActivePage();
+    const selectedElement = useMemo(() => {
+        if (!activePage || !editor.selectedNodeId) return null;
+        const found = findNode(normalizePageSections(activePage.sections, activePage.id), editor.selectedNodeId);
+        if (found?.kind === 'element') {
+            return found.node as CanvasElement;
+        }
+        return null;
+    }, [activePage, editor.selectedNodeId]);
+
+    const canApplyAssetToSelection = (item: Asset) => {
+        if (!selectedElement) return false;
+        return assetFitsElement(item.type, selectedElement.type);
+    };
+
+    const handleApplyAsset = (item: Asset) => {
+        if (selectedElement && canApplyAssetToSelection(item)) {
+            updateCanvasNode(selectedElement.id, {
+                content: replacedSourceContent(selectedElement.content, item),
+            });
+            toast({
+                title: item.type === 'video' ? 'Video applied' : 'Image applied',
+                description: `Updated "${selectedElement.name}" with ${item.name}.`,
+            });
+            return;
+        }
+
+        const insertedId = addCanvasElement(item.type === 'video' ? 'video' : 'image');
+        if (insertedId) {
+            updateCanvasNode(insertedId, {
+                content: item.type === 'video'
+                    ? { src: item.url, autoplay: false, controls: true, loop: false, muted: false }
+                    : { src: item.url, alt: '' },
+            });
+            toast({
+                title: item.type === 'video' ? 'Video added to canvas' : 'Image added to canvas',
+                description: `Inserted ${item.name} onto the active page.`,
+            });
+        }
+    };
 
     useEffect(() => {
         if (!activeWebsiteId) {
@@ -172,14 +293,22 @@ export function AssetLibraryPanel() {
 
     const doUpload = async (file: File) => {
         if (!activeWebsiteId) return;
+        setIsUploading(true);
+        setUploadProgress({ name: file.name, percent: 0 });
         try {
-            await uploadAsset(file, { websiteId: activeWebsiteId });
+            const uploaded = await uploadAsset(file, { websiteId: activeWebsiteId }, {
+                onProgress: (loaded, total) => setUploadProgress({ name: file.name, percent: uploadPercent(loaded, total) }),
+            });
+            toast(uploadSuccessToast(file, uploaded));
         } catch (error: any) {
             toast({
                 variant: "destructive",
                 title: "Upload Failed",
                 description: error.response?.data?.message || error.response?.data?.error || "Failed to upload asset.",
             });
+        } finally {
+            setIsUploading(false);
+            setUploadProgress(null);
         }
     };
 
@@ -276,18 +405,28 @@ export function AssetLibraryPanel() {
             <div className="p-4 flex items-center justify-between bg-slate-50/50">
                 <div>
                     <h2 className="text-sm font-bold text-slate-900 tracking-tight">Asset Library</h2>
-                    <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-0.5">This website + global assets</p>
+                    <p className="text-xs text-slate-500 font-bold uppercase tracking-widest mt-0.5">Website + global · Auto-WebP</p>
                 </div>
                 <div className="flex items-center gap-2">
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                            <Button size="icon" variant="ghost" className="h-8 w-8 rounded-lg hover:bg-white border border-transparent hover:border-slate-200 shadow-sm transition-all">
-                                <Plus className="w-4 h-4 text-primary" />
+                            <Button
+                                size="icon"
+                                variant="ghost"
+                                disabled={isUploading}
+                                aria-label="Upload asset"
+                                className="h-8 w-8 rounded-lg hover:bg-white border border-transparent hover:border-slate-200 shadow-sm transition-all"
+                            >
+                                {isUploading ? <Loader2 className="w-4 h-4 animate-spin text-primary" /> : <Plus className="w-4 h-4 text-primary" />}
                             </Button>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="w-48">
+                        <DropdownMenuContent align="end" className="w-52">
                             <DropdownMenuItem className="cursor-pointer gap-2" onSelect={() => fileInputRef.current?.click()}>
-                                <Monitor className="w-4 h-4" /> From Disk
+                                <Monitor className="w-4 h-4" />
+                                <div className="flex flex-col">
+                                    <span>From Disk</span>
+                                    <span className="text-xs text-slate-500">Images auto-optimize to WebP</span>
+                                </div>
                             </DropdownMenuItem>
                             <DropdownMenuItem className="cursor-pointer gap-2" onSelect={() => setIsUrlDialogOpen(true)}>
                                 <LinkIcon className="w-4 h-4" /> From URL
@@ -314,6 +453,19 @@ export function AssetLibraryPanel() {
                         onChange={(e) => setSearch(e.target.value)}
                     />
                 </div>
+                {isUploading && (
+                    <div className="mt-2 flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700" role="status" aria-live="polite">
+                        <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-[#0F172A]" />
+                        <div className="min-w-0 flex-1">
+                            <span className="block truncate">{uploadProgressLabel(uploadProgress?.name || 'asset', uploadProgress?.percent ?? null)}</span>
+                            {uploadProgress?.percent !== null && uploadProgress?.percent !== undefined && (
+                                <div className="mt-1 h-1 w-full overflow-hidden rounded-full bg-slate-200" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={uploadProgress.percent}>
+                                    <div className="h-full bg-[#0F172A] transition-[width]" style={{ width: `${uploadProgress.percent}%` }} />
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                )}
             </div>
 
             <Tabs
@@ -323,15 +475,15 @@ export function AssetLibraryPanel() {
             >
                 <div className="flex items-center gap-4 bg-white px-3">
                     <TabsList className="h-10 min-w-0 justify-start gap-4 overflow-x-auto bg-transparent [scrollbar-width:none]">
-                        <TabsTrigger value="all" className="text-[11px] font-bold data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:text-[#0F172A] data-[state=active]:border-b-2 data-[state=active]:border-[#0F172A] rounded-none px-0">All</TabsTrigger>
-                        <TabsTrigger value="images" className="text-[11px] font-bold data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:text-[#0F172A] data-[state=active]:border-b-2 data-[state=active]:border-[#0F172A] rounded-none px-0">Images</TabsTrigger>
-                        <TabsTrigger value="videos" className="text-[11px] font-bold data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:text-[#0F172A] data-[state=active]:border-b-2 data-[state=active]:border-[#0F172A] rounded-none px-0">Videos</TabsTrigger>
+                        <TabsTrigger value="all" className="text-xs font-bold data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:text-[#0F172A] data-[state=active]:border-b-2 data-[state=active]:border-[#0F172A] rounded-none px-0">All</TabsTrigger>
+                        <TabsTrigger value="images" className="text-xs font-bold data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:text-[#0F172A] data-[state=active]:border-b-2 data-[state=active]:border-[#0F172A] rounded-none px-0">Images</TabsTrigger>
+                        <TabsTrigger value="videos" className="text-xs font-bold data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:text-[#0F172A] data-[state=active]:border-b-2 data-[state=active]:border-[#0F172A] rounded-none px-0">Videos</TabsTrigger>
                     </TabsList>
                     <button
                         type="button"
                         onClick={() => setPexelsOpen(true)}
                         className={cn(
-                            'mb-px h-10 shrink-0 border-b-2 px-0 text-[11px] font-bold transition-colors',
+                            'mb-px h-10 shrink-0 border-b-2 px-0 text-xs font-bold transition-colors',
                             pexelsOpen
                                 ? 'border-[#0F172A] text-[#0F172A]'
                                 : 'border-transparent text-muted-foreground hover:text-[#0F172A]'
@@ -349,7 +501,7 @@ export function AssetLibraryPanel() {
                                     <div className="w-12 h-12 rounded-2xl bg-slate-50 flex items-center justify-center">
                                         <ImageIcon className="w-6 h-6 opacity-20" />
                                     </div>
-                                    <p className="text-[11px] font-medium italic">No assets found</p>
+                                    <p className="text-xs font-medium italic">No assets found</p>
                                 </div>
                             ) : (
                                 <div className="grid grid-cols-2 gap-3">
@@ -359,9 +511,11 @@ export function AssetLibraryPanel() {
                                             item={item}
                                             copiedId={copiedId}
                                             activeWebsiteId={activeWebsiteId}
+                                            canApplyDirect={canApplyAssetToSelection(item)}
                                             onCopy={handleCopy}
                                             onDelete={handleDeleteLibraryAsset}
                                             onPreview={setPreviewAsset}
+                                            onApply={handleApplyAsset}
                                         />
                                     ))}
                                 </div>
@@ -373,7 +527,7 @@ export function AssetLibraryPanel() {
                                     <div className="w-12 h-12 rounded-2xl bg-slate-50 flex items-center justify-center">
                                         <ImageIcon className="w-6 h-6 opacity-20" />
                                     </div>
-                                    <p className="text-[11px] font-medium italic">No images found</p>
+                                    <p className="text-xs font-medium italic">No images found</p>
                                 </div>
                             ) : (
                                 <div className="grid grid-cols-2 gap-3">
@@ -383,9 +537,11 @@ export function AssetLibraryPanel() {
                                             item={item}
                                             copiedId={copiedId}
                                             activeWebsiteId={activeWebsiteId}
+                                            canApplyDirect={canApplyAssetToSelection(item)}
                                             onCopy={handleCopy}
                                             onDelete={handleDeleteLibraryAsset}
                                             onPreview={setPreviewAsset}
+                                            onApply={handleApplyAsset}
                                         />
                                     ))}
                                 </div>
@@ -398,7 +554,7 @@ export function AssetLibraryPanel() {
                                     <div className="w-12 h-12 rounded-2xl bg-slate-50 flex items-center justify-center">
                                         <Video className="w-6 h-6 opacity-20" />
                                     </div>
-                                    <p className="text-[11px] font-medium italic">No videos found</p>
+                                    <p className="text-xs font-medium italic">No videos found</p>
                                 </div>
                             ) : (
                                 <div className="grid grid-cols-2 gap-3">
@@ -408,9 +564,11 @@ export function AssetLibraryPanel() {
                                             item={item}
                                             copiedId={copiedId}
                                             activeWebsiteId={activeWebsiteId}
+                                            canApplyDirect={canApplyAssetToSelection(item)}
                                             onCopy={handleCopy}
                                             onDelete={handleDeleteLibraryAsset}
                                             onPreview={setPreviewAsset}
+                                            onApply={handleApplyAsset}
                                         />
                                     ))}
                                 </div>
@@ -534,24 +692,38 @@ export function AssetLibraryPanel() {
                         <p className="max-w-full truncate px-4 text-center text-xs font-medium text-white/80">
                             {previewAsset.name}
                         </p>
-                        <button
-                            type="button"
-                            disabled={Boolean(importingStockId)}
-                            onClick={(event) => {
-                                event.stopPropagation();
-                                void handleSaveToPersonal({
-                                    name: previewAsset.name,
-                                    url: previewAsset.url,
-                                    media: previewAsset.type === 'video' ? 'video' : 'image',
-                                });
-                            }}
-                            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-full bg-white px-4 text-xs font-semibold text-[#0F172A] hover:bg-slate-100 disabled:opacity-60"
-                        >
-                            {importingStockId === previewAsset.url
-                                ? <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                                : <Save className="h-3.5 w-3.5" />}
-                            Save
-                        </button>
+                        <div className="flex items-center gap-2">
+                            <button
+                                type="button"
+                                onClick={(event) => {
+                                    event.stopPropagation();
+                                    handleApplyAsset(previewAsset);
+                                    setPreviewAsset(null);
+                                }}
+                                className="inline-flex h-9 items-center justify-center gap-1.5 rounded-full bg-emerald-600 px-4 text-xs font-semibold text-white hover:bg-emerald-700"
+                            >
+                                <Check className="h-3.5 w-3.5" />
+                                {canApplyAssetToSelection(previewAsset) ? 'Use on selected' : 'Use on canvas'}
+                            </button>
+                            <button
+                                type="button"
+                                disabled={Boolean(importingStockId)}
+                                onClick={(event) => {
+                                    event.stopPropagation();
+                                    void handleSaveToPersonal({
+                                        name: previewAsset.name,
+                                        url: previewAsset.url,
+                                        media: previewAsset.type === 'video' ? 'video' : 'image',
+                                    });
+                                }}
+                                className="inline-flex h-9 items-center justify-center gap-1.5 rounded-full bg-white px-4 text-xs font-semibold text-[#0F172A] hover:bg-slate-100 disabled:opacity-60"
+                            >
+                                {importingStockId === previewAsset.url
+                                    ? <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                    : <Save className="h-3.5 w-3.5" />}
+                                Save
+                            </button>
+                        </div>
                     </div>
                 </div>,
                 document.body

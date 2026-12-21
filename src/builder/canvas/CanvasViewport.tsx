@@ -4,6 +4,8 @@ import { cn } from '@/lib/utils';
 import { DEVICE_WIDTHS } from '@/builder/types';
 import { CANVAS_HEIGHT_HANDLE, MIN_CANVAS_HEIGHT } from '@/builder/freeMove';
 import { useCanvasEngine } from './CanvasEngineContext';
+import { requestOverlayMeasure } from './useOverlayBox';
+import { useAssetDrop } from './useAssetDrop';
 
 const CANVAS_GUTTER = 32;
 
@@ -15,6 +17,7 @@ export function CanvasViewport({ children }: { children: ReactNode }) {
   const zoomAnchorRef = useRef<{ canvasX: number; canvasY: number; clientX: number; clientY: number } | null>(null);
   const gestureStartZoomRef = useRef(100);
   const [contentHeight, setContentHeight] = useState(800);
+  const assetDrop = useAssetDrop(previewMode);
 
   const fittedKeyRef = useRef<string | null>(null);
 
@@ -22,7 +25,8 @@ export function CanvasViewport({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (viewportRef.current && pageId) viewportRef.current.scrollTo({ top: 0 });
-  }, [pageId, viewportRef]);
+    requestOverlayMeasure();
+  }, [pageId, device, viewportRef]);
 
   useEffect(() => {
     if (previewMode || !selectedId) return;
@@ -73,6 +77,7 @@ export function CanvasViewport({ children }: { children: ReactNode }) {
     const syncSize = () => {
       const height = Math.max(node.offsetHeight, parseFloat(node.style.minHeight || '') || 0, MIN_CANVAS_HEIGHT) + CANVAS_HEIGHT_HANDLE;
       setContentHeight((current) => (Math.abs(current - height) < 0.5 ? current : height));
+      requestOverlayMeasure();
     };
     const observer = new ResizeObserver(syncSize);
     observer.observe(node);
@@ -175,6 +180,9 @@ export function CanvasViewport({ children }: { children: ReactNode }) {
       id="tour-canvas"
       data-device={device}
       className={cn('relative z-0 isolate h-full w-full overflow-auto bg-[hsl(var(--builder-panel))]', previewMode && 'is-preview')}
+      onDragOver={assetDrop.onDragOver}
+      onDragLeave={assetDrop.onDragLeave}
+      onDrop={assetDrop.onDrop}
       onClick={() => {
         if (previewMode) return;
         if (clickSuppressRef.current) {

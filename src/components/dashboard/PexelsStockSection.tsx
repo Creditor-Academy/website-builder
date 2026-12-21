@@ -158,20 +158,49 @@ type StockPreview =
 function VideoThumb({ video, className }: { video: PexelsVideo; className?: string }) {
   const sources = useMemo(() => videoThumbnails(video), [video]);
   const [index, setIndex] = useState(0);
+  const [loaded, setLoaded] = useState(false);
   const src = sources[Math.min(index, Math.max(0, sources.length - 1))];
   if (!src) {
     return <div className={cn('h-full w-full bg-slate-800', className)} />;
   }
   return (
-    <img
-      src={src}
-      alt={videoName(video)}
-      loading="lazy"
-      decoding="async"
-      referrerPolicy="no-referrer"
-      className={className}
-      onError={() => setIndex((current) => (current < sources.length - 1 ? current + 1 : current))}
-    />
+    <>
+      {!loaded && <div className="absolute inset-0 animate-pulse bg-slate-200" aria-hidden="true" />}
+      <img
+        src={src}
+        alt={videoName(video)}
+        loading="lazy"
+        decoding="async"
+        referrerPolicy="no-referrer"
+        className={cn(className, 'transition-opacity duration-300', loaded ? 'opacity-100' : 'opacity-0')}
+        onLoad={() => setLoaded(true)}
+        onError={() => {
+          if (index < sources.length - 1) {
+            setIndex((current) => current + 1);
+          } else {
+            setLoaded(true);
+          }
+        }}
+      />
+    </>
+  );
+}
+
+function StockPhotoThumb({ src, alt, className }: { src: string; alt: string; className?: string }) {
+  const [loaded, setLoaded] = useState(false);
+  return (
+    <>
+      {!loaded && <div className="absolute inset-0 animate-pulse bg-slate-200" aria-hidden="true" />}
+      <img
+        src={src}
+        alt={alt}
+        loading="lazy"
+        decoding="async"
+        onLoad={() => setLoaded(true)}
+        onError={() => setLoaded(true)}
+        className={cn(className, 'transition-opacity duration-300', loaded ? 'opacity-100' : 'opacity-0')}
+      />
+    </>
   );
 }
 
@@ -625,11 +654,9 @@ export function PexelsStockSection({
                       )}
                       style={{ aspectRatio: cardAspect(photo, isPanel) }}
                     >
-                      <img
+                      <StockPhotoThumb
                         src={photoSrc(photo)}
                         alt={photo.alt || photoName(photo)}
-                        loading="lazy"
-                        decoding="async"
                         className={cn('h-full w-full', portrait ? 'object-cover object-center' : 'object-cover')}
                       />
                       <span className="absolute left-2.5 bottom-2.5 rounded-md bg-black/45 px-1.5 py-0.5 text-[10px] font-medium text-white">

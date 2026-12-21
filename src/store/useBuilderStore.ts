@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { isGuidedTourDone } from '@/lib/guidedTour';
 import { v4 as uuidv4 } from 'uuid';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import {
@@ -12,6 +13,7 @@ import {
     getRestaurantPage,
     getBlogPage,
     ensureNavLinkedPages,
+    fixPlaceholderLinksInPages,
     normalizeInternalSlug,
 } from '@/lib/defaultPageData';
 import { builderWebsiteToTemplatePayload, templateToBuilderWebsite } from '@/lib/templateBuilder';
@@ -75,13 +77,16 @@ import {
     toWebsiteSavePayload,
 } from '@/builder/websiteDocument';
 import { toast } from '@/hooks/use-toast';
+import { describeRequestError } from '@/lib/networkErrors';
 
 export { USE_WEBSITE_API };
 
 let _saveTimer: ReturnType<typeof setTimeout> | null = null;
 const _inFlightSaves = new Map<string, Promise<void>>();
 const _queuedSavePromises = new Map<string, Promise<void>>();
+const duplicateWebsiteInFlight = new Map<string, Promise<void>>();
 let _lastHistoryGroup: string | null = null;
+
 const SAVE_DEBOUNCE_MS = 800;
 const MAX_HISTORY = 50;
 
@@ -113,7 +118,18 @@ const TEMPLATE_MAP: Record<string, () => any> = {
 
 function createLocalWebsite(id: string, name = 'Untitled website', template = 'blank'): Website {
     const templateFn = TEMPLATE_MAP[template] || TEMPLATE_MAP.blank;
-    const homePage: Page = { ...templateFn(), schemaVersion: SCHEMA_VERSION };
+    const rawHome = templateFn();
+    const homePage: Page = {
+        ...rawHome,
+        meta: {
+            ...(rawHome.meta || {}),
+            title: rawHome.meta?.title === 'Home' ? name : (rawHome.meta?.title || name),
+            description: rawHome.meta?.description?.trim()
+                ? rawHome.meta.description
+                : `${name} — Built with Athena Web Studio`,
+        },
+        schemaVersion: SCHEMA_VERSION,
+    };
     return {
         id,
         name,
@@ -328,6 +344,8 @@ export interface BuilderStore {
     setWebsites: (websites: Website[]) => void;
     startTemplateEditing: (template: any) => void;
     stopTemplateEditing: () => void;
+    /** WS-004: last dashboard load failure (null when the last load worked). */
+    websitesLoadError: string | null;
     fetchWebsites: (institutionId?: string, isAdmin?: boolean) => Promise<void>;
     fetchAssets: (scope?: AssetScope) => Promise<void>;
     createWebsite: (name: string, template?: string, institutionId?: string) => Promise<string>;
@@ -345,6 +363,7 @@ export interface BuilderStore {
     saveActiveWebsite: () => Promise<void>;
     flushSaveActiveWebsite: () => Promise<void>;
     ensureWebsiteNavPages: () => void;
+    fixWebsitePlaceholderLinks: () => void;
     updatePageSEO: (pageId: string, seoUpdates: Partial<PageMeta>) => void;
     updateWebsitePages: (newPages: Page[], options?: { recordHistory?: boolean; historyGroup?: string }) => void;
     addSection: (section: any, index?: number) => void;
@@ -356,7 +375,7 @@ export interface BuilderStore {
     deleteComponent: (sectionId: string, componentId: string) => void;
     moveComponent: (fromSectionId: string, toSectionId: string, componentId: string, position?: { x: number; y: number }) => void;
     addAsset: (asset: Omit<Asset, 'id' | 'date'>) => void;
-    uploadAsset: (file: File, scope?: AssetScope) => Promise<Asset>;
+    uploadAsset: (file: File, scope?: AssetScope, options?: { onProgress?: (loaded: number, total: number | null) => void }) => Promise<Asset>;
     importAssetFromUrl: (name: string, url: string, scope?: AssetScope) => Promise<Asset>;
     importStockAsset: (item: { name: string; url: string; media?: 'image' | 'video'; provider?: string; providerId?: string | number }, scope?: AssetScope) => Promise<Asset>;
     deleteAsset: (id: string, scope?: AssetScope) => Promise<void>;
@@ -418,6 +437,7 @@ const useBuilderStore = create<BuilderStore>()(
             historyIndex: -1,
             templateEditor: null,
             clipboard: null,
+            websitesLoadError: null,
 
             resetWorkspace: () => {
                 _lastHistoryGroup = null;
@@ -432,6 +452,7 @@ const useBuilderStore = create<BuilderStore>()(
                     historyIndex: -1,
                     templateEditor: null,
                     clipboard: null,
+                    websitesLoadError: null,
                 });
             },
 
@@ -578,9 +599,14 @@ const useBuilderStore = create<BuilderStore>()(
                         ...deletedWebsites,
                     ];
 
-                    set({ websites: merged });
+                    set({ websites: merged, websitesLoadError: null });
                 } catch (error) {
                     console.error("Failed to fetch websites from backend:", error);
+                    set({
+                        websitesLoadError:
+                            describeRequestError(error, 'load your websites') ??
+                            "Couldn't load your websites. Please retry.",
+                    });
                 }
             },
 
@@ -595,11 +621,9 @@ const useBuilderStore = create<BuilderStore>()(
                         historyIndex: 0,
                         editor: {
                             ...state.editor,
-                            tour: {
-                                isActive: true,
-                                step: 0,
-                                isFinished: false,
-                            }
+                            tour: isGuidedTourDone()
+                                ? { isActive: false, step: 0, isFinished: true }
+                                : { isActive: true, step: 0, isFinished: false }
                         }
                     }));
                     return newWebsite.id;
@@ -607,7 +631,18 @@ const useBuilderStore = create<BuilderStore>()(
 
                 const isLocalTemplate = Boolean(TEMPLATE_MAP[template]);
                 const templateFn = TEMPLATE_MAP[template] || TEMPLATE_MAP.blank;
-                const homePage = { ...templateFn(), schemaVersion: SCHEMA_VERSION };
+                const rawHome = templateFn();
+                const homePage = {
+                    ...rawHome,
+                    meta: {
+                        ...(rawHome.meta || {}),
+                        title: rawHome.meta?.title === 'Home' ? name : (rawHome.meta?.title || name),
+                        description: rawHome.meta?.description?.trim()
+                            ? rawHome.meta.description
+                            : `${name} — Built with Athena Web Studio`,
+                    },
+                    schemaVersion: SCHEMA_VERSION,
+                };
                 const initialContent = toWebsiteContent({
                     pages: [homePage],
                     activePageId: homePage.id,
@@ -648,11 +683,9 @@ const useBuilderStore = create<BuilderStore>()(
                         historyIndex: 0,
                         editor: {
                             ...state.editor,
-                            tour: {
-                                isActive: true,
-                                step: 0,
-                                isFinished: false,
-                            }
+                            tour: isGuidedTourDone()
+                                ? { isActive: false, step: 0, isFinished: true }
+                                : { isActive: true, step: 0, isFinished: false }
                         }
                     }));
                     return w.id;
@@ -749,7 +782,17 @@ const useBuilderStore = create<BuilderStore>()(
                         }));
                     } catch (error) {
                         console.error("Auto-save failed:", error);
+                        const wasAlreadyFailing = get().editor.saveStatus === 'error';
                         set((current) => ({ editor: { ...current.editor, saveStatus: 'error' } }));
+                        const networkMessage = describeRequestError(error, 'save your latest changes');
+                        if (networkMessage && !wasAlreadyFailing) {
+                            // WS-004: never fail silently; the toolbar keeps a Retry save button.
+                            toast({
+                                title: 'Changes not saved',
+                                description: `${networkMessage} Your edits stay in this tab until they save.`,
+                                variant: 'destructive',
+                            });
+                        }
                         if (isRevisionConflict(error)) {
                             toast({
                                 title: 'Changed elsewhere',
@@ -796,6 +839,13 @@ const useBuilderStore = create<BuilderStore>()(
                 if (nextPages.length !== website.pages.length) {
                     get().updateWebsitePages(nextPages);
                 }
+            },
+
+            fixWebsitePlaceholderLinks: () => {
+                const website = get().getActiveWebsite();
+                if (!website) return;
+                const nextPages = fixPlaceholderLinksInPages(website.pages);
+                get().updateWebsitePages(nextPages);
             },
 
             selectWebsite: async (id) => {
@@ -874,7 +924,12 @@ const useBuilderStore = create<BuilderStore>()(
             },
 
             duplicateWebsite: async (id: string) => {
-                if (USE_WEBSITE_API) {
+                if (!USE_WEBSITE_API) return;
+                // WS-QA-18 (WS-028): one duplicate request per website at a time, so a repeated
+                // call (double click, two buttons) creates exactly one "(Copy)".
+                const pending = duplicateWebsiteInFlight.get(id);
+                if (pending) return pending;
+                const run = (async () => {
                     try {
                         const { default: websiteApi } = await import('../api/website');
                         await websiteApi.duplicateWebsite(id);
@@ -882,8 +937,12 @@ const useBuilderStore = create<BuilderStore>()(
                     } catch (error) {
                         console.error("Failed to duplicate website:", error);
                         throw error;
+                    } finally {
+                        duplicateWebsiteInFlight.delete(id);
                     }
-                }
+                })();
+                duplicateWebsiteInFlight.set(id, run);
+                return run;
             },
 
             restoreWebsite: async (id: string) => {
@@ -1293,13 +1352,13 @@ const useBuilderStore = create<BuilderStore>()(
                 ]
             })),
 
-            uploadAsset: async (file, scope = {}) => {
+            uploadAsset: async (file, scope = {}, options = {}) => {
                 try {
                     const sizeError = getAssetUploadSizeError(file);
                     if (sizeError) throw new Error(sizeError);
 
                     const { default: assetApi } = await import('../api/assets');
-                    const response = await assetApi.uploadAsset(file, scope);
+                    const response = await assetApi.uploadAsset(file, scope, options?.onProgress);
                     const asset = attachCurrentOwner(normalizeAsset(response.data.asset, scope));
 
                     if (scope.websiteId) {

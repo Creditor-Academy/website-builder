@@ -17,6 +17,8 @@ import {
   renderHead,
   renderRssFeed,
   renderSitemap,
+  sitemapPages,
+  SITEMAP_EXCLUDED_PATHS,
   resolveSeo,
 } from "./metadata";
 
@@ -82,10 +84,15 @@ describe("route SEO metadata", () => {
 
   it("lists indexable public URLs in the sitemap with canonical locations", () => {
     const xml = renderSitemap();
-    for (const page of indexablePages()) {
+    for (const page of sitemapPages()) {
       expect(xml).toContain(`<loc>https://webstudio.lmsathena.com`);
     }
-    expect(xml).toContain("/about");
+    expect(xml).toContain("/pricing");
+    // Template layout pages stay live but are not submitted until they have real content.
+    for (const path of SITEMAP_EXCLUDED_PATHS) {
+      expect(xml).not.toContain(`webstudio.lmsathena.com${path}/`);
+      expect(resolveSeo(path).page.robots).toBe("index, follow");
+    }
     expect(xml).toContain("/pricing");
     expect(xml).not.toContain("/login");
     expect(resolveSeo("/about").page.robots).toBe("index, follow");
@@ -98,7 +105,7 @@ describe("canonical URLs, links and social image", () => {
   it("uses one trailing-slash URL per indexable page in the sitemap", () => {
     const xml = renderSitemap();
     const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]!);
-    expect(locs.length).toBe(indexablePages().length);
+    expect(locs.length).toBe(sitemapPages().length);
     for (const loc of locs) {
       expect(loc.startsWith("https://webstudio.lmsathena.com/")).toBe(true);
       expect(loc.endsWith("/")).toBe(true);

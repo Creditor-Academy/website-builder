@@ -31,7 +31,11 @@ export const createDefaultHeroSection = (variant = 'split') => ({
     subheadline: 'Drag, drop, and design your dream website with our intuitive builder. No coding required.',
     ctaText: 'Get Started Free',
     ctaSecondaryText: 'Watch Demo',
-    imageUrl: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800&q=80',
+    primaryRouteType: 'anchor',
+    primaryRouteUrl: '#features-section',
+    secondaryRouteType: 'anchor',
+    secondaryRouteUrl: '#call-to-action',
+    imageUrl: 'https://webstudio.lmsathena.com/defaults/cover.png',
     videoUrl: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
   },
   components: [],
@@ -77,9 +81,9 @@ export const createDefaultServicesSection = () => ({
     headline: 'Our Services',
     subheadline: 'Comprehensive solutions for your digital presence',
     services: [
-      { id: uuidv4(), imageUrl: 'https://images.unsplash.com/photo-1551434678-e076c223a692?w=600&q=80', title: 'Web Design', description: 'Beautiful, custom designs that capture your brand identity and engage your audience.', link: '#' },
-      { id: uuidv4(), imageUrl: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&q=80', title: 'Development', description: 'Robust, scalable web applications built with modern technologies.', link: '#' },
-      { id: uuidv4(), imageUrl: 'https://images.unsplash.com/photo-1553484771-371a605b060b?w=600&q=80', title: 'SEO Optimization', description: 'Improve your search rankings and drive organic traffic to your website.', link: '#' },
+      { id: uuidv4(), imageUrl: 'https://webstudio.lmsathena.com/defaults/cover.png', title: 'Web Design', description: 'Beautiful, custom designs that capture your brand identity and engage your audience.', link: '#features-section' },
+      { id: uuidv4(), imageUrl: 'https://webstudio.lmsathena.com/defaults/cover.png', title: 'Development', description: 'Robust, scalable web applications built with modern technologies.', link: '#features-section' },
+      { id: uuidv4(), imageUrl: 'https://webstudio.lmsathena.com/defaults/cover.png', title: 'SEO Optimization', description: 'Improve your search rankings and drive organic traffic to your website.', link: '#features-section' },
     ],
   },
   components: [],
@@ -121,9 +125,9 @@ export const createDefaultTestimonialsSection = () => ({
     headline: 'What Our Clients Say',
     subheadline: 'Trusted by thousands of happy customers worldwide',
     testimonials: [
-      { id: uuidv4(), quote: 'This builder transformed how we create websites. Incredibly intuitive and powerful!', name: 'Sarah Johnson', role: 'CEO, TechStart', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&q=80', rating: 5 },
-      { id: uuidv4(), quote: 'The best investment we made for our design workflow. Highly recommended!', name: 'Michael Chen', role: 'Design Lead, Creative Co', avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&q=80', rating: 5 },
-      { id: uuidv4(), quote: 'Finally a tool that lets me build professional sites without writing code.', name: 'Emily Davis', role: 'Freelancer', avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&q=80', rating: 5 },
+      { id: uuidv4(), quote: 'This builder transformed how we create websites. Incredibly intuitive and powerful!', name: 'Sarah Johnson', role: 'CEO, TechStart', avatar: 'https://webstudio.lmsathena.com/defaults/cover.png', rating: 5 },
+      { id: uuidv4(), quote: 'The best investment we made for our design workflow. Highly recommended!', name: 'Michael Chen', role: 'Design Lead, Creative Co', avatar: 'https://webstudio.lmsathena.com/defaults/cover.png', rating: 5 },
+      { id: uuidv4(), quote: 'Finally a tool that lets me build professional sites without writing code.', name: 'Emily Davis', role: 'Freelancer', avatar: 'https://webstudio.lmsathena.com/defaults/cover.png', rating: 5 },
     ],
   },
   components: [],
@@ -194,12 +198,12 @@ export const createDefaultGallerySection = () => ({
     headline: 'Our Portfolio',
     subheadline: 'A showcase of our finest work',
     images: [
-      { id: uuidv4(), url: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&q=80', title: 'Web App Dashboard', category: 'Web Design' },
-      { id: uuidv4(), url: 'https://images.unsplash.com/photo-1551434678-e076c223a692?w=600&q=80', title: 'Team Collaboration', category: 'Branding' },
-      { id: uuidv4(), url: 'https://images.unsplash.com/photo-1553484771-371a605b060b?w=600&q=80', title: 'Marketing Campaign', category: 'Marketing' },
-      { id: uuidv4(), url: 'https://images.unsplash.com/photo-1499951360447-b19be8fe80f5?w=600&q=80', title: 'E-commerce Store', category: 'Web Design' },
+      { id: uuidv4(), url: 'https://webstudio.lmsathena.com/defaults/cover.png', title: 'Web App Dashboard', category: 'Web Design' },
+      { id: uuidv4(), url: 'https://webstudio.lmsathena.com/defaults/cover.png', title: 'Team Collaboration', category: 'Branding' },
+      { id: uuidv4(), url: 'https://webstudio.lmsathena.com/defaults/cover.png', title: 'Marketing Campaign', category: 'Marketing' },
+      { id: uuidv4(), url: 'https://webstudio.lmsathena.com/defaults/cover.png', title: 'E-commerce Store', category: 'Web Design' },
       { id: uuidv4(), url: '/assets/monitor.webp', title: 'Mobile App', category: 'UI/UX' },
-      { id: uuidv4(), url: 'https://images.unsplash.com/photo-1559136555-9303baea8ebd?w=600&q=80', title: 'Brand Identity', category: 'Branding' },
+      { id: uuidv4(), url: 'https://webstudio.lmsathena.com/defaults/cover.png', title: 'Brand Identity', category: 'Branding' },
     ],
   },
   components: [],
@@ -219,8 +223,8 @@ export const createDefaultBlogListSection = () => ({
     headline: 'Latest Posts',
     subheadline: 'Read our latest insights',
     posts: [
-      { id: uuidv4(), imageUrl: 'https://images.unsplash.com/photo-1542744173-8e7e53415bb0?w=800&q=80', title: 'How we built our product', excerpt: 'An inside look at our design decisions and architecture.', author: 'Team', date: 'Jan 1, 2024' },
-      { id: uuidv4(), imageUrl: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=800&q=80', title: 'Design trends 2024', excerpt: 'What\'s shaping design this year and beyond.', author: 'Design', date: 'Feb 15, 2024' },
+      { id: uuidv4(), imageUrl: 'https://webstudio.lmsathena.com/defaults/cover.png', title: 'How we built our product', excerpt: 'An inside look at our design decisions and architecture.', author: 'Team', date: 'Jan 1, 2024' },
+      { id: uuidv4(), imageUrl: 'https://webstudio.lmsathena.com/defaults/cover.png', title: 'Design trends 2024', excerpt: 'What\'s shaping design this year and beyond.', author: 'Design', date: 'Feb 15, 2024' },
     ],
   },
   components: [],
@@ -266,10 +270,10 @@ export const createDefaultTeamSection = () => ({
     headline: 'Meet Our Team',
     subheadline: 'The talented people behind our success',
     members: [
-      { id: uuidv4(), name: 'Alex Thompson', role: 'CEO & Founder', avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&q=80', social: [{ platform: 'linkedin', url: '#' }, { platform: 'twitter', url: '#' }] },
-      { id: uuidv4(), name: 'Sarah Miller', role: 'Lead Designer', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400&q=80', social: [{ platform: 'linkedin', url: '#' }, { platform: 'twitter', url: '#' }] },
-      { id: uuidv4(), name: 'James Wilson', role: 'Tech Lead', avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400&q=80', social: [{ platform: 'linkedin', url: '#' }, { platform: 'github', url: '#' }] },
-      { id: uuidv4(), name: 'Emma Davis', role: 'Product Manager', avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=400&q=80', social: [{ platform: 'linkedin', url: '#' }, { platform: 'twitter', url: '#' }] },
+      { id: uuidv4(), name: 'Alex Thompson', role: 'CEO & Founder', avatar: 'https://webstudio.lmsathena.com/defaults/cover.png', social: [{ platform: 'linkedin', url: '#' }, { platform: 'twitter', url: '#' }] },
+      { id: uuidv4(), name: 'Sarah Miller', role: 'Lead Designer', avatar: 'https://webstudio.lmsathena.com/defaults/cover.png', social: [{ platform: 'linkedin', url: '#' }, { platform: 'twitter', url: '#' }] },
+      { id: uuidv4(), name: 'James Wilson', role: 'Tech Lead', avatar: 'https://webstudio.lmsathena.com/defaults/cover.png', social: [{ platform: 'linkedin', url: '#' }, { platform: 'github', url: '#' }] },
+      { id: uuidv4(), name: 'Emma Davis', role: 'Product Manager', avatar: 'https://webstudio.lmsathena.com/defaults/cover.png', social: [{ platform: 'linkedin', url: '#' }, { platform: 'twitter', url: '#' }] },
     ],
   },
   components: [],
@@ -343,7 +347,7 @@ export const createDefaultAboutSection = (variant = 'split') => ({
     badge: 'About Us',
     headline: 'We Build Digital Experiences That Matter',
     description: 'Founded with a vision to revolutionize how people create and manage their digital presence, we have grown from a small startup to a trusted platform serving thousands of creators worldwide. Our mission is to make professional website creation accessible to everyone.',
-    imageUrl: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=800&q=80',
+    imageUrl: 'https://webstudio.lmsathena.com/defaults/cover.png',
     imageAlt: 'Our team working together',
     imagePosition: 'right',
     storyTitle: 'Our Story',
@@ -387,7 +391,7 @@ export const createDefaultMasonryGallerySection = () => ({
   visible: true,
   locked: false,
   styles: { backgroundColor: '#ffffff', padding: '80px 0' },
-  content: { images: [{ id: uuidv4(), url: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800&q=80', title: 'Masonry 1' }] },
+  content: { images: [{ id: uuidv4(), url: 'https://webstudio.lmsathena.com/defaults/cover.png', title: 'Masonry 1' }] },
   components: [],
 });
 
@@ -1100,6 +1104,148 @@ export const createPageForSlug = (
   };
 };
 
+export const countPlaceholderLinks = (
+  pages: Array<{
+    navbar?: { links?: Array<{ href?: string }> } | null;
+    footer?: {
+      links?: Array<{ href?: string; url?: string }>;
+      columns?: Array<{ links?: Array<{ href?: string; url?: string }> }>;
+    } | null;
+    sections?: Array<{
+      content?: Record<string, any>;
+      children?: Array<{ children?: Array<{ type?: string; content?: Record<string, any> }> }>;
+    }>;
+  }> = []
+): number => {
+  if (!Array.isArray(pages)) return 0;
+  let count = 0;
+  const isHashOnly = (val: unknown) => typeof val === 'string' && val.trim() === '#';
+  for (const page of pages) {
+    for (const l of page.navbar?.links || []) {
+      if (isHashOnly(l?.href)) count += 1;
+    }
+    for (const l of page.footer?.links || []) {
+      if (isHashOnly(l?.href ?? l?.url)) count += 1;
+    }
+    for (const col of page.footer?.columns || []) {
+      for (const l of col?.links || []) {
+        if (isHashOnly(l?.href ?? l?.url)) count += 1;
+      }
+    }
+    for (const sec of page.sections || []) {
+      if (isHashOnly(sec?.content?.primaryRouteUrl)) count += 1;
+      if (isHashOnly(sec?.content?.secondaryRouteUrl)) count += 1;
+      for (const container of sec?.children || []) {
+        for (const el of container?.children || []) {
+          if (el?.type === 'button' && isHashOnly(el?.content?.href ?? el?.content?.url)) {
+            count += 1;
+          }
+        }
+      }
+    }
+  }
+  return count;
+};
+
+export const fixPlaceholderLinksInPages = <
+  T extends {
+    navbar?: { links?: Array<{ label?: string; text?: string; href?: string }> } | null;
+    footer?: {
+      links?: Array<{ label?: string; text?: string; href?: string; url?: string }>;
+      columns?: Array<{ links?: Array<{ label?: string; text?: string; href?: string; url?: string }> }>;
+    } | null;
+    sections?: Array<{
+      content?: Record<string, any>;
+      children?: Array<{ children?: Array<{ type?: string; content?: Record<string, any> }> }>;
+    }>;
+  }
+>(pages: T[]): T[] => {
+  if (!Array.isArray(pages) || pages.length === 0) return pages;
+  const isHashOnly = (val: unknown) => typeof val === 'string' && val.trim() === '#';
+  const existingSlugs = new Set(
+    pages.map((p: any) => normalizeInternalSlug(p?.slug)).filter((s): s is string => Boolean(s))
+  );
+
+  const resolveByLabel = (label?: unknown, fallback = '#main-content'): string => {
+    const clean = String(label || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    if (clean === 'home') return '/';
+    if (clean === 'top' || clean === 'back-to-top') return '#top';
+    if (clean && existingSlugs.has(`/${clean}`)) return `/${clean}`;
+    if (clean && ['about', 'services', 'pricing', 'contact', 'features', 'start'].includes(clean)) {
+      return `/${clean}`;
+    }
+    return fallback;
+  };
+
+  return pages.map((page) => {
+    let nextPage: any = page;
+
+    if (page.navbar?.links?.some((l) => isHashOnly(l?.href))) {
+      nextPage = {
+        ...nextPage,
+        navbar: {
+          ...page.navbar,
+          links: page.navbar.links.map((l) =>
+            isHashOnly(l?.href) ? { ...l, href: resolveByLabel(l?.label ?? l?.text, '/') } : l
+          ),
+        },
+      };
+    }
+
+    if (page.footer) {
+      const fixFooterLink = (l: any) => {
+        if (!isHashOnly(l?.href ?? l?.url)) return l;
+        const nextHref = resolveByLabel(l?.label ?? l?.text, '#site-footer');
+        return { ...l, ...(l?.url !== undefined ? { url: nextHref } : {}), href: nextHref };
+      };
+      nextPage = {
+        ...nextPage,
+        footer: {
+          ...page.footer,
+          ...(Array.isArray(page.footer.links) ? { links: page.footer.links.map(fixFooterLink) } : {}),
+          ...(Array.isArray(page.footer.columns)
+            ? {
+                columns: page.footer.columns.map((col) => ({
+                  ...col,
+                  links: Array.isArray(col?.links) ? col.links.map(fixFooterLink) : col?.links,
+                })),
+              }
+            : {}),
+        },
+      };
+    }
+
+    if (Array.isArray(page.sections)) {
+      nextPage = {
+        ...nextPage,
+        sections: page.sections.map((sec) => {
+          const content = sec?.content || {};
+          const nextContent = {
+            ...content,
+            ...(isHashOnly(content.primaryRouteUrl) ? { primaryRouteUrl: '#features-section' } : {}),
+            ...(isHashOnly(content.secondaryRouteUrl) ? { secondaryRouteUrl: '#call-to-action' } : {}),
+          };
+          const nextChildren = Array.isArray(sec?.children)
+            ? sec.children.map((c: any) => ({
+                ...c,
+                children: Array.isArray(c?.children)
+                  ? c.children.map((el: any) =>
+                      el?.type === 'button' && isHashOnly(el?.content?.href ?? el?.content?.url)
+                        ? { ...el, content: { ...el.content, href: '#contact' } }
+                        : el
+                    )
+                  : c?.children,
+              }))
+            : sec?.children;
+          return { ...sec, content: nextContent, ...(nextChildren ? { children: nextChildren } : {}) };
+        }),
+      };
+    }
+
+    return nextPage as T;
+  });
+};
+
 export const getMissingNavLinkedSlugs = (
   pages: Array<{ slug: string; navbar?: { links?: Array<{ href?: string }> } | null }>
 ): string[] => {
@@ -1193,7 +1339,7 @@ export const createDefaultImageTextLeftSection = () => ({
   variant: 'image-text-left',
   visible: true,
   content: {
-    imageUrl: 'https://images.unsplash.com/photo-1556761175-b413da4baf72?w=800',
+    imageUrl: 'https://webstudio.lmsathena.com/defaults/cover.png',
     imageAlt: 'Sample image',
     heading: 'Beautiful Design',
     text: 'This layout features an image on the left side with text content on the right. Perfect for showcasing products, services, or any content that benefits from visual support.',
@@ -1211,7 +1357,7 @@ export const createDefaultImageTextRightSection = () => ({
   variant: 'image-text-right',
   visible: true,
   content: {
-    imageUrl: 'https://images.unsplash.com/photo-1556761175-b413da4baf72?w=800',
+    imageUrl: 'https://webstudio.lmsathena.com/defaults/cover.png',
     imageAlt: 'Sample image',
     heading: 'Flexible Layout',
     text: 'This layout places text on the left side with an image on the right. Great for creating visual interest while maintaining readability and professional appearance.',

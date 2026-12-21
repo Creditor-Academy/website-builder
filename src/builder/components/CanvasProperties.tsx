@@ -11,11 +11,14 @@ import { NavbarSettings } from '@/components/editor/NavbarSettings';
 import { FooterSettings } from '@/components/editor/FooterSettings';
 import { PropertiesPanel } from '@/components/editor/PropertiesPanel';
 import useBuilderStore from '@/store/useBuilderStore';
-import { findNode } from '@/builder/tree';
+import { findNode, getFreePosition, isFreePositioned } from '@/builder/tree';
 import { normalizePageSections } from '@/builder/adapter';
 import { resolveStyles } from '@/builder/styles';
-import type { CanvasContainer, CanvasElement, CanvasSection, CanvasStyles, DeviceId, FormField } from '@/builder/types';
+import { estimatedElementHeight, isLayoutSurface } from '@/builder/freeMove';
+import { snapNonOverlappingBox } from '@/builder/canvas/guides';
+import { DEVICE_WIDTHS, type CanvasContainer, type CanvasElement, type CanvasSection, type CanvasStyles, type DeviceId, type FormField } from '@/builder/types';
 import { isIconUrl, downloadPdfFromUrl } from '@/builder/components/CanvasPrimitives';
+import { ALT_TEXT_PROMPT, altTextStatus, cleanAltText } from '@/builder/altText';
 
 const EMPTY_PAGES: { id: string; name?: string; slug?: string }[] = [];
 
@@ -32,7 +35,7 @@ function freeAxis(position: unknown, key: 'x' | 'y', fallback: string | undefine
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="space-y-1.5">
-      <Label className="text-[11px] font-semibold text-[#0F172A]">{label}</Label>
+      <Label className="text-xs font-semibold text-[#0F172A]">{label}</Label>
       {children}
     </div>
   );
@@ -97,7 +100,7 @@ function HttpsSeoUrlField({
           }
         }}
       />
-      {error && <p className="text-[11px] text-rose-600">{error}</p>}
+      {error && <p className="text-xs text-rose-600">{error}</p>}
     </Field>
   );
 }
@@ -120,6 +123,139 @@ function StyleInput({
       className="h-8 text-xs"
       onChange={(event) => onChange({ [styleKey]: event.target.value })}
     />
+  );
+}
+
+function PositionGroup({
+  node,
+  location,
+  device,
+  styles,
+}: {
+  node: CanvasSection | CanvasContainer | CanvasElement;
+  location: { kind: string; container?: CanvasContainer | null };
+  device: DeviceId;
+  styles: CanvasStyles;
+}) {
+  const currentX = freeAxis(node.properties?.freePosition, 'x', styles.left);
+  const currentY = freeAxis(node.properties?.freePosition, 'y', styles.top);
+  const [draftX, setDraftX] = useState(String(currentX));
+  const [draftY, setDraftY] = useState(String(currentY));
+  const [overlapAdjusted, setOverlapAdjusted] = useState(false);
+
+  useEffect(() => {
+    setDraftX(String(currentX));
+    setDraftY(String(currentY));
+  }, [node.id, currentX, currentY]);
+
+  const commitPosition = (nextXText: string, nextYText: string) => {
+    const parsedX = Number(nextXText);
+    const parsedY = Number(nextYText);
+    const rawX = Number.isFinite(parsedX) ? Math.max(0, Math.round(parsedX)) : currentX;
+    const rawY = Number.isFinite(parsedY) ? Math.max(0, Math.round(parsedY)) : currentY;
+
+    let finalX = rawX;
+    let finalY = rawY;
+    let adjusted = false;
+
+    if (location.kind === 'element' && location.container) {
+      const container = location.container;
+      const isSurface = isLayoutSurface(container) || String(container.styles?.width || '') === '100%';
+      const parsedCW = parseFloat(String(container.styles?.width || ''));
+      const boundsWidth = isSurface || !Number.isFinite(parsedCW) || parsedCW <= 0
+        ? (DEVICE_WIDTHS[device] || 1200)
+        : parsedCW;
+
+      const pos = getFreePosition(node);
+      const movingW = pos.width || styleOffset(styles.width) || 320;
+      const movingH = Math.max(
+        pos.height || 0,
+        styleOffset(styles.height),
+        styleOffset(styles.minHeight),
+        estimatedElementHeight(node as CanvasElement)
+      );
+
+      const siblings = (container.children || [])
+        .filter((sibling) => sibling.id !== node.id && isFreePositioned(sibling))
+        .map((sibling) => {
+          const sp = getFreePosition(sibling);
+          return {
+            id: sibling.id,
+            x: sp.x,
+            y: sp.y,
+            width: sp.width || styleOffset(sibling.styles?.width) || 320,
+            height: Math.max(
+              sp.height || 0,
+              styleOffset(sibling.styles?.height),
+              styleOffset(sibling.styles?.minHeight),
+              estimatedElementHeight(sibling)
+            ),
+          };
+        });
+
+      const snapped = snapNonOverlappingBox(
+        { id: node.id, x: rawX, y: rawY, width: movingW, height: movingH },
+        siblings,
+        { id: container.id, x: 0, y: 0, width: boundsWidth, height: 10000 },
+        { gap: 12, grid: 1 }
+      );
+      finalX = Math.round(snapped.x);
+      finalY = Math.round(snapped.y);
+      adjusted = finalX !== rawX || finalY !== rawY;
+    }
+
+    setOverlapAdjusted(adjusted);
+    setDraftX(String(finalX));
+    setDraftY(String(finalY));
+    useBuilderStore.getState().updateFreePosition(node.id, { x: finalX, y: finalY });
+  };
+
+  return (
+    <Group title="Position">
+      <div className="grid grid-cols-2 gap-2">
+        <Field label="X">
+          <Input
+            type="number"
+            aria-label="Position X"
+            value={draftX}
+            disabled={node.locked}
+            onChange={(event) => {
+              setDraftX(event.target.value);
+              setOverlapAdjusted(false);
+            }}
+            onBlur={() => commitPosition(draftX, draftY)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') {
+                commitPosition(draftX, draftY);
+              }
+            }}
+          />
+        </Field>
+        <Field label="Y">
+          <Input
+            type="number"
+            aria-label="Position Y"
+            value={draftY}
+            disabled={node.locked}
+            onChange={(event) => {
+              setDraftY(event.target.value);
+              setOverlapAdjusted(false);
+            }}
+            onBlur={() => commitPosition(draftX, draftY)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') {
+                commitPosition(draftX, draftY);
+              }
+            }}
+          />
+        </Field>
+      </div>
+      {overlapAdjusted && (
+        <p className="mt-1.5 text-xs text-amber-700" role="status">
+          Adjusted position to avoid overlapping another element.
+        </p>
+      )}
+    </Group>
   );
 }
 
@@ -195,7 +331,7 @@ export function CanvasProperties() {
             type="button"
             title="Remove footer"
             aria-label="Remove footer"
-            className="rounded-md p-1.5 text-[#0F172A]/50 hover:bg-rose-50 hover:text-rose-600"
+            className="rounded-md p-1.5 text-[#0F172A]/70 hover:bg-rose-50 hover:text-rose-600"
             onClick={() => deleteCanvasNode('footer')}
           >
             <Trash2 className="h-4 w-4" />
@@ -218,7 +354,7 @@ export function CanvasProperties() {
           <Settings2 className="h-4 w-4 text-[#0F172A]" />
           <div>
             <p className="text-sm font-semibold text-[#0F172A]">Page & SEO</p>
-            <p className="text-[11px] text-[#0F172A]/60">{page.name}</p>
+            <p className="text-xs text-[#0F172A]/60">{page.name}</p>
           </div>
         </div>
         <div className="space-y-4 p-4">
@@ -230,12 +366,24 @@ export function CanvasProperties() {
                 onChange={(event) => updatePageSEO(page.id, { title: event.target.value })}
               />
             </Field>
-            <Field label={`Meta description (${descriptionLength}/160)`}>
+            <Field label={`Meta description (${Math.min(descriptionLength, 160)}/160)`}>
               <Textarea
                 value={meta.description || ''}
+                maxLength={160}
                 placeholder="Concise summary for search engines and social shares"
-                onChange={(event) => updatePageSEO(page.id, { description: event.target.value })}
+                onChange={(event) => updatePageSEO(page.id, { description: event.target.value.slice(0, 160) })}
               />
+              {descriptionLength > 160 ? (
+                <p className="mt-1 text-xs text-rose-600">
+                  Meta description exceeds 160 characters and will be truncated in search snippets.
+                </p>
+              ) : descriptionLength >= 150 ? (
+                <p className="mt-1 text-xs text-amber-700">
+                  Approaching the 160-character search snippet limit ({160 - descriptionLength} remaining).
+                </p>
+              ) : (
+                <p className="mt-1 text-xs text-slate-600">Max 160 characters recommended for search snippets.</p>
+              )}
             </Field>
           </Group>
 
@@ -286,8 +434,8 @@ export function CanvasProperties() {
             </Field>
             <div className="flex items-center justify-between gap-2 pt-1">
               <div>
-                <p className="text-[11px] font-medium text-[#0F172A]">Include in sitemap.xml</p>
-                <p className="text-[10px] text-[#0F172A]/60">Expose {slugPath} in generated sitemap</p>
+                <p className="text-xs font-medium text-[#0F172A]">Include in sitemap.xml</p>
+                <p className="text-xs text-[#0F172A]/60">Expose {slugPath} in generated sitemap</p>
               </div>
               <Switch
                 checked={meta.includeInSitemap !== false}
@@ -331,7 +479,7 @@ export function CanvasProperties() {
       <div className="flex items-start justify-between gap-2 border-b border-[#0F172A] px-4 py-3">
         <div>
           <p className="text-sm font-semibold text-[#0F172A]">{node.name}</p>
-          <p className="text-[11px] uppercase tracking-wide text-[#0F172A]/55">{location.kind}</p>
+          <p className="text-xs uppercase tracking-wide text-[#0F172A]/70">{location.kind}</p>
         </div>
         <div className="flex gap-1">
           <Button
@@ -365,7 +513,7 @@ export function CanvasProperties() {
           )}
           {location.kind === 'container' && (
             <div className="space-y-1.5 pt-1">
-              <div className="text-[11px] font-semibold text-slate-600">Add inside column / container</div>
+              <div className="text-xs font-semibold text-slate-600">Add inside column / container</div>
               <div className="grid grid-cols-2 gap-1.5">
                 <Button type="button" variant="outline" className="h-7 text-xs" disabled={node.locked} onClick={() => addCanvasElement('text', 'text')}>
                   <Plus className="mr-1 h-3 w-3" /> Heading
@@ -522,7 +670,7 @@ export function CanvasProperties() {
                             type="button"
                             disabled={node.locked}
                             onClick={() => applySplit(ratio.val)}
-                            className={`h-7 rounded border text-[11px] font-medium transition-colors ${
+                            className={`h-7 rounded border text-xs font-medium transition-colors ${
                               active ? 'border-[#0F172A] bg-[#0F172A] text-white' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
                             }`}
                           >
@@ -541,7 +689,7 @@ export function CanvasProperties() {
                           type="button"
                           disabled={node.locked}
                           onClick={() => applySplit(currentFraction, gapPx)}
-                          className={`h-7 rounded border text-[11px] font-medium transition-colors ${
+                          className={`h-7 rounded border text-xs font-medium transition-colors ${
                             Math.abs(currentGap - gapPx) <= 4
                               ? 'border-[#0F172A] bg-[#0F172A] text-white'
                               : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
@@ -574,21 +722,21 @@ export function CanvasProperties() {
                           <button
                             type="button"
                             onClick={() => useBuilderStore.getState().selectNode(col.id, 'container')}
-                            className="flex items-center gap-1 text-[11px] font-semibold text-slate-800 hover:text-sky-600"
+                            className="flex items-center gap-1 text-xs font-semibold text-slate-800 hover:text-sky-600"
                           >
                             <Columns className="h-3 w-3" />
                             <span>{col.name || label}</span>
                           </button>
-                          <span className="text-[10px] text-slate-400">{col.children?.length || 0} items</span>
+                          <span className="text-xs text-slate-500">{col.children?.length || 0} items</span>
                         </div>
                         <div className="grid grid-cols-3 gap-1">
-                          <Button type="button" variant="outline" className="h-6 bg-white px-1.5 text-[10px]" disabled={node.locked} onClick={() => addToColumn(col.id, 'text', 'paragraph')}>
+                          <Button type="button" variant="outline" className="h-6 bg-white px-1.5 text-xs" disabled={node.locked} onClick={() => addToColumn(col.id, 'text', 'paragraph')}>
                             + Text
                           </Button>
-                          <Button type="button" variant="outline" className="h-6 bg-white px-1.5 text-[10px]" disabled={node.locked} onClick={() => addToColumn(col.id, 'image', 'image')}>
+                          <Button type="button" variant="outline" className="h-6 bg-white px-1.5 text-xs" disabled={node.locked} onClick={() => addToColumn(col.id, 'image', 'image')}>
                             + Image
                           </Button>
-                          <Button type="button" variant="outline" className="h-6 bg-white px-1.5 text-[10px]" disabled={node.locked} onClick={() => addToColumn(col.id, 'button', 'button')}>
+                          <Button type="button" variant="outline" className="h-6 bg-white px-1.5 text-xs" disabled={node.locked} onClick={() => addToColumn(col.id, 'button', 'button')}>
                             + Button
                           </Button>
                         </div>
@@ -814,7 +962,31 @@ export function CanvasProperties() {
               <Input value={String(element.content.src || '')} onChange={(event) => patchContent({ src: event.target.value })} />
             </Field>
             <Field label="Alt text">
-              <Input value={String(element.content.alt || '')} disabled={node.locked} onChange={(event) => patchContent({ alt: event.target.value })} />
+              <Input
+                value={element.content.decorative === true ? '' : cleanAltText(element.content.alt)}
+                placeholder={element.content.decorative === true ? 'Decorative image, no description needed' : 'Describe what this image shows'}
+                aria-describedby="image-alt-help"
+                disabled={node.locked || element.content.decorative === true}
+                onChange={(event) => patchContent({ alt: event.target.value })}
+              />
+              <label className="mt-2 flex items-center gap-2 text-xs text-slate-700">
+                <Switch
+                  checked={element.content.decorative === true}
+                  disabled={node.locked}
+                  aria-label="Decorative image"
+                  onCheckedChange={(checked) => patchContent(checked ? { decorative: true, alt: '' } : { decorative: false })}
+                />
+                Decorative image (screen readers skip it)
+              </label>
+              {altTextStatus(element.content) === 'missing' ? (
+                <p id="image-alt-help" role="status" className="mt-1 text-xs leading-snug text-amber-700">
+                  {ALT_TEXT_PROMPT}
+                </p>
+              ) : (
+                <p id="image-alt-help" className="mt-1 text-xs leading-snug text-slate-600">
+                  Read by screen readers and shown if the image fails to load.
+                </p>
+              )}
             </Field>
             <Field label="Object fit">
               <Select value={String(styles.objectFit || 'cover')} onValueChange={(value) => patchStyle({ objectFit: value })} disabled={node.locked}>
@@ -891,7 +1063,7 @@ export function CanvasProperties() {
                 disabled={node.locked}
                 onChange={(event) => patchContent({ url: event.target.value })}
               />
-              <p className="text-[10px] text-slate-400">Supports public SVG, PNG, WebP or data URLs</p>
+              <p className="text-xs text-slate-500">Supports public SVG, PNG, WebP or data URLs</p>
             </Field>
 
             <Field label="Lucide Icon Name">
@@ -910,7 +1082,7 @@ export function CanvasProperties() {
                   <button
                     key={preset}
                     type="button"
-                    className="rounded border border-slate-200 bg-white px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-50 transition-colors"
+                    className="rounded border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors"
                     onClick={() => patchContent({ icon: preset, url: '' })}
                   >
                     {preset}
@@ -935,7 +1107,7 @@ export function CanvasProperties() {
                   }}
                   className="h-8 text-xs"
                 />
-                <span className="text-xs text-slate-400">px</span>
+                <span className="text-xs text-slate-500">px</span>
               </div>
             </Field>
 
@@ -986,7 +1158,7 @@ export function CanvasProperties() {
                 disabled={node.locked}
                 onChange={(event) => patchContent({ url: event.target.value })}
               />
-              <p className="text-[10px] text-slate-400">Direct link to a hosted PDF file or data URL</p>
+              <p className="text-xs text-slate-500">Direct link to a hosted PDF file or data URL</p>
             </Field>
 
             <Field label="Description">
@@ -1050,8 +1222,8 @@ export function CanvasProperties() {
                   }}
                 />
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] text-[#0F172A]/60">{field.type}</span>
-                  <label className="flex items-center gap-2 text-[11px] text-[#0F172A]">
+                  <span className="text-xs text-[#0F172A]/60">{field.type}</span>
+                  <label className="flex items-center gap-2 text-xs text-[#0F172A]">
                     Required
                     <Switch
                       checked={Boolean(field.required)}
@@ -1082,7 +1254,7 @@ export function CanvasProperties() {
               <Textarea
                 value={((element.content.images as Array<{ src?: string } | string>) || []).map((image) => (typeof image === 'string' ? image : image.src || '')).join('\n')}
                 disabled={node.locked}
-                onChange={(event) => patchContent({ images: event.target.value.split('\n').filter(Boolean).map((src) => ({ src, alt: 'Gallery image' })) })}
+                onChange={(event) => patchContent({ images: event.target.value.split('\n').filter(Boolean).map((src) => ({ src, alt: '' })) })}
               />
             </Field>
           </Group>
@@ -1105,34 +1277,12 @@ export function CanvasProperties() {
         )}
 
         {(location.kind === 'element' || location.kind === 'container') && (
-          <Group title="Position">
-            <div className="grid grid-cols-2 gap-2">
-              <Field label="X">
-                <Input
-                  type="number"
-                  value={freeAxis(node.properties?.freePosition, 'x', styles.left)}
-                  disabled={node.locked}
-                  onChange={(event) => {
-                    const x = Number(event.target.value) || 0;
-                    const y = freeAxis(node.properties?.freePosition, 'y', styles.top);
-                    useBuilderStore.getState().updateFreePosition(node.id, { x, y });
-                  }}
-                />
-              </Field>
-              <Field label="Y">
-                <Input
-                  type="number"
-                  value={freeAxis(node.properties?.freePosition, 'y', styles.top)}
-                  disabled={node.locked}
-                  onChange={(event) => {
-                    const y = Number(event.target.value) || 0;
-                    const x = freeAxis(node.properties?.freePosition, 'x', styles.left);
-                    useBuilderStore.getState().updateFreePosition(node.id, { x, y });
-                  }}
-                />
-              </Field>
-            </div>
-          </Group>
+          <PositionGroup
+            node={node}
+            location={location}
+            device={device}
+            styles={styles}
+          />
         )}
 
         {location.kind !== 'element' && (
