@@ -518,6 +518,22 @@ describe('QA Bug Sheet regressions', () => {
     }
   });
 
+  it('WS-025 (20 Dec retest): every logo-cloud logo gets the same box, no wider than 160 px, on every device', () => {
+    const logoCloud = createDefaultLogoCloudSection();
+    const canvasSec = explodePrebuiltSection(logoCloud, 'p-1', 0);
+    const images = (canvasSec.children?.[0]?.children || []).filter((el) => el.type === 'image');
+    expect(images.length).toBe(5);
+    const sizes = new Set(images.map((img) => `${img.styles.width}x${img.styles.height}`));
+    expect(sizes.size).toBe(1);
+    for (const img of images) {
+      expect(parseFloat(String(img.styles.width))).toBeLessThanOrEqual(160);
+      expect(img.styles.height).toBe('40px');
+      expect((img.properties?.freePosition as { height?: number })?.height).toBe(40);
+      expect(img.responsiveStyles?.tablet?.height).toBe('40px');
+      expect(parseFloat(String(img.responsiveStyles?.mobile?.width))).toBeLessThanOrEqual(160);
+    }
+  });
+
   it('WS-029: SkeletonImage renders a loading shimmer until image load completes', () => {
     const { container } = render(<SkeletonImage src="https://cdn.example.com/tpl.webp" alt="Orbit" />);
     expect(container.querySelector('.animate-pulse')).toBeInTheDocument();
