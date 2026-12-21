@@ -38,3 +38,19 @@ export function validateCustomHeadCode(value: string): string | null {
   }
   return null;
 }
+
+export const MAX_COOKIE_MESSAGE_LENGTH = 300;
+
+/** Cookie policy link for the published banner: a site path like /privacy or an http(s) URL. */
+export function validateCookiePolicyUrl(value: string): string | null {
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  if (/^\/(?!\/)[^\s<>"']*$/.test(trimmed)) return null;
+  try {
+    const url = new URL(trimmed);
+    if (url.protocol === 'https:' || url.protocol === 'http:') return null;
+  } catch {
+    // fall through
+  }
+  return 'Use a page path like /privacy or a full https:// link.';
+}
