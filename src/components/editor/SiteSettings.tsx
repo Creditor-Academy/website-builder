@@ -13,9 +13,12 @@ import {
     AlertCircle,
     Copy,
     Trash2,
-    RefreshCw
+    RefreshCw,
+    BarChart3,
+    Code2,
 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Button } from '@/components/ui/button';
@@ -23,6 +26,12 @@ import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import websiteApi from '@/api/website';
 import { SITE_HOST } from '@/api/client';
+import {
+    normalizeTrackingId,
+    validateCustomHeadCode,
+    validateGaMeasurementId,
+    validateGtmContainerId,
+} from '@/lib/headAnalytics';
 
 type WebsiteSettingsBody = {
     settings?: {
@@ -41,23 +50,43 @@ type DomainsResponse = {
 type WebsiteSettingsResponse = {
     data?: WebsiteSettingsBody & { data?: WebsiteSettingsBody };
 };
-
 export function SiteSettings() {
     const { state } = useBuilder();
     const { activeWebsite } = state;
     const store = useBuilderStore();
     const { toast } = useToast();
 
+    const readHeadSetting = useCallback(
+        (key: 'gaMeasurementId' | 'gtmContainerId' | 'customHeadCode') => {
+            const fromMeta = activeWebsite?.builderMeta?.[key];
+            const fromSeo = (activeWebsite?.settings as { seo?: Record<string, unknown> } | undefined)?.seo?.[key];
+            const val = fromMeta ?? fromSeo;
+            return typeof val === 'string' ? val : '';
+        },
+        [activeWebsite],
+    );
+
     const [projectName, setProjectName] = useState(activeWebsite?.name || '');
     const [customDomain, setCustomDomain] = useState('');
     const [lazyLoading, setLazyLoading] = useState(true);
     const [assetOptimization, setAssetOptimization] = useState(true);
+    const [gaMeasurementId, setGaMeasurementId] = useState(() => readHeadSetting('gaMeasurementId'));
+    const [gtmContainerId, setGtmContainerId] = useState(() => readHeadSetting('gtmContainerId'));
+    const [customHeadCode, setCustomHeadCode] = useState(() => readHeadSetting('customHeadCode'));
     const [isSaving, setIsSaving] = useState(false);
     const [domains, setDomains] = useState<any[]>([]);
     const [isConnecting, setIsConnecting] = useState(false);
     const [isVerifying, setIsVerifying] = useState<string | null>(null);
     const [formWebhookUrl, setFormWebhookUrl] = useState('');
     const [webhookReady, setWebhookReady] = useState(false);
+
+    useEffect(() => {
+        if (!activeWebsite) return;
+        setProjectName(activeWebsite.name || '');
+        setGaMeasurementId(readHeadSetting('gaMeasurementId'));
+        setGtmContainerId(readHeadSetting('gtmContainerId'));
+        setCustomHeadCode(readHeadSetting('customHeadCode'));
+    }, [activeWebsite, readHeadSetting]);
 
     // Load domains on mount
     useEffect(() => {
@@ -151,22 +180,53 @@ export function SiteSettings() {
         }
     }, [activeWebsite, toast]);
 
+    const gaError = validateGaMeasurementId(gaMeasurementId);
+    const gtmError = validateGtmContainerId(gtmContainerId);
+    const headCodeError = validateCustomHeadCode(customHeadCode);
+
     const handleSave = useCallback(async () => {
         if (!activeWebsite) return;
+        if (gaError || gtmError || headCodeError) {
+            toast({
+                title: 'Invalid tracking or head settings',
+                description: gaError || gtmError || headCodeError || 'Check your inputs.',
+                variant: 'destructive',
+            });
+            return;
+        }
         setIsSaving(true);
         try {
-            if (projectName && projectName !== activeWebsite.name) {
-                await store.updateWebsite(activeWebsite.id, { name: projectName });
-            }
-            if (webhookReady && typeof websiteApi.updateWebsiteSettings === 'function') {
-                const current = await websiteApi.getWebsiteById?.(activeWebsite.id);
+            const cleanGa = normalizeTrackingId(gaMeasurementId);
+            const cleanGtm = normalizeTrackingId(gtmContainerId);
+            const cleanHead = customHeadCode.trim();
+            const nextMeta = {
+                ...(activeWebsite.builderMeta || {}),
+                gaMeasurementId: cleanGa || undefined,
+                gtmContainerId: cleanGtm || undefined,
+                customHeadCode: cleanHead || undefined,
+            };
+
+            await store.updateWebsite(activeWebsite.id, {
+                ...(projectName && projectName !== activeWebsite.name ? { name: projectName } : {}),
+                builderMeta: nextMeta,
+            });
+            if (typeof websiteApi.updateWebsiteSettings === 'function') {
+                const current = await websiteApi.getWebsiteById?.(activeWebsite.id).catch(() => null);
                 const body = current?.data?.data?.settings ? current.data.data : current?.data;
                 const seo = body?.settings?.seo && typeof body.settings.seo === 'object'
                     ? body.settings.seo
                     : {};
-                await websiteApi.updateWebsiteSettings(activeWebsite.id, {
-                    seo: { ...seo, formWebhook: { url: formWebhookUrl.trim() } },
-                });
+                await websiteApi
+                    .updateWebsiteSettings(activeWebsite.id, {
+                        seo: {
+                            ...seo,
+                            ...(webhookReady ? { formWebhook: { url: formWebhookUrl.trim() } } : {}),
+                            gaMeasurementId: cleanGa || null,
+                            gtmContainerId: cleanGtm || null,
+                            customHeadCode: cleanHead || null,
+                        },
+                    })
+                    .catch(() => {});
             }
             toast({ title: 'Settings saved', description: 'Your site settings have been updated.' });
         } catch (err) {
@@ -175,7 +235,20 @@ export function SiteSettings() {
         } finally {
             setIsSaving(false);
         }
-    }, [activeWebsite, projectName, formWebhookUrl, webhookReady, store, toast]);
+    }, [
+        activeWebsite,
+        customHeadCode,
+        formWebhookUrl,
+        gaError,
+        gaMeasurementId,
+        gtmContainerId,
+        gtmError,
+        headCodeError,
+        projectName,
+        store,
+        toast,
+        webhookReady,
+    ]);
 
     if (!activeWebsite) return null;
 
@@ -364,6 +437,78 @@ export function SiteSettings() {
                                     <p className="min-w-0 text-xs text-white/75">Compress images and minify code</p>
                                 </div>
                                 <Switch className={switchClass} checked={assetOptimization} onCheckedChange={setAssetOptimization} />
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Analytics & Custom Head Code */}
+                    <div className="space-y-2.5">
+                        <div className="flex items-center gap-2 px-0.5">
+                            <BarChart3 className="h-3.5 w-3.5 text-slate-400" />
+                            <h3 className={sectionLabelClass}>Analytics &amp; Custom Head Code</h3>
+                        </div>
+
+                        <div className={cn(cardClass, 'space-y-3 p-3')}>
+                            <div className="space-y-1.5">
+                                <Label htmlFor="site-ga-id" className={fieldLabelClass}>
+                                    Google Analytics 4 ID
+                                </Label>
+                                <Input
+                                    id="site-ga-id"
+                                    value={gaMeasurementId}
+                                    onChange={(e) => setGaMeasurementId(e.target.value)}
+                                    placeholder="G-XXXXXXXXXX"
+                                    aria-invalid={Boolean(gaError)}
+                                    className={inputClass}
+                                />
+                                {gaError && (
+                                    <p role="alert" className="text-[11px] text-rose-300">
+                                        {gaError}
+                                    </p>
+                                )}
+                            </div>
+
+                            <div className="space-y-1.5">
+                                <Label htmlFor="site-gtm-id" className={fieldLabelClass}>
+                                    Google Tag Manager ID
+                                </Label>
+                                <Input
+                                    id="site-gtm-id"
+                                    value={gtmContainerId}
+                                    onChange={(e) => setGtmContainerId(e.target.value)}
+                                    placeholder="GTM-XXXXXXX"
+                                    aria-invalid={Boolean(gtmError)}
+                                    className={inputClass}
+                                />
+                                {gtmError && (
+                                    <p role="alert" className="text-[11px] text-rose-300">
+                                        {gtmError}
+                                    </p>
+                                )}
+                            </div>
+
+                            <div className="space-y-1.5">
+                                <Label htmlFor="site-custom-head" className={cn(fieldLabelClass, 'flex items-center gap-1.5')}>
+                                    <Code2 className="h-3.5 w-3.5 text-slate-300" />
+                                    <span>Custom &lt;head&gt; Code</span>
+                                </Label>
+                                <Textarea
+                                    id="site-custom-head"
+                                    value={customHeadCode}
+                                    onChange={(e) => setCustomHeadCode(e.target.value)}
+                                    placeholder='<meta name="google-site-verification" content="..." />'
+                                    rows={4}
+                                    aria-invalid={Boolean(headCodeError)}
+                                    className="min-h-[84px] rounded-xl border-white/15 bg-white/10 font-mono text-[11px] text-white placeholder:text-white/40 focus-visible:ring-white/30"
+                                />
+                                <p className="text-[11px] leading-relaxed text-slate-300">
+                                    Injected into &lt;head&gt; on your published site only; never executed inside the editor.
+                                </p>
+                                {headCodeError && (
+                                    <p role="alert" className="text-[11px] text-rose-300">
+                                        {headCodeError}
+                                    </p>
+                                )}
                             </div>
                         </div>
                     </div>
