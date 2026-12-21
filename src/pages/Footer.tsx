@@ -3,6 +3,7 @@ import { cn } from "@/lib/utils";
 import { BrandLogo } from "@/components/Common/BrandLogo";
 import { pageFrameClass } from "@/components/landing/pageFrame";
 import { internalPath } from "@/seo/metadata";
+import { useOptionalCookieConsent } from "@/components/privacy/CookieConsentContext";
 
 const exploreLinks = [
   { label: "Features", to: "/features" },
@@ -14,10 +15,12 @@ const exploreLinks = [
 
 const legalLinks = [
   { label: "Privacy Policy", to: "/privacy-policy" },
+  { label: "Cookie Policy", to: "/cookie-policy" },
   { label: "Terms of Service", to: "/terms-of-service" },
 ];
 
 export default function Footer({ isDark = true }: { isDark?: boolean }) {
+  const cookieConsent = useOptionalCookieConsent();
   return (
     <footer
       className={cn(
@@ -101,6 +104,22 @@ export default function Footer({ isDark = true }: { isDark?: boolean }) {
                   </Link>
                 </li>
               ))}
+              {cookieConsent && (
+                <li>
+                  <button
+                    type="button"
+                    onClick={cookieConsent.openSettings}
+                    className={cn(
+                      "inline-flex min-h-11 items-center py-2 text-sm font-medium transition-colors cursor-pointer",
+                      isDark
+                        ? "text-slate-300 hover:text-white"
+                        : "text-slate-700 hover:text-[#0F172A]",
+                    )}
+                  >
+                    Cookie Settings
+                  </button>
+                </li>
+              )}
             </ul>
           </div>
         </div>

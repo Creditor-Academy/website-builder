@@ -130,6 +130,14 @@ export const SEO_PAGES: SeoPage[] = [
     breadcrumb: "Privacy Policy",
   }),
   page({
+    path: "/cookie-policy",
+    title: "Cookie Policy — Web Studio",
+    description:
+      "Review Web Studio's Cookie Policy, categorized cookie inventory, and DPDP Act and GDPR consent controls.",
+    heading: "Cookie Policy",
+    breadcrumb: "Cookie Policy",
+  }),
+  page({
     path: "/terms-of-service",
     title: "Terms of Service — Web Studio",
     description:
@@ -322,6 +330,7 @@ export const TRAILING_SLASH_CANONICAL = new Set([
   "/contact",
   "/features",
   "/privacy-policy",
+  "/cookie-policy",
   "/resources",
   "/templates",
   "/terms-of-service",
