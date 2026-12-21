@@ -43,7 +43,7 @@ import {
     type CanvasClipboard,
     type LayerShift,
 } from '@/builder/documentOps';
-import { findNode, getSelectionAfterDelete } from '@/builder/tree';
+import { findNode, getFreePosition, getSelectionAfterDelete, isFreePositioned } from '@/builder/tree';
 import {
     applyFXToChrome,
     applyFXToSections,
@@ -55,6 +55,7 @@ import {
     type DesignPalette,
 } from '@/builder/designSystem';
 import { readNavbarFlowHeight } from '@/builder/canvas/navbarSlot';
+import { keepNewElementOffFormControls } from '@/builder/canvas/placeOffForm';
 import { nextSelectedIds, resolveNodeKind, selectedIdsOf, selectionCanJoin, type SelectMode } from '@/builder/selection';
 import { USE_WEBSITE_API } from '@/lib/localMode';
 import {
@@ -419,6 +420,21 @@ export interface BuilderStore {
     shiftCanvasLayer: (id: string, action: LayerShift) => void;
     undo: () => void;
     redo: () => void;
+}
+
+/** WS-QA-15: lets a newly added element be moved off a form field it lands on. */
+function newElementPlacement(get: () => BuilderStore) {
+    return {
+        zoom: get().editor.zoom || 100,
+        readPosition: (nodeId: string) => {
+            const page = get().getActivePage();
+            if (!page) return null;
+            const found = findNode(normalizeActiveSections(page), nodeId);
+            if (!found || found.kind !== 'element' || found.node.locked || !isFreePositioned(found.node)) return null;
+            return getFreePosition(found.node);
+        },
+        writePosition: (nodeId: string, position: FreePosition) => get().updateFreePosition(nodeId, position),
+    };
 }
 
 migrateLegacyBuilderStorage();
@@ -1794,6 +1810,7 @@ const useBuilderStore = create<BuilderStore>()(
                 get().updateCurrentPage({ sections: result.sections });
                 get().saveActiveWebsite();
                 get().selectNode(result.selectId, result.selectKind);
+                if (result.selectKind === 'element') keepNewElementOffFormControls(result.selectId, newElementPlacement(get));
                 return result.selectId;
             },
 
@@ -2010,6 +2027,7 @@ const useBuilderStore = create<BuilderStore>()(
                 get().updateCurrentPage({ sections: result.sections });
                 get().saveActiveWebsite();
                 get().selectNode(result.selectId, result.selectKind);
+                if (!prebuilt && result.selectKind === 'element') keepNewElementOffFormControls(result.selectId, newElementPlacement(get));
                 return result.selectId;
             },
 
