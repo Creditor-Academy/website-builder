@@ -16,6 +16,7 @@ import {
     RefreshCw,
     BarChart3,
     Code2,
+    Cookie,
 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -27,7 +28,9 @@ import { cn } from '@/lib/utils';
 import websiteApi from '@/api/website';
 import { SITE_HOST } from '@/api/client';
 import {
+    MAX_COOKIE_MESSAGE_LENGTH,
     normalizeTrackingId,
+    validateCookiePolicyUrl,
     validateCustomHeadCode,
     validateGaMeasurementId,
     validateGtmContainerId,
@@ -79,6 +82,9 @@ export function SiteSettings() {
     const [isVerifying, setIsVerifying] = useState<string | null>(null);
     const [formWebhookUrl, setFormWebhookUrl] = useState('');
     const [webhookReady, setWebhookReady] = useState(false);
+    const [cookieBannerOn, setCookieBannerOn] = useState(false);
+    const [cookiePolicyUrl, setCookiePolicyUrl] = useState('');
+    const [cookieMessage, setCookieMessage] = useState('');
 
     useEffect(() => {
         if (!activeWebsite) return;
@@ -105,6 +111,22 @@ export function SiteSettings() {
                 const url = settings?.seo?.formWebhook?.url;
                 setFormWebhookUrl(typeof url === 'string' ? url : '');
                 setWebhookReady(true);
+                // The publish step reads these from settings.seo, so show what is saved there.
+                const seo: Record<string, unknown> =
+                    settings?.seo && typeof settings.seo === 'object' ? (settings.seo as Record<string, unknown>) : {};
+                const savedText = (key: string) => {
+                    const value = seo[key];
+                    return typeof value === 'string' ? value : '';
+                };
+                if (savedText('gaMeasurementId')) setGaMeasurementId(savedText('gaMeasurementId'));
+                if (savedText('gtmContainerId')) setGtmContainerId(savedText('gtmContainerId'));
+                if (savedText('customHeadCode')) setCustomHeadCode(savedText('customHeadCode'));
+                const consent = (seo.cookieConsent && typeof seo.cookieConsent === 'object'
+                    ? seo.cookieConsent
+                    : {}) as { enabled?: unknown; policyUrl?: unknown; message?: unknown };
+                setCookieBannerOn(consent.enabled === true);
+                setCookiePolicyUrl(typeof consent.policyUrl === 'string' ? consent.policyUrl : '');
+                setCookieMessage(typeof consent.message === 'string' ? consent.message : '');
             })
             .catch(() => { });
     }, [activeWebsite]);
@@ -183,13 +205,14 @@ export function SiteSettings() {
     const gaError = validateGaMeasurementId(gaMeasurementId);
     const gtmError = validateGtmContainerId(gtmContainerId);
     const headCodeError = validateCustomHeadCode(customHeadCode);
+    const cookiePolicyError = validateCookiePolicyUrl(cookiePolicyUrl);
 
     const handleSave = useCallback(async () => {
         if (!activeWebsite) return;
-        if (gaError || gtmError || headCodeError) {
+        if (gaError || gtmError || headCodeError || cookiePolicyError) {
             toast({
                 title: 'Invalid tracking or head settings',
-                description: gaError || gtmError || headCodeError || 'Check your inputs.',
+                description: gaError || gtmError || headCodeError || cookiePolicyError || 'Check your inputs.',
                 variant: 'destructive',
             });
             return;
@@ -224,9 +247,13 @@ export function SiteSettings() {
                             gaMeasurementId: cleanGa || null,
                             gtmContainerId: cleanGtm || null,
                             customHeadCode: cleanHead || null,
+                            cookieConsent: {
+                                enabled: cookieBannerOn,
+                                policyUrl: cookiePolicyUrl.trim() || null,
+                                message: cookieMessage.trim().slice(0, MAX_COOKIE_MESSAGE_LENGTH) || null,
+                            },
                         },
-                    })
-                    .catch(() => {});
+                    });
             }
             toast({ title: 'Settings saved', description: 'Your site settings have been updated.' });
         } catch (err) {
@@ -237,6 +264,10 @@ export function SiteSettings() {
         }
     }, [
         activeWebsite,
+        cookieBannerOn,
+        cookieMessage,
+        cookiePolicyError,
+        cookiePolicyUrl,
         customHeadCode,
         formWebhookUrl,
         gaError,
@@ -510,6 +541,72 @@ export function SiteSettings() {
                                     </p>
                                 )}
                             </div>
+                        </div>
+                    </div>
+
+                    {/* Cookie consent (published site) */}
+                    <div className="space-y-2.5">
+                        <div className="flex items-center gap-2 px-0.5">
+                            <Cookie className="h-3.5 w-3.5 text-slate-400" />
+                            <h3 className={sectionLabelClass}>Cookie Consent</h3>
+                        </div>
+
+                        <div className={cn(cardClass, 'space-y-3 p-3')}>
+                            <div className="flex items-center justify-between gap-3">
+                                <div className="space-y-1">
+                                    <Label htmlFor="site-cookie-banner" className={fieldLabelClass}>
+                                        Show cookie banner
+                                    </Label>
+                                    <p className="min-w-0 text-xs text-white/75">
+                                        Visitors can accept, reject or choose. Analytics, GA4/GTM and custom scripts wait for their choice.
+                                    </p>
+                                </div>
+                                <Switch
+                                    id="site-cookie-banner"
+                                    className={switchClass}
+                                    checked={cookieBannerOn}
+                                    onCheckedChange={setCookieBannerOn}
+                                />
+                            </div>
+
+                            {cookieBannerOn && (
+                                <>
+                                    <div className="space-y-1.5">
+                                        <Label htmlFor="site-cookie-policy" className={fieldLabelClass}>
+                                            Cookie policy link (optional)
+                                        </Label>
+                                        <Input
+                                            id="site-cookie-policy"
+                                            value={cookiePolicyUrl}
+                                            onChange={(e) => setCookiePolicyUrl(e.target.value)}
+                                            placeholder="/privacy or https://example.com/cookies"
+                                            aria-invalid={Boolean(cookiePolicyError)}
+                                            className={inputClass}
+                                        />
+                                        {cookiePolicyError && (
+                                            <p role="alert" className="text-[11px] text-rose-300">
+                                                {cookiePolicyError}
+                                            </p>
+                                        )}
+                                    </div>
+                                    <div className="space-y-1.5">
+                                        <Label htmlFor="site-cookie-message" className={fieldLabelClass}>
+                                            Banner message (optional)
+                                        </Label>
+                                        <Textarea
+                                            id="site-cookie-message"
+                                            value={cookieMessage}
+                                            onChange={(e) => setCookieMessage(e.target.value.slice(0, MAX_COOKIE_MESSAGE_LENGTH))}
+                                            placeholder="We use cookies to run this site and, with your permission, to measure visits."
+                                            rows={2}
+                                            className="min-h-[56px] rounded-xl border-white/15 bg-white/10 text-xs text-white placeholder:text-white/40 focus-visible:ring-white/30"
+                                        />
+                                        <p className="text-[11px] leading-relaxed text-slate-300">
+                                            Shown on your published site after the next Publish.
+                                        </p>
+                                    </div>
+                                </>
+                            )}
                         </div>
                     </div>
 
