@@ -125,6 +125,10 @@ export function PublishDialog({ open, onOpenChange, websiteId }) {
     }
   };
 
+  const subdomainLocked = isUpdate && !editingSubdomain;
+  const subdomainError = !subdomainLocked && subdomain ? validateSubdomain(subdomain) : null;
+  const publishAllowed = !subdomainError && Boolean(subdomain?.trim() || customDomain?.trim());
+
   const missingNavSlugs = React.useMemo(
     () => (website?.pages ? getMissingNavLinkedSlugs(website.pages) : []),
     [website?.pages]
@@ -142,6 +146,8 @@ export function PublishDialog({ open, onOpenChange, websiteId }) {
   }, [missingNavSlugs.length, placeholderLinkCount, confirmDeadLinks]);
 
   const handlePublish = async (bypassMissingCheck = false) => {
+    // WS-014: every publish path (including "Publish Anyway") waits for a valid address.
+    if (!publishAllowed) return;
     if ((missingNavSlugs.length > 0 || placeholderLinkCount > 0) && !bypassMissingCheck) {
       setConfirmDeadLinks(true);
       return;
@@ -208,9 +214,7 @@ export function PublishDialog({ open, onOpenChange, websiteId }) {
   };
 
   const liveHost = `${savedSubdomain || subdomain || 'your-site'}.${SITE_HOST}`;
-  const nextHost = `${subdomain || 'your-site'}.${SITE_HOST}`;
-  const subdomainLocked = isUpdate && !editingSubdomain;
-  const subdomainError = !subdomainLocked && subdomain ? validateSubdomain(subdomain) : null;
+  const nextHost = `${subdomain && !subdomainError ? subdomain : 'your-site'}.${SITE_HOST}`;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -320,7 +324,7 @@ export function PublishDialog({ open, onOpenChange, websiteId }) {
                     <Button
                       type="button"
                       size="sm"
-                      disabled={isPublishing}
+                      disabled={isPublishing || !publishAllowed}
                       onClick={() => handlePublish(true)}
                       className="h-7 bg-amber-900 text-xs text-white hover:bg-amber-950"
                     >
@@ -357,7 +361,7 @@ export function PublishDialog({ open, onOpenChange, websiteId }) {
                     <Button
                       type="button"
                       size="sm"
-                      disabled={isPublishing}
+                      disabled={isPublishing || !publishAllowed}
                       onClick={() => handlePublish(true)}
                       className="h-7 bg-amber-900 text-xs text-white hover:bg-amber-950"
                     >
@@ -442,16 +446,17 @@ export function PublishDialog({ open, onOpenChange, websiteId }) {
                 </p>
               )}
               <p className="text-xs leading-5 text-slate-500">
-                {isUpdate && editingSubdomain && subdomainChanged && (
+                {isUpdate && editingSubdomain && subdomainChanged && !subdomainError && (
                   <>Moves from <span className="font-mono text-[#0F172A]">{liveHost}</span> to <span className="font-mono text-[#0F172A]">{nextHost}</span>.</>
                 )}
                 {isUpdate && editingSubdomain && !subdomainChanged && 'Type a new name, then click Update Domain & Publish below.'}
                 {isUpdate && !editingSubdomain && (
                   <>Your website is live at <span className="font-mono text-[#0F172A]">{liveHost}</span>. Click Update to edit address, or Update Website below to publish changes.</>
                 )}
-                {!isUpdate && (
+                {!isUpdate && !subdomainError && (
                   <>Free hosting and SSL. It will be live at <span className="font-mono text-[#0F172A]">{nextHost}</span>.</>
                 )}
+                {!isUpdate && subdomainError && 'Use lowercase letters, numbers and hyphens, for example my-school-site.'}
               </p>
             </TabsContent>
 
@@ -498,7 +503,7 @@ export function PublishDialog({ open, onOpenChange, websiteId }) {
           </Button>
           <Button
             onClick={() => handlePublish(false)}
-            disabled={isPublishing || Boolean(subdomainError) || (!subdomain?.trim() && !customDomain?.trim())}
+            disabled={isPublishing || !publishAllowed}
             className="h-10 w-full bg-[#0F172A] text-white hover:bg-[#1e293b] sm:w-auto"
           >
             {isPublishing ? (
