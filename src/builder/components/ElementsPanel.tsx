@@ -6,6 +6,24 @@ import useBuilderStore from '@/store/useBuilderStore';
 import { CATALOG_CATEGORIES, ELEMENT_CATALOG, PREBUILT_CATALOG, footerFromCatalog, navbarFromCatalog, type CatalogItem } from '@/builder/catalog';
 import { paletteDragId, type PaletteDragData } from '@/builder/dnd';
 import { cn } from '@/lib/utils';
+import { toast } from '@/hooks/use-toast';
+
+/**
+ * WS-010: a click on Hero (or any section) did add it, but at the end of the page and out of
+ * view, with nothing on screen to show it, so the first click looked like it did nothing and
+ * people clicked again. Bring the new node into view once the canvas has rendered it.
+ */
+export function revealCanvasNode(nodeId: string | null | undefined, kind: 'section' | 'node' = 'node') {
+  if (!nodeId || typeof window === 'undefined') return;
+  const reveal = () => {
+    const node = document.querySelector(`[data-canvas-node="${CSS.escape(nodeId)}"]`) as HTMLElement | null;
+    if (!node) return;
+    const target = kind === 'section' ? ((node.closest('[data-canvas-kind="section"]') as HTMLElement | null) ?? node) : node;
+    target.scrollIntoView?.({ behavior: 'smooth', block: kind === 'section' ? 'start' : 'nearest' });
+  };
+  // Two frames: one for the store update to render, one for layout.
+  window.requestAnimationFrame(() => window.requestAnimationFrame(reveal));
+}
 
 function CatalogCard({ item, onAdd }: { item: CatalogItem; onAdd: (item: CatalogItem) => void }) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
@@ -25,12 +43,6 @@ function CatalogCard({ item, onAdd }: { item: CatalogItem; onAdd: (item: Catalog
       role="button"
       tabIndex={0}
       onClick={() => onAdd(item)}
-      onKeyDown={(event) => {
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault();
-          onAdd(item);
-        }
-      }}
       aria-label={`Add ${item.name}`}
       title={`Drag ${item.name} onto the canvas, or click to add`}
       className={cn(
@@ -43,6 +55,17 @@ function CatalogCard({ item, onAdd }: { item: CatalogItem; onAdd: (item: Catalog
       onPointerDown={(event) => {
         listeners?.onPointerDown?.(event);
         event.stopPropagation();
+      }}
+      onKeyDown={(event) => {
+        // WS-010: Enter/Space add the item. This handler sits after {...listeners} so dnd-kit's
+        // keyboard sensor no longer turns Enter/Space into a drag that adds nothing.
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          event.stopPropagation();
+          onAdd(item);
+          return;
+        }
+        listeners?.onKeyDown?.(event);
       }}
     >
       <div className="flex w-full min-w-0 items-center gap-1.5">
@@ -79,11 +102,11 @@ export function ElementsPanel() {
 
   const handleAdd = (item: CatalogItem) => {
     if (item.kind === 'element' && item.elementType) {
-      addCanvasElement(item.elementType, item.id);
+      revealCanvasNode(addCanvasElement(item.elementType, item.id));
       return;
     }
     if (item.kind === 'container') {
-      addCanvasContainer();
+      revealCanvasNode(addCanvasContainer());
       return;
     }
     if (item.kind === 'navbar') {
@@ -101,7 +124,11 @@ export function ElementsPanel() {
       return;
     }
     if (item.createPrebuilt) {
-      addCanvasSection(item.createPrebuilt());
+      const addedId = addCanvasSection(item.createPrebuilt());
+      if (addedId) {
+        revealCanvasNode(addedId, 'section');
+        toast({ title: `${item.name} added`, description: 'Scrolled to the new section on the page.' });
+      }
     }
   };
 
