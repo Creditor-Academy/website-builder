@@ -122,12 +122,21 @@
           y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
         })(w, d, "clarity", "script", CFG.id);
       }
+      function hasAnalyticsConsent() {
+        try {
+          var raw = w.localStorage.getItem("athena_cookie_consent");
+          if (!raw) return false;
+          var parsed = JSON.parse(raw);
+          return !!(parsed && parsed.analytics === true);
+        } catch (e) { return false; }
+      }
       function evaluate() {
         var internal = syncFlag() || loggedIn();
         var india = indiaTz();
+        var consented = hasAnalyticsConsent();
         push("traffic_type", internal ? "internal" : "external");
         if (india) push("geo_excluded", "IN");
-        var ok = !internal && !india && !isBot() &&
+        var ok = consented && !internal && !india && !isBot() &&
           CFG.hosts.indexOf(location.hostname) !== -1 && routeOk(location.pathname);
         if (timer) { clearTimeout(timer); timer = null; }
         if (!ok) {
@@ -147,6 +156,7 @@
         };
       });
       w.addEventListener("popstate", function () { try { evaluate(); } catch (e) {} });
+      w.addEventListener("athena-consent-change", function () { try { evaluate(); } catch (e) {} });
       try { evaluate(); } catch (e) {}
     })(window, document);
   </script>

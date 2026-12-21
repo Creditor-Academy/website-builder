@@ -35,6 +35,7 @@ const Careers = React.lazy(() => import("./pages/Careers"));
 const Help = React.lazy(() => import("./pages/Help"));
 const Status = React.lazy(() => import("./pages/Status"));
 const PrivacyPolicy = React.lazy(() => import("./pages/PrivacyPolicy"));
+const CookiePolicy = React.lazy(() => import("./pages/CookiePolicy"));
 const TermsOfService = React.lazy(() => import("./pages/TermsOfService"));
 const NotFound = React.lazy(() => import("./pages/NotFound"));
 const Guides = React.lazy(() => import("./pages/Guides"));
@@ -51,6 +52,9 @@ import { JumpToTop } from "./components/ui/JumpToTop";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { ProtectedRoute } from "./components/auth/ProtectedRoute";
 import { AuthSessionProvider } from "./components/auth/AuthSessionProvider";
+import { CookieConsentProvider } from "./components/privacy/CookieConsentContext";
+import CookieConsentBanner from "./components/privacy/CookieConsentBanner";
+import PrivacySettingsModal from "./components/privacy/PrivacySettingsModal";
 import Loading from "./components/Common/LoadingUI";
 
 const queryClient = new QueryClient();
@@ -64,9 +68,12 @@ const App = () => (
         <Sonner />
         <BrowserRouter>
           <AuthSessionProvider>
+          <CookieConsentProvider>
           <DocumentHead />
           <ScrollToTop />
           <JumpToTop />
+          <CookieConsentBanner />
+          <PrivacySettingsModal />
           <Suspense fallback={<Loading fullScreen />}>
           <Routes>
             <Route path="/" element={<Index />} />
@@ -124,10 +131,12 @@ const App = () => (
             <Route path="/guides" element={<Guides />} />
             <Route path="/guides/:slug" element={<GuideArticle />} />
             <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+            <Route path="/cookie-policy" element={<CookiePolicy />} />
             <Route path="/terms-of-service" element={<TermsOfService />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
           </Suspense>
+          </CookieConsentProvider>
           </AuthSessionProvider>
         </BrowserRouter>
       </TooltipProvider>

@@ -8,6 +8,7 @@ import { useTheme } from "@/hooks/useTheme";
 import { pageFrameClass } from "@/components/landing/pageFrame";
 import MarketingNav from "@/components/landing/MarketingNav";
 import { internalPath } from "@/seo/metadata";
+import { useOptionalCookieConsent } from "@/components/privacy/CookieConsentContext";
 
 interface Section {
   id: string;
@@ -31,6 +32,7 @@ const sections: Section[] = [
 export default function PrivacyPolicy() {
   const [activeSection, setActiveSection] = useState("");
   const { setTheme, isDark } = useTheme();
+  const cookieConsent = useOptionalCookieConsent();
 
   useEffect(() => {
     document.body.style.backgroundColor = isDark ? "#020617" : "#f8fafc";
@@ -224,13 +226,13 @@ export default function PrivacyPolicy() {
                   id: "legal",
                   title: "Legal Basis",
                   content:
-                    "We process data based on explicit consent, legitimate business interests, and contractual necessity.",
+                    "We process personal data in compliance with GDPR (Article 6) and India's Digital Personal Data Protection (DPDP) Act, 2023 based on explicit, informed consent, contractual necessity, and legitimate security interests.",
                 },
                 {
                   id: "cookie",
                   title: "Cookies & Tracking",
                   content:
-                    "Our site uses cookies to remember your preferences and analyze site traffic for better performance.",
+                    "Strictly necessary cookies keep you signed in and protect against CSRF attacks. Non-essential functional, analytics (Microsoft Clarity, Google Tag Manager via Google Consent Mode v2), and marketing tags are blocked until you explicitly consent.",
                 },
                 {
                   id: "share",
@@ -254,7 +256,7 @@ export default function PrivacyPolicy() {
                   id: "rights",
                   title: "Your Rights",
                   content:
-                    "You may request access, correction, export, or deletion of your personal data by contacting our privacy team.",
+                    "Under GDPR and India's DPDP Act, 2023, you may access, correct, export, or erase your personal data, withdraw consent at any time via Cookie Settings, or contact our Grievance / Privacy team.",
                 },
               ].map((sec) => (
                 <div
@@ -271,6 +273,25 @@ export default function PrivacyPolicy() {
                   <p className={cn("leading-relaxed", isDark ? "text-slate-300" : "text-slate-600")}>
                     {sec.content}
                   </p>
+                  {sec.id === "cookie" && (
+                    <div className="mt-4 flex flex-wrap items-center gap-3">
+                      <Link
+                        to={internalPath("/cookie-policy")}
+                        className="inline-flex min-h-11 items-center rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-blue-700 hover:bg-slate-100 dark:border-slate-700 dark:text-blue-400 dark:hover:bg-slate-900"
+                      >
+                        Read Cookie Policy
+                      </Link>
+                      {cookieConsent && (
+                        <button
+                          type="button"
+                          onClick={cookieConsent.openSettings}
+                          className="inline-flex min-h-11 items-center rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 cursor-pointer"
+                        >
+                          Manage Cookie Settings
+                        </button>
+                      )}
+                    </div>
+                  )}
                 </div>
               ))}
 
@@ -348,7 +369,7 @@ export default function PrivacyPolicy() {
                   <ShieldCheck className="mb-4 h-10 w-10 text-sky-400" />
                   <h4 className="mb-2 text-xl font-bold">Your data is safe.</h4>
                   <p className="text-sm leading-relaxed text-slate-300">
-                    We comply with global standards including GDPR and CCPA.
+                    We comply with global privacy standards including GDPR, India&apos;s DPDP Act 2023, and CCPA.
                   </p>
                   <Link
                     to={internalPath("/contact")}

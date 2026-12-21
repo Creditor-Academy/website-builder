@@ -13,7 +13,11 @@ export function isGtmId(value: string): boolean {
 export function renderGtmHead(id: string): string {
   const containerId = id.trim();
   if (!isGtmId(containerId)) return "";
-  return `<!-- Google Tag Manager -->
+  return `<!-- Google Consent Mode v2 Default (before GTM) -->
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
+(function(){var s=null;try{s=JSON.parse(localStorage.getItem('athena_cookie_consent')||'null');}catch(e){}
+gtag('consent','default',{ad_storage:s&&s.marketing?'granted':'denied',ad_user_data:s&&s.marketing?'granted':'denied',ad_personalization:s&&s.marketing?'granted':'denied',analytics_storage:s&&s.analytics?'granted':'denied',functionality_storage:s&&s.functional?'granted':'denied',personalization_storage:s&&s.functional?'granted':'denied',security_storage:'granted',wait_for_update:500});})();</script>
+<!-- Google Tag Manager -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
 new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
 j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
