@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from '@/components/ui/tooltip';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { PublishDialog } from './PublishDialog';
+import { DraftPreviewShareButton } from './DraftPreviewShareButton';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import logoMark from '@/assets/logo-mark.png';
@@ -329,6 +330,10 @@ export function EditorToolbar({ websiteId = '', onTabChange = (_tab: string) => 
             </TooltipTrigger>
             <TooltipContent side="bottom" className="border-[#1e293b] bg-[#0F172A] text-white">Preview Mode</TooltipContent>
           </Tooltip>
+
+          {!isTemplateEditor && websiteId && (
+            <DraftPreviewShareButton websiteId={websiteId} className="hidden sm:inline-flex" />
+          )}
 
           <Tooltip>
             <TooltipTrigger asChild>

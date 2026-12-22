@@ -16,6 +16,7 @@ const DashboardDeployment = React.lazy(() => import("./pages/DashboardDeployment
 const DashboardAssets = React.lazy(() => import("./pages/DashboardAssets"));
 const DashboardSettings = React.lazy(() => import("./pages/DashboardSettings"));
 const TemplateEditor = React.lazy(() => import("./pages/TemplateEditor"));
+const DraftPreview = React.lazy(() => import("./pages/DraftPreview"));
 const Organizations = React.lazy(() => import("./pages/dashboard/Organizations"));
 const WebsiteEditor = React.lazy(() => import("./components/editor/WebsiteEditor"));
 const EditorShell = React.lazy(() => import("./features/editor").then(m => ({ default: m.EditorShell })));
@@ -81,6 +82,7 @@ const App = () => (
             <Route path="/auth/google/callback" element={<GoogleCallback />} />
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/verify-email" element={<VerifyEmail />} />
+            <Route path="/preview/:token" element={<DraftPreview />} />
             <Route element={<ProtectedRoute />}>
               {/* User dashboard — /dashboard/* */}
               <Route path="/dashboard" element={<DashboardLayout />}>
