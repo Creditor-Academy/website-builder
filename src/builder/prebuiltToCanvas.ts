@@ -35,6 +35,8 @@ function slideContainer(sectionId: string, minHeight: string): CanvasContainer {
 }
 
 const MARGIN = 48;
+/** WS-025: widest box a logo-cloud logo may use, so logos read as one even row. */
+const LOGO_BOX_W = 160;
 const CONTENT = DEVICE_WIDTHS.desktop - MARGIN * 2;
 const T_MARGIN = 32;
 const T_CONTENT = DEVICE_WIDTHS.tablet - T_MARGIN * 2;
@@ -825,18 +827,42 @@ function explodeContent(type: string, content: Record<string, unknown>, parentId
         const tMediaW = avatar ? 96 : tCellW;
         const mMediaW = avatar ? 96 : mW;
         const imgEl = image(parentId, order, entry.src, x, cy, mediaW, entry.cardTitle || '', mediaHeight);
-        if (type === 'logocloud') {
-          imgEl.styles = {
-            ...imgEl.styles,
-            objectFit: 'contain',
-            borderRadius: '0px',
-            backgroundColor: 'transparent',
-          };
-        }
         imgEl.responsiveStyles = {
           tablet: { left: `${tX}px`, top: `${tCy}px`, width: `${tMediaW}px`, height: `${mediaHeight}px` },
           mobile: { left: `${mX}px`, top: `${mCy}px`, width: `${mMediaW}px`, height: `${mediaHeight}px` },
         };
+        if (type === 'logocloud') {
+          // WS-025: every logo gets the same box (logo height x LOGO_BOX_W), centred in its
+          // cell, so a wide wordmark no longer fills a whole column while a square mark stays tiny.
+          const logoH = Math.min(mediaHeight, Math.max(24, parseFloat(String(styles?.logoHeight || '')) || 40));
+          const box = (cell: number) => Math.min(cell, LOGO_BOX_W);
+          const boxTop = (top: number) => top + Math.round((mediaHeight - logoH) / 2);
+          const boxLeft = (left: number, cell: number) => left + Math.round((cell - box(cell)) / 2);
+          imgEl.styles = {
+            ...imgEl.styles,
+            left: `${boxLeft(x, mediaW)}px`,
+            top: `${boxTop(cy)}px`,
+            width: `${box(mediaW)}px`,
+            height: `${logoH}px`,
+            objectFit: 'contain',
+            borderRadius: '0px',
+            backgroundColor: 'transparent',
+          };
+          imgEl.properties = {
+            ...(imgEl.properties || {}),
+            freePosition: {
+              ...((imgEl.properties?.freePosition as Record<string, unknown>) || {}),
+              x: boxLeft(x, mediaW),
+              y: boxTop(cy),
+              width: box(mediaW),
+              height: logoH,
+            },
+          };
+          imgEl.responsiveStyles = {
+            tablet: { left: `${boxLeft(tX, tMediaW)}px`, top: `${boxTop(tCy)}px`, width: `${box(tMediaW)}px`, height: `${logoH}px` },
+            mobile: { left: `${boxLeft(mX, mMediaW)}px`, top: `${boxTop(mCy)}px`, width: `${box(mMediaW)}px`, height: `${logoH}px` },
+          };
+        }
         push(imgEl);
         cy += mediaHeight + 16;
         tCy += mediaHeight + 16;
