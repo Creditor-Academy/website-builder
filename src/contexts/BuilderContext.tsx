@@ -6,7 +6,7 @@ const BuilderContext = createContext(undefined);
 
 export function BuilderProvider({ children, initialPage }: any) {
   const store = useBuilderStore();
-  const activePage = store.getActivePage();
+  const activePage = initialPage ?? store.getActivePage();
   const activeWebsite = store.getActiveWebsite();
 
   const selectedSection = store.editor.selectedSectionId && activePage
@@ -67,7 +67,7 @@ export function BuilderProvider({ children, initialPage }: any) {
     canRedo: store.historyIndex < store.history.length - 1,
     selectedSection,
     selectedComponent,
-    pages: activeWebsite?.pages || [],
+    pages: activeWebsite?.pages || (initialPage ? [initialPage] : []),
     setActivePage: store.setActivePage,
     createPage: (page) => store.addPage(page),
     addPage: (page) => store.addPage(page),

@@ -76,6 +76,17 @@ const websiteApi = {
     USE_WEBSITE_API
       ? apiClient.get(`/websites/${id}/export`, { responseType: 'blob' })
       : ok(new Blob()),
+  createDraftPreviewLink: (id) =>
+    USE_WEBSITE_API
+      ? apiClient.post(`/websites/${id}/preview-link`)
+      : ok({
+          token: `local-${id}`,
+          expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+        }),
+  getDraftPreview: (token) =>
+    USE_WEBSITE_API
+      ? apiClient.get(`/websites/preview/${encodeURIComponent(token)}`)
+      : ok({ data: { website: null, settings: null } }),
 };
 
 export default websiteApi;
