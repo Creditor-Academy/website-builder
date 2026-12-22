@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import useBuilderStore from '@/store/useBuilderStore';
-import { Palette, Check, Sparkles, Type } from 'lucide-react';
+import { Palette, Check, Sparkles, Type, ChevronLeft } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
@@ -14,6 +14,12 @@ import {
   TYPOGRAPHY_PAIRINGS,
   derivePaletteFromGlobalStyles,
 } from '@/builder/designSystem';
+import {
+  DESIGN_FOCUS_EVENT,
+  clearPendingDesignSection,
+  peekPendingDesignSection,
+  type DesignSection,
+} from './designFocus';
 
 const DEFAULTS = {
   primaryColor: '#2563eb',
@@ -37,16 +43,29 @@ export function DesignSystemPanel() {
   const applyGlobalDesignToAllPages = useBuilderStore((state) => state.applyGlobalDesignToAllPages);
   const { toast } = useToast();
   const [appliedConfirmation, setAppliedConfirmation] = useState(false);
+  // WS-023: Switch Palette and Global FX each open their own part of this panel.
+  const [view, setView] = useState<'all' | DesignSection>(() => peekPendingDesignSection() ?? 'all');
+  const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    clearPendingDesignSection();
     const onFocusSection = (event: Event) => {
-      const target = (event as CustomEvent<'palettes' | 'fx'>).detail;
-      const el = document.getElementById(target === 'fx' ? 'design-section-fx' : 'design-section-palettes');
-      el?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+      const target = (event as CustomEvent<DesignSection>).detail;
+      clearPendingDesignSection();
+      setView(target === 'fx' ? 'fx' : 'palettes');
     };
-    window.addEventListener('webstudio:focus-design-section', onFocusSection);
-    return () => window.removeEventListener('webstudio:focus-design-section', onFocusSection);
+    window.addEventListener(DESIGN_FOCUS_EVENT, onFocusSection);
+    return () => window.removeEventListener(DESIGN_FOCUS_EVENT, onFocusSection);
   }, []);
+
+  useEffect(() => {
+    if (scrollRef.current) scrollRef.current.scrollTop = 0;
+  }, [view]);
+
+  const showPalettes = view !== 'fx';
+  const showTypography = view === 'all';
+  const showFx = view !== 'palettes';
+  const panelTitle = view === 'palettes' ? 'Switch Palette' : view === 'fx' ? 'Global FX & Surfaces' : 'Design System';
 
   const globalStyles = { ...DEFAULTS, ...(page?.globalStyles || {}) };
 
@@ -68,7 +87,7 @@ export function DesignSystemPanel() {
   return (
     <div className="h-full w-full min-w-0 flex flex-col overflow-hidden bg-white">
       <div className="h-12 px-4 border-b border-slate-100 flex items-center justify-between gap-2 shrink-0 min-w-0">
-        <h2 className="text-sm font-semibold text-slate-900 truncate">Design System</h2>
+        <h2 className="text-sm font-semibold text-slate-900 truncate" data-testid="design-panel-title">{panelTitle}</h2>
         {globalStyles.selectedPalette && (
           <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">
             {String(globalStyles.selectedPalette)}
@@ -76,8 +95,22 @@ export function DesignSystemPanel() {
         )}
       </div>
 
-      <div className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto">
+      {view !== 'all' && (
+        <div className="px-3 pt-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => setView('all')}
+            className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900"
+          >
+            <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            All design settings
+          </button>
+        </div>
+      )}
+
+      <div ref={scrollRef} className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto">
         <div className="w-full min-w-0 p-3 space-y-6">
+          {showPalettes && (<>
           {/* Color Palettes */}
           <div id="design-section-palettes">
             <h3 className="px-2 pb-1.5 text-xs font-semibold text-slate-800 uppercase tracking-wider">
@@ -157,7 +190,10 @@ export function DesignSystemPanel() {
             </div>
           </div>
 
-          {/* Typography System */}
+          </>)}
+
+          {showTypography && (
+          /* Typography System */
           <div>
             <h3 className="px-2 pb-1.5 text-xs font-semibold text-slate-800 uppercase tracking-wider">
               <span className="border-b-2 border-[#0F172A] pb-0.5">Typography</span>
@@ -241,6 +277,9 @@ export function DesignSystemPanel() {
             </div>
           </div>
 
+          )}
+
+          {showFx && (<>
           {/* Global FX Controls */}
           <div id="design-section-fx">
             <h3 className="px-2 pb-1.5 text-xs font-semibold text-slate-800 uppercase tracking-wider">
@@ -343,6 +382,7 @@ export function DesignSystemPanel() {
               ))}
             </div>
           </div>
+          </>)}
         </div>
       </div>
 
