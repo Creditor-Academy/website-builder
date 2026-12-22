@@ -80,4 +80,44 @@ describe('WS-QA-15 (WS-NEW-03): a new element does not land on a form field', ()
     expect(writePosition).not.toHaveBeenCalled();
     expect(mockToast).not.toHaveBeenCalled();
   });
+  it('WS3D-05: moves a new form below the hero content it lands on', () => {
+    document.body.innerHTML = `
+      <div data-canvas-node="page-1" data-canvas-kind="page">
+        <div data-canvas-node="sec-1" data-canvas-kind="container" data-canvas-surface="true">
+          <div data-canvas-node="hero-h1" data-canvas-kind="element"></div>
+          <div data-canvas-node="hero-img" data-canvas-kind="element"></div>
+          <div data-canvas-node="form-new" data-canvas-kind="element"></div>
+        </div>
+      </div>`;
+    setRect(document.querySelector('[data-canvas-node="sec-1"]')!, 0, 0, 1200, 900);
+    setRect(document.querySelector('[data-canvas-node="hero-h1"]')!, 64, 64, 640, 120);
+    setRect(document.querySelector('[data-canvas-node="hero-img"]')!, 64, 200, 480, 360);
+    const form = document.querySelector('[data-canvas-node="form-new"]')!;
+    setRect(form, 64, 150, 480, 440);
+
+    let position = { x: 64, y: 150 };
+    const writePosition = vi.fn((_id: string, next: { x: number; y: number }) => {
+      position = next;
+      setRect(form, 64, next.y, 480, 440);
+    });
+    keepNewElementOffFormControls('form-new', { zoom: 100, readPosition: () => position, writePosition });
+
+    expect(writePosition).toHaveBeenCalledTimes(1);
+    expect(position.y).toBe(150 + (560 - 150) + 16);
+    expect(mockToast).toHaveBeenCalledWith(expect.objectContaining({ title: 'Placed below existing content' }));
+  });
+
+  it('WS3D-05: leaves a new element alone when it is dropped in free space beside content', () => {
+    document.body.innerHTML = `
+      <div data-canvas-node="page-1" data-canvas-kind="page">
+        <div data-canvas-node="hero-h1" data-canvas-kind="element"></div>
+        <div data-canvas-node="btn-new" data-canvas-kind="element"></div>
+      </div>`;
+    setRect(document.querySelector('[data-canvas-node="hero-h1"]')!, 64, 64, 500, 120);
+    setRect(document.querySelector('[data-canvas-node="btn-new"]')!, 700, 64, 180, 44);
+    const writePosition = vi.fn();
+    keepNewElementOffFormControls('btn-new', { zoom: 100, readPosition: () => ({ x: 700, y: 64 }), writePosition });
+    expect(writePosition).not.toHaveBeenCalled();
+    expect(mockToast).not.toHaveBeenCalled();
+  });
 });
