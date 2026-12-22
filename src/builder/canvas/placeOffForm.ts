@@ -2,6 +2,7 @@ import { toast } from '@/hooks/use-toast';
 import type { FreePosition } from '@/builder/types';
 import { zoomFactor } from './coordinates';
 import { findCoveredFormControl } from './formCover';
+import { findCoveredContent, lowestBottom } from './contentCover';
 
 /**
  * WS-QA-15 (WS-021, WS-NEW-03): moving or resizing onto a form field already warns
@@ -18,7 +19,7 @@ export interface NewElementPlacement {
 }
 
 const GAP_PX = 16;
-const MAX_MOVES = 4;
+const MAX_MOVES = 6;
 
 function nextFrame(fn: () => void) {
   window.requestAnimationFrame(() => window.requestAnimationFrame(fn));
@@ -40,30 +41,50 @@ export function clearanceBelow(nodeTop: number, blockerBottom: number, zoomPerce
 export function keepNewElementOffFormControls(nodeId: string | null | undefined, placement: NewElementPlacement): void {
   if (!nodeId || typeof window === 'undefined' || typeof window.requestAnimationFrame !== 'function') return;
   let moves = 0;
+  let movedOffForm = false;
 
   const check = () => {
+    const node = document.querySelector(`[data-canvas-node="${CSS.escape(nodeId)}"]`) as HTMLElement | null;
     const control = findCoveredFormControl(nodeId);
-    if (!control) {
+    // WS3D-05: besides form fields, keep the new element off any element or boxed
+    // container already drawn on the page (e.g. a new Form dropped on the hero).
+    const covered = !control && node ? findCoveredContent(node) : [];
+    if (!control && !covered.length) {
       if (moves > 0) {
-        toast({
-          title: 'Placed below the form',
-          description: 'The new element would have covered a form field, so it was moved down. Press Ctrl+Z to put it back.',
-        });
+        toast(
+          movedOffForm
+            ? {
+                title: 'Placed below the form',
+                description: 'The new element would have covered a form field, so it was moved down. Press Ctrl+Z to put it back.',
+              }
+            : {
+                title: 'Placed below existing content',
+                description: 'The new element would have covered what is already there, so it was moved down. Press Ctrl+Z to put it back.',
+              },
+        );
       }
       return;
     }
-    const node = document.querySelector(`[data-canvas-node="${CSS.escape(nodeId)}"]`) as HTMLElement | null;
     const position = placement.readPosition(nodeId);
-    const dy = node
-      ? clearanceBelow(node.getBoundingClientRect().top, blockerFor(control, node).getBoundingClientRect().bottom, placement.zoom)
+    const blockerBottom = control && node ? blockerFor(control, node).getBoundingClientRect().bottom : lowestBottom(covered);
+    const dy = node && blockerBottom !== null
+      ? clearanceBelow(node.getBoundingClientRect().top, blockerBottom, placement.zoom)
       : 0;
     if (!node || !position || dy <= 0 || moves >= MAX_MOVES) {
-      toast({
-        title: 'This element covers a form field',
-        description: 'Visitors may not be able to type in or press that field. Move it aside, or press Ctrl+Z to undo.',
-      });
+      toast(
+        control
+          ? {
+              title: 'This element covers a form field',
+              description: 'Visitors may not be able to type in or press that field. Move it aside, or press Ctrl+Z to undo.',
+            }
+          : {
+              title: 'This element overlaps other content',
+              description: 'It also overlaps on the published site. Drag it to free space, or press Ctrl+Z to undo.',
+            },
+      );
       return;
     }
+    if (control) movedOffForm = true;
     placement.writePosition(nodeId, { ...position, y: position.y + dy });
     moves += 1;
     nextFrame(check);
