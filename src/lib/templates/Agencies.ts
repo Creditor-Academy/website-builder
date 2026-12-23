@@ -135,9 +135,9 @@ export const createAgenciesFooter = () => ({
   logo: { text: 'NexusAgency', imageUrl: '' },
   description: 'A forward-thinking agency building the digital future.',
   socialLinks: [
-    { id: uuidv4(), platform: 'linkedin', href: '#' },
-    { id: uuidv4(), platform: 'twitter', href: '#' },
-    { id: uuidv4(), platform: 'instagram', href: '#' },
+    { id: uuidv4(), platform: 'linkedin', href: 'https://linkedin.com' },
+    { id: uuidv4(), platform: 'twitter', href: 'https://x.com' },
+    { id: uuidv4(), platform: 'instagram', href: 'https://instagram.com' },
   ],
   columns: [
     {
@@ -146,7 +146,7 @@ export const createAgenciesFooter = () => ({
       links: [
         { id: uuidv4(), label: 'About Us', href: '#about' },
         { id: uuidv4(), label: 'Our Work', href: '#work' },
-        { id: uuidv4(), label: 'Careers', href: '#' },
+        { id: uuidv4(), label: 'Careers', href: '#contact' },
       ],
     },
     {

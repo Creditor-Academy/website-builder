@@ -680,7 +680,7 @@ const useBuilderStore = create<BuilderStore>()(
                     const response = await websiteApi.createWebsite(createPayload);
 
                     const w = response.data.website;
-                    const newWebsite = mapWebsiteFromApi(w, {
+                    const mappedWebsite = mapWebsiteFromApi(w, {
                         id: w.id,
                         name,
                         lastEdited: w.updated_at || w.created_at || new Date().toISOString(),
@@ -690,6 +690,10 @@ const useBuilderStore = create<BuilderStore>()(
                         templateId: template,
                         revision: 1,
                     });
+                    const newWebsite = {
+                        ...mappedWebsite,
+                        pages: fixPlaceholderLinksInPages(mappedWebsite.pages),
+                    };
 
                     set((state) => ({
                         websites: [...state.websites, newWebsite],
@@ -881,6 +885,11 @@ const useBuilderStore = create<BuilderStore>()(
                                     ...website,
                                     pages: existing.pages,
                                     activePageId: existing.activePageId || website.activePageId,
+                                };
+                            } else if (website.pages?.length) {
+                                website = {
+                                    ...website,
+                                    pages: fixPlaceholderLinksInPages(website.pages),
                                 };
                             }
                             set((state) => ({
