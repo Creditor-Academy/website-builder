@@ -11,6 +11,7 @@ import {
   photoUrl,
 } from './PexelsStockSection';
 import type { PexelsPhoto, PexelsVideo } from '@/api/pexels';
+import { STOCK_LIBRARY, findStockLibraryCategory } from '@/data/stockLibrary';
 
 vi.mock('@/api/stock', () => ({
   getCuratedStockPhotos: vi.fn(),
@@ -407,5 +408,77 @@ describe('PexelsStockSection component', () => {
     await waitFor(() => {
       expect(screen.getByAltText('Initial Photo 1')).toBeDefined();
     });
+  });
+
+  it('opens a business type on the hand-picked set without calling live search, then loads more on request', async () => {
+    const onAdd = vi.fn();
+    const food = findStockLibraryCategory('food')!;
+    render(<PexelsStockSection query="" importingId={null} onAddToLibrary={onAdd} />);
+
+    fireEvent.click(screen.getByRole('button', { name: food.label }));
+
+    await waitFor(() => {
+      expect(screen.getByAltText(food.photos[0].alt)).toBeDefined();
+    });
+    expect(screen.getAllByRole('button', { name: 'Select' })).toHaveLength(food.photos.length);
+    expect(searchStockPhotos).not.toHaveBeenCalled();
+
+    // Adding goes through the normal stock import, by Pexels id
+    fireEvent.click(screen.getAllByRole('button', { name: 'Select' })[0]);
+    fireEvent.click(screen.getByRole('button', { name: 'Add to assets' }));
+    await waitFor(() => {
+      expect(onAdd).toHaveBeenCalledWith(
+        expect.objectContaining({ provider: 'pexels', providerId: food.photos[0].id, media: 'image' })
+      );
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'See more photos from Pexels' }));
+    await waitFor(() => {
+      expect(searchStockPhotos).toHaveBeenCalledWith(food.searchTerm, expect.objectContaining({ page: 1 }));
+    });
+  });
+
+  it('shows the hand-picked clips for a business type under Videos and credits the creator in the preview', async () => {
+    const health = findStockLibraryCategory('health')!;
+    render(<PexelsStockSection query="" importingId={null} onAddToLibrary={vi.fn()} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Videos' }));
+    fireEvent.click(screen.getByRole('button', { name: health.label }));
+
+    const clip = health.videos[0];
+    const still = await screen.findByAltText(clip.title!.slice(0, 80));
+    expect(searchStockVideos).not.toHaveBeenCalled();
+
+    fireEvent.click(still);
+    const credit = await screen.findByRole('link', { name: `By ${clip.user!.name} on Pexels` });
+    expect(credit.getAttribute('href')).toBe(clip.user!.url);
+  });
+});
+
+describe('stock library data', () => {
+  const items = STOCK_LIBRARY.flatMap((category) => [...category.photos, ...category.videos]);
+
+  it('has photos and clips in every business type and never repeats an item', () => {
+    for (const category of STOCK_LIBRARY) {
+      expect(category.photos.length, category.id).toBeGreaterThanOrEqual(5);
+      expect(category.videos.length, category.id).toBeGreaterThanOrEqual(2);
+    }
+    expect(new Set(items.map((item) => item.id)).size).toBe(items.length);
+  });
+
+  it('keeps the source page, creator and a description for every item', () => {
+    for (const category of STOCK_LIBRARY) {
+      for (const photo of category.photos) {
+        expect(photo.url).toMatch(new RegExp(`^https://www\\.pexels\\.com/photo/.*${photo.id}/$`));
+        expect(photo.photographer).toBeTruthy();
+        expect(photo.alt.length).toBeGreaterThan(10);
+      }
+      for (const video of category.videos) {
+        expect(video.url).toMatch(new RegExp(`^https://www\\.pexels\\.com/video/.*${video.id}/$`));
+        expect(video.user?.name).toBeTruthy();
+        expect(video.title!.length).toBeGreaterThan(10);
+        expect(video.video_files[0].link).toMatch(/^https:\/\/videos\.pexels\.com\/.*\.mp4$/);
+      }
+    }
   });
 });

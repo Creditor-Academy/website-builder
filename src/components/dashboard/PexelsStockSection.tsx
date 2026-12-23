@@ -39,6 +39,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { dashboardSearchInputClass } from '@/components/dashboard/DashboardPageShell';
 import { cn } from '@/lib/utils';
 import { parseStockSearchQuery } from '@/lib/stockSearch';
+import { STOCK_LIBRARY, findStockLibraryCategory } from '@/data/stockLibrary';
 
 const PAGE_SIZE = 20;
 
@@ -228,6 +229,16 @@ function SelectBadge({ selected, onToggle }: { selected: boolean; onToggle: () =
   );
 }
 
+function StockCredit({ name, url }: { name?: string; url?: string }) {
+  const label = `By ${name || 'a Pexels creator'} on Pexels`;
+  if (!url?.startsWith('https://')) return <span>{label}</span>;
+  return (
+    <a href={url} target="_blank" rel="noopener noreferrer" className="underline hover:text-[#0F172A]">
+      {label}
+    </a>
+  );
+}
+
 function pillClass(active: boolean) {
   return cn(
     'shrink-0 rounded-full px-2.5 py-1.5 text-[11px] font-medium transition-colors sm:px-3 sm:text-xs',
@@ -282,6 +293,8 @@ export function PexelsStockSection({
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [category, setCategory] = useState('');
+  const [business, setBusiness] = useState('');
+  const [showLiveResults, setShowLiveResults] = useState(false);
   const [orientation, setOrientation] = useState<'' | PexelsOrientation>('');
   const [size, setSize] = useState<'' | PexelsSize>('');
   const [color, setColor] = useState('');
@@ -292,12 +305,19 @@ export function PexelsStockSection({
   const gridTopRef = useRef<HTMLDivElement>(null);
   const loadLockRef = useRef(false);
   const isPanel = layout === 'panel';
-  const searchQuery = [term, category].filter(Boolean).join(' ');
+  const businessCategory = findStockLibraryCategory(business);
+  const searchQuery = [term, category || businessCategory?.searchTerm].filter(Boolean).join(' ');
   const hasFilters = Boolean(orientation || size || (!isPanel && !isVideo && color));
-  const filterKey = `${mediaType}|${searchQuery}|${orientation}|${size}|${isPanel || isVideo ? '' : color}`;
+  // A business type opens on our hand-picked set. Typing, filtering or asking for more goes to live Pexels search.
+  const readySet = businessCategory && !term && !hasFilters && !showLiveResults ? businessCategory : undefined;
+  const filterKey = `${mediaType}|${searchQuery}|${orientation}|${size}|${isPanel || isVideo ? '' : color}|${readySet?.id ?? ''}`;
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   const fetchPage = async (nextPage: number) => {
+    if (readySet) {
+      const items = isVideo ? readySet.videos : readySet.photos;
+      return { items: nextPage === 1 ? items : [], total: items.length, next: undefined };
+    }
     if (isVideo) {
       const options: PexelsVideoFilters = { page: nextPage, perPage: PAGE_SIZE, orientation, size };
       const result = searchQuery || orientation || size
@@ -415,8 +435,22 @@ export function PexelsStockSection({
     gridTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
+  const chooseBusiness = (id: string) => {
+    setBusiness(business === id ? '' : id);
+    setCategory('');
+    setShowLiveResults(false);
+  };
+
+  const chooseCategory = (id: string) => {
+    setCategory(category === id ? '' : id);
+    setBusiness('');
+    setShowLiveResults(false);
+  };
+
   const clearFilters = () => {
     setCategory('');
+    setBusiness('');
+    setShowLiveResults(false);
     setOrientation('');
     setSize('');
     setColor('');
@@ -518,14 +552,30 @@ export function PexelsStockSection({
                 </button>
               </div>
               <div className="min-w-0">
+                <p className="mb-1.5 text-[11px] font-medium text-slate-400">Business type</p>
+                <div className={cn(filterScrollClass, 'gap-1.5')}>
+                  {STOCK_LIBRARY.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      aria-pressed={business === item.id}
+                      onClick={() => chooseBusiness(item.id)}
+                      className={pillClass(business === item.id)}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="min-w-0">
                 <p className="mb-1.5 text-[11px] font-medium text-slate-400">Category</p>
                 <div className={cn(filterScrollClass, 'gap-1.5')}>
                   {CATEGORIES.map((item) => (
                     <button
                       key={item.id || 'all'}
                       type="button"
-                      onClick={() => setCategory(category === item.id ? '' : item.id)}
-                      className={pillClass(category === item.id)}
+                      onClick={() => chooseCategory(item.id)}
+                      className={pillClass(category === item.id && !business)}
                     >
                       {item.id === '' ? (isVideo ? 'All Videos' : 'All Images') : item.label}
                     </button>
@@ -536,7 +586,7 @@ export function PexelsStockSection({
           </div>
         )}
 
-        {(term || category || orientation || size || (!isVideo && color)) && (
+        {(term || category || business || orientation || size || (!isVideo && color)) && (
           <div className="flex min-w-0 flex-wrap items-center gap-2 text-xs text-slate-500 sm:text-sm">
             <span className="shrink-0">Filtered for</span>
             {term && (
@@ -547,6 +597,11 @@ export function PexelsStockSection({
             {category && (
               <button type="button" onClick={() => setCategory('')} className="inline-flex min-h-8 max-w-full items-center gap-1 truncate rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">
                 <span className="truncate">“{category}”</span> <X className="h-3 w-3 shrink-0" />
+              </button>
+            )}
+            {businessCategory && (
+              <button type="button" aria-label={`Remove ${businessCategory.label} filter`} onClick={() => chooseBusiness(business)} className="inline-flex min-h-8 max-w-full items-center gap-1 truncate rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">
+                <span className="truncate">{businessCategory.label}</span> <X className="h-3 w-3 shrink-0" />
               </button>
             )}
             {orientation && (
@@ -566,6 +621,16 @@ export function PexelsStockSection({
               </button>
             )}
           </div>
+        )}
+
+        {readySet && (
+          <p className="text-xs text-slate-500">
+            {`Hand-picked for ${readySet.label}. Free for commercial use under the `}
+            <a href="https://www.pexels.com/license/" target="_blank" rel="noopener noreferrer" className="underline hover:text-slate-700">
+              Pexels licence
+            </a>
+            .
+          </p>
         )}
 
         {loading && itemsCount === 0 ? (
@@ -674,6 +739,20 @@ export function PexelsStockSection({
               </div>
             )}
           </>
+        )}
+
+        {readySet && !loading && (
+          <div className="flex justify-center pt-1">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setShowLiveResults(true)}
+              className="h-9 rounded-full border-slate-200 bg-white px-4 text-xs font-medium text-slate-700 hover:bg-slate-50"
+            >
+              See more {isVideo ? 'videos' : 'photos'} from Pexels
+            </Button>
+          </div>
         )}
 
         <div className="flex flex-col gap-3.5 border-t border-slate-100 pt-6 pb-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
@@ -829,6 +908,11 @@ export function PexelsStockSection({
                     <span>{formatDuration(preview.video.duration)}</span>
                   </>
                 )}
+                <span className="mx-1">·</span>
+                <StockCredit
+                  name={preview.kind === 'video' ? preview.video.user?.name : preview.photo.photographer}
+                  url={preview.kind === 'video' ? preview.video.user?.url : preview.photo.photographer_url}
+                />
               </p>
               <div className="flex items-center gap-2">
                 <button
