@@ -11,9 +11,11 @@ import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from '@/components/ui/tooltip';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { PublishDialog } from './PublishDialog';
+import { DraftPreviewShareButton } from './DraftPreviewShareButton';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import logoMark from '@/assets/logo-mark.png';
+import { requestDesignSection, type DesignSection } from './designFocus';
 
 const iconBtnClass =
   'h-8 w-8 shrink-0 rounded-lg text-white/70 hover:bg-white/10 hover:text-white sm:h-9 sm:w-9';
@@ -58,14 +60,13 @@ export function EditorToolbar({ websiteId = '', onTabChange = (_tab: string) => 
     });
   };
 
-  const openDesignSection = (section: 'palettes' | 'fx') => {
+  const openDesignSection = (section: DesignSection) => {
+    // Record the request first: if the Design tab is not open yet, the panel reads it on mount.
+    requestDesignSection(section);
     if (onTabChange) {
       onTabChange('design');
       setLeftPanelVisible(true);
     }
-    window.setTimeout(() => {
-      window.dispatchEvent(new CustomEvent('webstudio:focus-design-section', { detail: section }));
-    }, 60);
   };
 
   const goDashboard = () => {
@@ -252,63 +253,83 @@ export function EditorToolbar({ websiteId = '', onTabChange = (_tab: string) => 
           </div>
 
           <div className="hidden items-center rounded-lg bg-white/10 p-0.5 lg:flex">
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-7 w-7 text-white/70 hover:bg-white/10 hover:text-white sm:h-8 sm:w-8"
-              title="Zoom out"
-              aria-label="Zoom out"
-              onClick={() => {
-                const current = editor.zoom || 100;
-                const prev = [...ZOOM_PRESETS].reverse().find((value) => value < current) ?? 25;
-                setZoom(prev);
-              }}
-            >
-              <Minus className="h-3.5 w-3.5" />
-            </Button>
-            <button
-              type="button"
-              className="min-w-[3rem] text-center text-[11px] font-semibold text-white/80"
-              title="Reset Zoom to 100%"
-              aria-label="Reset Zoom to 100%"
-              onClick={() => setZoom(100)}
-            >
-              {Math.round(editor.zoom || 100)}%
-            </button>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-7 w-7 text-white/70 hover:bg-white/10 hover:text-white sm:h-8 sm:w-8"
-              title="Zoom in"
-              aria-label="Zoom in"
-              onClick={() => {
-                const current = editor.zoom || 100;
-                const next = ZOOM_PRESETS.find((value) => value > current) ?? 200;
-                setZoom(next);
-              }}
-            >
-              <Plus className="h-3.5 w-3.5" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-7 w-7 text-white/70 hover:bg-white/10 hover:text-white sm:h-8 sm:w-8"
-              title="Fit to screen"
-              aria-label="Fit to screen"
-              onClick={() => {
-                const fit = document.querySelector<HTMLButtonElement>('[data-canvas-fit]');
-                if (fit) {
-                  fit.click();
-                  return;
-                }
-                const canvas = document.getElementById('tour-canvas');
-                const width = canvas?.clientWidth || DEVICE_WIDTHS.desktop;
-                const frame = DEVICE_WIDTHS[editor.device] || DEVICE_WIDTHS.desktop;
-                setZoom(Math.max(25, Math.min(100, Math.floor(((width - 64) / frame) * 100))));
-              }}
-            >
-              <span className="text-[9px] font-bold">Fit</span>
-            </Button>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7 text-white/70 hover:bg-white/10 hover:text-white sm:h-8 sm:w-8"
+                  title="Zoom out"
+                  aria-label="Zoom out"
+                  onClick={() => {
+                    const current = editor.zoom || 100;
+                    const prev = [...ZOOM_PRESETS].reverse().find((value) => value < current) ?? 25;
+                    setZoom(prev);
+                  }}
+                >
+                  <Minus className="h-3.5 w-3.5" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" className="border-[#1e293b] bg-[#0F172A] text-white">Zoom out</TooltipContent>
+            </Tooltip>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  className="min-w-[3rem] text-center text-[11px] font-semibold text-white/80"
+                  title="Reset Zoom to 100%"
+                  aria-label="Reset Zoom to 100%"
+                  onClick={() => setZoom(100)}
+                >
+                  {Math.round(editor.zoom || 100)}%
+                </button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" className="border-[#1e293b] bg-[#0F172A] text-white">Reset zoom to 100%</TooltipContent>
+            </Tooltip>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7 text-white/70 hover:bg-white/10 hover:text-white sm:h-8 sm:w-8"
+                  title="Zoom in"
+                  aria-label="Zoom in"
+                  onClick={() => {
+                    const current = editor.zoom || 100;
+                    const next = ZOOM_PRESETS.find((value) => value > current) ?? 200;
+                    setZoom(next);
+                  }}
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" className="border-[#1e293b] bg-[#0F172A] text-white">Zoom in</TooltipContent>
+            </Tooltip>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7 text-white/70 hover:bg-white/10 hover:text-white sm:h-8 sm:w-8"
+                  title="Fit to screen"
+                  aria-label="Fit to screen"
+                  onClick={() => {
+                    const fit = document.querySelector<HTMLButtonElement>('[data-canvas-fit]');
+                    if (fit) {
+                      fit.click();
+                      return;
+                    }
+                    const canvas = document.getElementById('tour-canvas');
+                    const width = canvas?.clientWidth || DEVICE_WIDTHS.desktop;
+                    const frame = DEVICE_WIDTHS[editor.device] || DEVICE_WIDTHS.desktop;
+                    setZoom(Math.max(25, Math.min(100, Math.floor(((width - 64) / frame) * 100))));
+                  }}
+                >
+                  <span className="text-[9px] font-bold">Fit</span>
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" className="border-[#1e293b] bg-[#0F172A] text-white">Fit to screen</TooltipContent>
+            </Tooltip>
           </div>
 
           <Tooltip>
@@ -329,6 +350,10 @@ export function EditorToolbar({ websiteId = '', onTabChange = (_tab: string) => 
             </TooltipTrigger>
             <TooltipContent side="bottom" className="border-[#1e293b] bg-[#0F172A] text-white">Preview Mode</TooltipContent>
           </Tooltip>
+
+          {!isTemplateEditor && websiteId && (
+            <DraftPreviewShareButton websiteId={websiteId} className="hidden sm:inline-flex" />
+          )}
 
           <Tooltip>
             <TooltipTrigger asChild>
@@ -360,7 +385,7 @@ export function EditorToolbar({ websiteId = '', onTabChange = (_tab: string) => 
                 <Palette className="h-4 w-4" />
               </Button>
             </TooltipTrigger>
-            <TooltipContent side="bottom" className="border-[#1e293b] bg-[#0F172A] text-white">Color Palettes</TooltipContent>
+            <TooltipContent side="bottom" className="border-[#1e293b] bg-[#0F172A] text-white">Switch Palette: colour palettes and brand colours</TooltipContent>
           </Tooltip>
 
           <Tooltip>
@@ -377,7 +402,7 @@ export function EditorToolbar({ websiteId = '', onTabChange = (_tab: string) => 
                 <Sparkles className="h-4 w-4" />
               </Button>
             </TooltipTrigger>
-            <TooltipContent side="bottom" className="border-[#1e293b] bg-[#0F172A] text-white">Global FX &amp; Surfaces</TooltipContent>
+            <TooltipContent side="bottom" className="border-[#1e293b] bg-[#0F172A] text-white">Global FX: corners, shadows, glass and animation</TooltipContent>
           </Tooltip>
 
           <Tooltip>

@@ -366,17 +366,35 @@ export function CanvasProperties() {
                 onChange={(event) => updatePageSEO(page.id, { title: event.target.value })}
               />
             </Field>
-            <Field label={`Meta description (${Math.min(descriptionLength, 160)}/160)`}>
+            <Field label={`Meta description (${descriptionLength}/160)`}>
               <Textarea
                 value={meta.description || ''}
-                maxLength={160}
                 placeholder="Concise summary for search engines and social shares"
-                onChange={(event) => updatePageSEO(page.id, { description: event.target.value.slice(0, 160) })}
+                aria-invalid={descriptionLength > 160}
+                onChange={(event) => {
+                  const next = event.target.value;
+                  // WS-013: typing stops at 160. A longer saved description (e.g. from a template)
+                  // can still be shortened by deleting, instead of being cut on the first key press.
+                  if (next.length > 160 && next.length >= descriptionLength) {
+                    if (descriptionLength < 160) updatePageSEO(page.id, { description: next.slice(0, 160) });
+                    return;
+                  }
+                  updatePageSEO(page.id, { description: next });
+                }}
               />
               {descriptionLength > 160 ? (
-                <p className="mt-1 text-xs text-rose-600">
-                  Meta description exceeds 160 characters and will be truncated in search snippets.
-                </p>
+                <div className="mt-1 flex flex-wrap items-center gap-2">
+                  <p className="text-xs text-rose-600" role="alert">
+                    {descriptionLength - 160} characters over the 160 limit. Search results cut it off.
+                  </p>
+                  <button
+                    type="button"
+                    className="text-xs font-semibold text-[#0F172A] underline underline-offset-2"
+                    onClick={() => updatePageSEO(page.id, { description: (meta.description || '').slice(0, 160).trimEnd() })}
+                  >
+                    Trim to 160
+                  </button>
+                </div>
               ) : descriptionLength >= 150 ? (
                 <p className="mt-1 text-xs text-amber-700">
                   Approaching the 160-character search snippet limit ({160 - descriptionLength} remaining).

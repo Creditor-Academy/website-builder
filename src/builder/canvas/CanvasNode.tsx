@@ -4,7 +4,7 @@ import { ChevronUp, Lock } from 'lucide-react';
 import { RiDragMove2Fill } from 'react-icons/ri';
 import useBuilderStore from '@/store/useBuilderStore';
 import { cn } from '@/lib/utils';
-import type { CanvasContainer, CanvasElement, CanvasSection, CanvasStyles, DeviceId, NodeKind } from '@/builder/types';
+import { DEVICE_WIDTHS, type CanvasContainer, type CanvasElement, type CanvasSection, type CanvasStyles, type DeviceId, type NodeKind } from '@/builder/types';
 import { resolveStyles, stylesToCss } from '@/builder/styles';
 import { sortByOrder, isFreePositioned } from '@/builder/tree';
 import { computeCanvasSectionMinHeight, isLayoutSurface, resolveResponsiveContainerLayout } from '@/builder/freeMove';
@@ -404,8 +404,24 @@ export const CanvasContainerNode = memo(function CanvasContainerNode({
     responsiveLayout.requiredHeight || 0,
     responsiveHeightOverride || 0
   );
+  const responsiveContainerBounds: CSSProperties = (() => {
+    if (!free || device === 'desktop') return {};
+    const targetWidth = DEVICE_WIDTHS[device] || DEVICE_WIDTHS.mobile;
+    const gutter = device === 'mobile' ? 20 : 32;
+    const maxFitW = Math.max(120, targetWidth - gutter * 2);
+    const rawW = typeof css.width === 'string' && css.width.endsWith('px') ? parseFloat(css.width) : NaN;
+    const clampedW = Number.isFinite(rawW) ? Math.min(maxFitW, Math.max(120, rawW)) : maxFitW;
+    const rawL = typeof css.left === 'string' && css.left.endsWith('px') ? parseFloat(css.left) : gutter;
+    const clampedL = Math.max(gutter, Math.min(Number.isFinite(rawL) ? rawL : gutter, targetWidth - gutter - clampedW));
+    return {
+      width: `${Math.round(clampedW)}px`,
+      left: `${Math.round(clampedL)}px`,
+      maxWidth: '100%',
+    };
+  })();
   const containerCss: CSSProperties = {
     ...css,
+    ...responsiveContainerBounds,
     ...(responsiveTopOverride !== undefined ? { top: `${responsiveTopOverride}px` } : {}),
     ...(effectiveMinHeight > 0 ? { minHeight: `${effectiveMinHeight}px` } : {}),
     ...(responsiveLayout.requiredHeight > 0 && css.height && effectiveMinHeight > (parseFloat(String(css.height)) || 0)

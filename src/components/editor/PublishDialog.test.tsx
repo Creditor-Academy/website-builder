@@ -98,6 +98,22 @@ describe('PublishDialog', () => {
     expect(publishService.publishWebsite).not.toHaveBeenCalled();
   });
 
+  it('does not show an invalid address in the helper text while the subdomain is invalid', () => {
+    render(
+      <PublishDialog open={true} onOpenChange={() => {}} websiteId="site-1" />
+    );
+
+    const input = screen.getByLabelText('Web Studio subdomain');
+    fireEvent.change(input, { target: { value: 'QA Test!!_' } });
+
+    expect(screen.queryByText(/QA Test!!_\./)).not.toBeInTheDocument();
+    expect(screen.getByText(/Use lowercase letters, numbers and hyphens/)).toBeInTheDocument();
+
+    fireEvent.change(input, { target: { value: 'qa-test' } });
+    expect(screen.getByText('qa-test.webstudio.lmsathena.com')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Publish Website/i })).not.toBeDisabled();
+  });
+
   it('allows updating an already published website without changing the subdomain', async () => {
     useBuilderStore.setState({
       websites: [

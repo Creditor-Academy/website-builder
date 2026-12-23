@@ -351,6 +351,31 @@ describe('QA Bug Sheet regressions', () => {
     expect(screen.getByText(/approaching the 160-character search snippet limit/i)).toBeInTheDocument();
   });
 
+  it('WS-013 (WS-NEW-07): a saved description over 160 shows its real count, can be shortened, and trims on request', () => {
+    const longDesc = 'b'.repeat(172);
+    const page = { id: 'p-meta2', name: 'Home', slug: '/', sections: [], meta: { title: 'Home', description: longDesc } };
+    useBuilderStore.setState({
+      activeWebsiteId: 'w-meta2',
+      activePageId: 'p-meta2',
+      websites: [{ id: 'w-meta2', name: 'SEO Site', status: 'Draft', pages: [page] }] as any,
+      editor: { ...useBuilderStore.getState().editor, selectedNodeId: null, selectedKind: null },
+    });
+
+    render(<CanvasProperties />);
+    expect(screen.getByText('Meta description (172/160)')).toBeInTheDocument();
+    expect(screen.getByText(/12 characters over the 160 limit/i)).toBeInTheDocument();
+
+    const textarea = screen.getByPlaceholderText('Concise summary for search engines and social shares');
+    fireEvent.change(textarea, { target: { value: 'b'.repeat(171) } });
+    expect(useBuilderStore.getState().getActivePage()?.meta?.description).toHaveLength(171);
+    fireEvent.change(textarea, { target: { value: 'b'.repeat(175) } });
+    expect(useBuilderStore.getState().getActivePage()?.meta?.description).toHaveLength(171);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Trim to 160' }));
+    expect(useBuilderStore.getState().getActivePage()?.meta?.description).toHaveLength(160);
+    expect(screen.getByText('Meta description (160/160)')).toBeInTheDocument();
+  });
+
   it('WS-015: SiteSettings shows accurate SSL ready on publish state before publishing and active after publishing', async () => {
     useBuilderStore.setState({
       activeWebsiteId: 'w-ssl',
@@ -515,6 +540,22 @@ describe('QA Bug Sheet regressions', () => {
     for (const img of images) {
       expect(img.styles.objectFit).toBe('contain');
       expect(img.styles.borderRadius).toBe('0px');
+    }
+  });
+
+  it('WS-025 (20 Dec retest): every logo-cloud logo gets the same box, no wider than 160 px, on every device', () => {
+    const logoCloud = createDefaultLogoCloudSection();
+    const canvasSec = explodePrebuiltSection(logoCloud, 'p-1', 0);
+    const images = (canvasSec.children?.[0]?.children || []).filter((el) => el.type === 'image');
+    expect(images.length).toBe(5);
+    const sizes = new Set(images.map((img) => `${img.styles.width}x${img.styles.height}`));
+    expect(sizes.size).toBe(1);
+    for (const img of images) {
+      expect(parseFloat(String(img.styles.width))).toBeLessThanOrEqual(160);
+      expect(img.styles.height).toBe('40px');
+      expect((img.properties?.freePosition as { height?: number })?.height).toBe(40);
+      expect(img.responsiveStyles?.tablet?.height).toBe('40px');
+      expect(parseFloat(String(img.responsiveStyles?.mobile?.width))).toBeLessThanOrEqual(160);
     }
   });
 
