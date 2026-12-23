@@ -169,4 +169,28 @@ describe('hero minHeight calculation', () => {
     expect(computeCanvasSectionMinHeight(520, 420)).toBe(520);
     expect(computeCanvasSectionMinHeight(420, 680)).toBe(680);
   });
+
+  it('does not misparse percentage widths as 100px or squash padded buttons on mobile', () => {
+    const pctHeading = makeElement(
+      'pct-heading',
+      'text',
+      { left: '20px', top: '20px', width: '100%', fontSize: '36px', padding: '12px 0' },
+      { tag: 'h1', text: 'Build Modern Websites Without Writing Code' },
+    );
+    const paddedBtn = makeElement(
+      'padded-btn',
+      'button',
+      { left: '20px', top: '120px', width: '50%', height: '48px', fontSize: '15px', padding: '14px 36px' },
+      { label: 'Get Started Free' },
+    );
+
+    const { byId } = resolveResponsiveContainerLayout([pctHeading, paddedBtn], 'mobile');
+    const maxMobileContentW = DEVICE_WIDTHS.mobile - 40;
+
+    expect(byId['pct-heading'].width).toBe(maxMobileContentW);
+    expect(byId['padded-btn'].width).toBeGreaterThanOrEqual(220);
+    expect(byId['padded-btn'].width).toBeLessThanOrEqual(maxMobileContentW);
+    expect(byId['padded-btn'].styles.wordBreak).toBe('normal');
+    expect(byId['pct-heading'].top + byId['pct-heading'].height).toBeLessThanOrEqual(byId['padded-btn'].top);
+  });
 });
