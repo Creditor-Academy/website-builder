@@ -169,4 +169,39 @@ describe('hero minHeight calculation', () => {
     expect(computeCanvasSectionMinHeight(520, 420)).toBe(520);
     expect(computeCanvasSectionMinHeight(420, 680)).toBe(680);
   });
+
+  it('applies readable light text colors on dark-background hero and gradient cta sections', () => {
+    const darkHero = explodePrebuiltSection(
+      {
+        id: 'hero-dark',
+        type: 'hero',
+        styles: { backgroundColor: '#064e3b', color: '#0f172a' },
+        content: { headline: 'Conscious Goods', subheadline: 'Ethically sourced.' },
+      },
+      'page-1',
+      0,
+    );
+    const heroTexts = darkHero.children.flatMap((c) => c.children || []).filter((el) => el.type === 'text');
+    expect(heroTexts[0]?.styles?.color).toBe('#ffffff');
+    expect(heroTexts[1]?.styles?.color).toBe('#e2e8f0');
+
+    const gradientCta = explodePrebuiltSection(
+      {
+        id: 'cta-sale',
+        type: 'cta',
+        styles: {
+          useGradient: true,
+          backgroundGradient: 'linear-gradient(135deg, #059669 0%, #0d9488 100%)',
+          headingColor: '#ffffff',
+          paragraphColor: '#ccfbf1',
+        },
+        content: { headline: 'Summer Sale', subheadline: '40% off everything' },
+      },
+      'page-1',
+      1,
+    );
+    const ctaTexts = gradientCta.children.flatMap((c) => c.children || []).filter((el) => el.type === 'text');
+    expect(ctaTexts[0]?.styles?.color).toBe('#ffffff');
+    expect(ctaTexts[1]?.styles?.color).toBe('#ccfbf1');
+  });
 });

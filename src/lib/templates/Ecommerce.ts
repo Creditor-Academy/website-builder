@@ -27,12 +27,11 @@ export const createEcommerceHeroSection = () => ({
   locked: false,
   styles: {
     backgroundColor: '#4b5563',
-
     padding: '120px 0',
-
     minHeight: '80vh',
-
-    color: '#0f172a',
+    color: '#ffffff',
+    headingColor: '#ffffff',
+    paragraphColor: '#e2e8f0',
   },
   content: {
     headline: 'Conscious Goods for the Modern Home',

@@ -111,6 +111,66 @@ function buttonWidthFor(label: string, maxW = 320): number {
   return Math.max(168, Math.min(maxW, Math.round(label.length * 9.5 + 48)));
 }
 
+function isDarkBackgroundColor(rawBg?: string): boolean {
+  if (!rawBg) return false;
+  const trimmed = rawBg.trim();
+  const hexMatch = trimmed.match(/#([0-9a-fA-F]{3,8})\b/);
+  if (hexMatch) {
+    let hex = hexMatch[1];
+    if (hex.length === 3) {
+      hex = hex.split('').map((c) => c + c).join('');
+    }
+    if (hex.length >= 6) {
+      const r = parseInt(hex.slice(0, 2), 16);
+      const g = parseInt(hex.slice(2, 4), 16);
+      const b = parseInt(hex.slice(4, 6), 16);
+      return (r * 299 + g * 587 + b * 114) / 1000 < 140;
+    }
+  }
+  const rgbMatch = trimmed.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+  if (rgbMatch) {
+    const r = Number(rgbMatch[1]);
+    const g = Number(rgbMatch[2]);
+    const b = Number(rgbMatch[3]);
+    return (r * 299 + g * 587 + b * 114) / 1000 < 140;
+  }
+  return false;
+}
+
+function applySectionTextContrast(elements: CanvasElement[], styles: Record<string, unknown>): CanvasElement[] {
+  const bg = textOf(styles?.useGradient && styles?.backgroundGradient ? styles.backgroundGradient : styles?.backgroundColor || styles?.backgroundGradient);
+  const darkBg = isDarkBackgroundColor(bg);
+  const explicitHeading = textOf(styles?.headingColor);
+  const explicitPara = textOf(styles?.paragraphColor);
+  const fallbackColor = textOf(styles?.color);
+
+  const safeColor = (preferred: string, darkFallback: string): string => {
+    if (preferred && (!darkBg || !isDarkBackgroundColor(preferred))) return preferred;
+    if (darkBg) return darkFallback;
+    return fallbackColor && !isDarkBackgroundColor(fallbackColor) ? fallbackColor : preferred;
+  };
+
+  const headingColor = safeColor(explicitHeading || fallbackColor, '#ffffff');
+  const paraColor = safeColor(explicitPara || fallbackColor, '#e2e8f0');
+
+  if (!headingColor && !paraColor && !darkBg) return elements;
+
+  return elements.map((el) => {
+    if (el.type !== 'text') return el;
+    const tag = String(el.content?.tag || 'p').toLowerCase();
+    const isHeading = tag.startsWith('h') || el.styles?.fontWeight === '700';
+    const nextColor = isHeading ? headingColor : paraColor;
+    if (!nextColor) return el;
+    return {
+      ...el,
+      styles: {
+        ...el.styles,
+        color: nextColor,
+      },
+    };
+  });
+}
+
 function button(parentId: string, order: number, label: string, x: number, y: number, href?: string): CanvasElement {
   const element = createButtonElement(parentId, order);
   const resolvedHref = href && href.trim() && href.trim() !== '#' ? href.trim() : element.content.href;
@@ -1098,7 +1158,8 @@ export function explodePrebuiltSection(raw: Record<string, unknown>, pageId: str
     : [
         (() => {
           const container = slideContainer(id, `${MIN_SECTION_HEIGHT}px`);
-          container.children = explodeContent(type, content, container.id, styles as Record<string, unknown>).map((element, index) => ({
+          const rawElements = explodeContent(type, content, container.id, styles as Record<string, unknown>);
+          container.children = applySectionTextContrast(rawElements, styles as Record<string, unknown>).map((element, index) => ({
             ...element,
             parentId: container.id,
             order: index,
