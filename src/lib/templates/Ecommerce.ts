@@ -38,7 +38,7 @@ export const createEcommerceHeroSection = () => ({
     headline: 'Conscious Goods for the Modern Home',
     subheadline: 'Eco-friendly, ethically sourced, and designed to last a lifetime.',
     ctaText: 'Shop New Arrivals',
-    imageUrl: 'https://webstudio.lmsathena.com/defaults/cover.png', // New hero image
+    imageUrl: 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=1200&q=80',
   },
   components: [],
 });
@@ -51,14 +51,17 @@ export const createEcommerceCategoriesSection = () => ({
   locked: false,
   styles: {
     backgroundColor: '#f8fafc',
-    padding: '100px 0',
+    padding: '80px 0',
   },
   content: {
     headline: 'Shop by Category',
     features: [
-      { id: uuidv4(), icon: 'ShoppingBag', title: 'Living Room', description: 'Eco-friendly furniture' },
-      { id: uuidv4(), icon: 'Smartphone', title: 'Accessories', description: 'Sustainable tech gear' },
-      { id: uuidv4(), icon: 'Layers', title: 'Home Decor', description: 'Artisan crafted pieces' },
+      { id: uuidv4(), icon: 'Home', title: 'Living Room', description: 'Eco-friendly furniture crafted from reclaimed woods' },
+      { id: uuidv4(), icon: 'Smartphone', title: 'Accessories', description: 'Sustainable tech gear and recycled materials' },
+      { id: uuidv4(), icon: 'Layers', title: 'Home Decor', description: 'Handcrafted artisan pieces with low footprint' },
+      { id: uuidv4(), icon: 'Coffee', title: 'Kitchen & Dining', description: 'Zero-waste cookware and organic ceramics' },
+      { id: uuidv4(), icon: 'ShoppingBag', title: 'Organic Apparel', description: 'Fair-trade garments made from certified cotton' },
+      { id: uuidv4(), icon: 'Heart', title: 'Wellness & Care', description: 'Pure plant-based personal and home remedies' },
     ],
   },
   components: [],
@@ -66,20 +69,44 @@ export const createEcommerceCategoriesSection = () => ({
 
 export const createEcommerceProductsSection = () => ({
   id: uuidv4(),
-  type: 'gallery',
+  type: 'services',
   name: 'Featured Products',
   visible: true,
   locked: false,
   styles: {
-    backgroundColor: '#f8fafc',
-    padding: '100px 0',
+    backgroundColor: '#ffffff',
+    padding: '80px 0',
   },
   content: {
     headline: 'Featured Collection',
-    images: [
-      { id: uuidv4(), url: 'https://webstudio.lmsathena.com/defaults/cover.png', title: 'Premium Headphones' },
-      { id: uuidv4(), url: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRaDgqqjUgpGs01gcneUe1YyKD4pP-lQL6cfw&s', title: 'Retro Camera' },
-      { id: uuidv4(), url: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTM0TnAVV3V1VapV23zfgGxwgFLq6DgmU5RiA&s', title: 'Minimalist Watch' },
+    services: [
+      {
+        id: uuidv4(),
+        imageUrl: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80',
+        title: 'Premium Headphones',
+        price: 129,
+        description: 'Recycled aluminum frame with 40-hour battery life.',
+        ctaText: 'Add to Cart',
+        href: '#contact',
+      },
+      {
+        id: uuidv4(),
+        imageUrl: 'https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?auto=format&fit=crop&w=800&q=80',
+        title: 'Retro Camera',
+        price: 249,
+        description: 'Refurbished classic body with modern optics.',
+        ctaText: 'Add to Cart',
+        href: '#contact',
+      },
+      {
+        id: uuidv4(),
+        imageUrl: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80',
+        title: 'Minimalist Watch',
+        price: 179,
+        description: 'Solar-powered movement with vegan leather strap.',
+        ctaText: 'Add to Cart',
+        href: '#contact',
+      },
     ],
   },
   components: [],
@@ -98,6 +125,7 @@ export const createEcommerceOfferSection = () => ({
   },
   content: {
     headline: 'Summer Sale: 40% OFF Everything',
+    subheadline: 'Sustainable style at a better price — while supplies last.',
     ctaText: 'Claim Your Discount'
   },
   components: [],

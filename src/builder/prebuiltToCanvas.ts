@@ -262,11 +262,17 @@ function explodeContent(type: string, content: Record<string, unknown>, parentId
   if (type === 'cta') {
     const tW = T_CONTENT;
     const mW = M_CONTENT;
+    const hasGradient = Boolean(styles?.useGradient || styles?.backgroundGradient);
+    const resolvedHeadingColor = textOf(styles?.headingColor) || (hasGradient ? '#ffffff' : textOf(styles?.color));
+    const resolvedParaColor = textOf(styles?.paragraphColor) || (hasGradient ? '#e2e8f0' : textOf(styles?.color));
     let y = 40;
     let tY = T_MARGIN;
     let mY = 28;
     if (title) {
       const h = heading(parentId, order, title, MARGIN, y, 760, '36px');
+      if (resolvedHeadingColor) {
+        h.styles = { ...h.styles, color: resolvedHeadingColor };
+      }
       const tH = blockHeight(title, tW, 30, 1.25);
       const mH = blockHeight(title, mW, 26, 1.25);
       h.responsiveStyles = {
@@ -280,6 +286,9 @@ function explodeContent(type: string, content: Record<string, unknown>, parentId
     }
     if (sub) {
       const p = paragraph(parentId, order, sub, MARGIN, y, 640, '18px');
+      if (resolvedParaColor) {
+        p.styles = { ...p.styles, color: resolvedParaColor };
+      }
       const tH = blockHeight(sub, tW, 16, 1.55);
       const mH = blockHeight(sub, mW, 15, 1.55);
       p.responsiveStyles = {
@@ -776,9 +785,10 @@ function explodeContent(type: string, content: Record<string, unknown>, parentId
     let height = 0;
     if (src && media) height += mediaHeight + 16;
     if (card.icon && !media) height += 44;
-    if (cardTitle) height += blockHeight(cardTitle, w, titleSize, 1.25) + 8;
-    if (card.price != null) height += blockHeight(`$${card.price}`, w, 32, 1.2) + 8;
-    if (cardBody && type !== 'gallery' && type !== 'logocloud') height += blockHeight(cardBody, w, 15, 1.55) + 8;
+    if (cardTitle) height += blockHeight(cardTitle, w, titleSize, 1.25) + 14;
+    if (card.price != null) height += blockHeight(`$${card.price}`, w, 32, 1.2) + 10;
+    if (cardBody && type !== 'gallery' && type !== 'logocloud') height += blockHeight(cardBody, w, 15, 1.55) + 10;
+    if (card.ctaText) height += 52;
     features.forEach((feature) => {
       height += blockHeight(feature, w, 14, 1.45) + 4;
     });
@@ -889,23 +899,24 @@ function explodeContent(type: string, content: Record<string, unknown>, parentId
           mobile: { left: `${mX}px`, top: `${mCy}px`, width: `${mW}px`, height: `${mH}px`, fontSize: `${size}px` },
         };
         push(h);
-        cy += blockHeight(entry.cardTitle, cellW, size, 1.25) + 8;
-        tCy += tH + 8;
-        mCy += mH + 8;
+        cy += blockHeight(entry.cardTitle, cellW, size, 1.25) + 14;
+        tCy += tH + 14;
+        mCy += mH + 14;
       }
       if (cards[cardIndex]?.price != null) {
-        const price = `$${cards[cardIndex].price}`;
-        const h = heading(parentId, order, price, x, cy, cellW, '32px');
-        const tH = blockHeight(price, tCellW, 32, 1.2);
-        const mH = blockHeight(price, mW, 32, 1.2);
+        const rawPrice = cards[cardIndex].price;
+        const price = typeof rawPrice === 'string' && rawPrice.trim().startsWith('$') ? rawPrice.trim() : `$${rawPrice}`;
+        const h = heading(parentId, order, price, x, cy, cellW, '28px');
+        const tH = blockHeight(price, tCellW, 24, 1.2);
+        const mH = blockHeight(price, mW, 24, 1.2);
         h.responsiveStyles = {
-          tablet: { left: `${tX}px`, top: `${tCy}px`, width: `${tCellW}px`, height: `${tH}px`, fontSize: '32px' },
-          mobile: { left: `${mX}px`, top: `${mCy}px`, width: `${mW}px`, height: `${mH}px`, fontSize: '32px' },
+          tablet: { left: `${tX}px`, top: `${tCy}px`, width: `${tCellW}px`, height: `${tH}px`, fontSize: '24px' },
+          mobile: { left: `${mX}px`, top: `${mCy}px`, width: `${mW}px`, height: `${mH}px`, fontSize: '24px' },
         };
         push(h);
-        cy += blockHeight(price, cellW, 32, 1.2) + 8;
-        tCy += tH + 8;
-        mCy += mH + 8;
+        cy += blockHeight(price, cellW, 28, 1.2) + 10;
+        tCy += tH + 10;
+        mCy += mH + 10;
       }
       if (entry.cardBody && !(type === 'gallery' || type === 'logocloud')) {
         const p = paragraph(parentId, order, entry.cardBody, x, cy, cellW, '15px');
@@ -916,9 +927,23 @@ function explodeContent(type: string, content: Record<string, unknown>, parentId
           mobile: { left: `${mX}px`, top: `${mCy}px`, width: `${mW}px`, height: `${mH}px`, fontSize: '15px' },
         };
         push(p);
-        cy += blockHeight(entry.cardBody, cellW, 15, 1.55) + 8;
-        tCy += tH + 8;
-        mCy += mH + 8;
+        cy += blockHeight(entry.cardBody, cellW, 15, 1.55) + 10;
+        tCy += tH + 10;
+        mCy += mH + 10;
+      }
+      const cardCta = textOf(cards[cardIndex]?.ctaText);
+      if (cardCta) {
+        const cardHref = textOf(cards[cardIndex]?.href) || '#contact';
+        const btnW = buttonWidthFor(cardCta, cellW);
+        const btn = button(parentId, order, cardCta, x, cy, cardHref);
+        btn.responsiveStyles = {
+          tablet: { left: `${tX}px`, top: `${tCy}px`, width: `${Math.min(btnW, tCellW)}px`, height: '44px' },
+          mobile: { left: `${mX}px`, top: `${mCy}px`, width: `${Math.min(btnW, mW)}px`, height: '44px' },
+        };
+        push(btn);
+        cy += 52;
+        tCy += 52;
+        mCy += 52;
       }
       entry.features.forEach((feature) => {
         const p = paragraph(parentId, order, feature, x, cy, cellW, '14px');
