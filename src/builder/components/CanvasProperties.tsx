@@ -74,7 +74,7 @@ function SectionShowFields({ section, onChange }: { section: CanvasSection; onCh
           </Field>
         </>
       )}
-      {show && <p className="text-[11px] text-slate-500">Open it with a button that links to #{anchor}.</p>}
+      {show && <p className="text-xs text-slate-500">Open it with a button that links to #{anchor}.</p>}
     </>
   );
 }
@@ -1588,7 +1588,7 @@ export function CanvasProperties() {
                 </Field>
                 <MotionSelect label="Hover" options={HOVERS} value={node.animation?.hover} onChange={(hover) => updateCanvasNode(node.id, { animation: { ...node.animation, hover } })} />
                 <MotionSelect label="Keeps moving" options={LOOPS} value={node.animation?.scroll} onChange={(scroll) => updateCanvasNode(node.id, { animation: { ...node.animation, scroll } })} />
-                <p className="text-[11px] text-slate-500">Plays in Preview and on the published page.</p>
+                <p className="text-xs text-slate-500">Plays in Preview and on the published page.</p>
               </>
             )}
           </Group>
