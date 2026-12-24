@@ -149,9 +149,9 @@ export const createEcommerceFooter = () => ({
   logo: { text: 'EcoShop', imageUrl: '' },
   description: 'Sustainable goods for a better planet. Shop conscious.',
   socialLinks: [
-    { id: uuidv4(), platform: 'facebook', href: '#' },
-    { id: uuidv4(), platform: 'instagram', href: '#' },
-    { id: uuidv4(), platform: 'twitter', href: '#' },
+    { id: uuidv4(), platform: 'facebook', href: 'https://facebook.com' },
+    { id: uuidv4(), platform: 'instagram', href: 'https://instagram.com' },
+    { id: uuidv4(), platform: 'twitter', href: 'https://x.com' },
   ],
   columns: [
     {

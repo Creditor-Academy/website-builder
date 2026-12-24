@@ -349,10 +349,10 @@ export const createBusinessFooter = () => ({
   logo: { text: 'Elevate', imageUrl: '' },
   description: 'Transforming businesses into industry leaders through strategic excellence and innovative solutions.',
   socialLinks: [
-    { id: uuidv4(), platform: 'linkedin', href: '#' },
-    { id: uuidv4(), platform: 'twitter', href: '#' },
-    { id: uuidv4(), platform: 'facebook', href: '#' },
-    { id: uuidv4(), platform: 'instagram', href: '#' },
+    { id: uuidv4(), platform: 'linkedin', href: 'https://linkedin.com' },
+    { id: uuidv4(), platform: 'twitter', href: 'https://x.com' },
+    { id: uuidv4(), platform: 'facebook', href: 'https://facebook.com' },
+    { id: uuidv4(), platform: 'instagram', href: 'https://instagram.com' },
   ],
   columns: [
     {
@@ -372,17 +372,13 @@ export const createBusinessFooter = () => ({
         { id: uuidv4(), label: 'About Us', href: '#about' },
         { id: uuidv4(), label: 'Our Approach', href: '#approach' },
         { id: uuidv4(), label: 'Success Stories', href: '#results' },
-        { id: uuidv4(), label: 'Careers', href: '#' },
       ],
     },
     {
       id: uuidv4(),
       title: 'Resources',
       links: [
-        { id: uuidv4(), label: 'Case Studies', href: '#' },
-        { id: uuidv4(), label: 'White Papers', href: '#' },
-        { id: uuidv4(), label: 'Blog', href: '#' },
-        { id: uuidv4(), label: 'Podcast', href: '#' },
+        { id: uuidv4(), label: 'Case Studies', href: '#results' },
       ],
     },
     // {
