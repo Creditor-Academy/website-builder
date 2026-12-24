@@ -493,7 +493,7 @@ export function SiteSettings() {
                                     className={inputClass}
                                 />
                                 {gaError && (
-                                    <p role="alert" className="text-[11px] text-rose-300">
+                                    <p role="alert" className="text-xs text-rose-300">
                                         {gaError}
                                     </p>
                                 )}
@@ -512,7 +512,7 @@ export function SiteSettings() {
                                     className={inputClass}
                                 />
                                 {gtmError && (
-                                    <p role="alert" className="text-[11px] text-rose-300">
+                                    <p role="alert" className="text-xs text-rose-300">
                                         {gtmError}
                                     </p>
                                 )}
@@ -530,13 +530,13 @@ export function SiteSettings() {
                                     placeholder='<meta name="google-site-verification" content="..." />'
                                     rows={4}
                                     aria-invalid={Boolean(headCodeError)}
-                                    className="min-h-[84px] rounded-xl border-white/15 bg-white/10 font-mono text-[11px] text-white placeholder:text-white/40 focus-visible:ring-white/30"
+                                    className="min-h-[84px] rounded-xl border-white/15 bg-white/10 font-mono text-xs text-white placeholder:text-white/40 focus-visible:ring-white/30"
                                 />
-                                <p className="text-[11px] leading-relaxed text-slate-300">
+                                <p className="text-xs leading-relaxed text-slate-300">
                                     Injected into &lt;head&gt; on your published site only; never executed inside the editor.
                                 </p>
                                 {headCodeError && (
-                                    <p role="alert" className="text-[11px] text-rose-300">
+                                    <p role="alert" className="text-xs text-rose-300">
                                         {headCodeError}
                                     </p>
                                 )}
@@ -584,7 +584,7 @@ export function SiteSettings() {
                                             className={inputClass}
                                         />
                                         {cookiePolicyError && (
-                                            <p role="alert" className="text-[11px] text-rose-300">
+                                            <p role="alert" className="text-xs text-rose-300">
                                                 {cookiePolicyError}
                                             </p>
                                         )}
@@ -601,7 +601,7 @@ export function SiteSettings() {
                                             rows={2}
                                             className="min-h-[56px] rounded-xl border-white/15 bg-white/10 text-xs text-white placeholder:text-white/40 focus-visible:ring-white/30"
                                         />
-                                        <p className="text-[11px] leading-relaxed text-slate-300">
+                                        <p className="text-xs leading-relaxed text-slate-300">
                                             Shown on your published site after the next Publish.
                                         </p>
                                     </div>
