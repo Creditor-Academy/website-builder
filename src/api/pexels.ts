@@ -41,6 +41,8 @@ export type PexelsVideo = {
   height: number;
   duration: number;
   url: string;
+  /** What the clip shows. Pexels does not send one, so only our hand-picked clips have it. */
+  title?: string;
   image: string;
   user?: { id: number; name: string; url: string };
   video_files: PexelsVideoFile[];
@@ -173,7 +175,7 @@ export function videoFileUrl(video: PexelsVideo) {
 }
 
 export function videoName(video: PexelsVideo) {
-  return `Video by ${video.user?.name || 'Pexels'}`.slice(0, 80);
+  return (video.title || `Video by ${video.user?.name || 'Pexels'}`).slice(0, 80);
 }
 
 export function videoThumbnails(video: PexelsVideo) {

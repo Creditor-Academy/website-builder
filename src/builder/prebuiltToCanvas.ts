@@ -172,6 +172,22 @@ function explodeContent(type: string, content: Record<string, unknown>, parentId
     let tY = T_MARGIN;
     let mY = 28;
 
+    const eyebrow = textOf(content.eyebrowText);
+    if (eyebrow) {
+      const eb = paragraph(parentId, order, eyebrow, MARGIN, y, textW, '13px');
+      eb.styles = { ...eb.styles, fontWeight: '600', letterSpacing: '0.04em' };
+      const tEbH = blockHeight(eyebrow, tTextW, 13, 1.45);
+      const mEbH = blockHeight(eyebrow, mW, 13, 1.45);
+      eb.responsiveStyles = {
+        tablet: { left: `${T_MARGIN}px`, top: `${tY}px`, width: `${tTextW}px`, height: `${tEbH}px`, fontSize: '13px' },
+        mobile: { left: `${M_MARGIN}px`, top: `${mY}px`, width: `${mW}px`, height: `${mEbH}px`, fontSize: '13px' },
+      };
+      push(eb);
+      y += blockHeight(eyebrow, textW, 13, 1.45) + 12;
+      tY += tEbH + 10;
+      mY += mEbH + 10;
+    }
+
     if (title) {
       const h = heading(parentId, order, title, MARGIN, y, textW, '48px');
       const tH = blockHeight(title, tTextW, 34, 1.2);
@@ -232,11 +248,38 @@ function explodeContent(type: string, content: Record<string, unknown>, parentId
       if (!mFitsSideBySide && cta1Text) mY += 56;
     }
     if (cta1Text || cta2Text) {
-      tY += 44;
-      mY += 44;
+      y += 44 + 28;
+      tY += 44 + 24;
+      mY += 44 + 20;
     }
 
-    const mediaH = Math.max(300, y + 48 - 40);
+    const stats = asList(content.stats).slice(0, 3);
+    if (stats.length) {
+      const statW = Math.floor((textW - (stats.length - 1) * 16) / stats.length);
+      const tStatW = Math.floor((tTextW - (stats.length - 1) * 12) / stats.length);
+      stats.forEach((stat, idx) => {
+        const val = textOf(stat.value);
+        const lbl = textOf(stat.label);
+        const combined = val && lbl ? `${val}  ${lbl}` : val || lbl;
+        if (!combined) return;
+        const sx = MARGIN + idx * (statW + 16);
+        const tSx = T_MARGIN + idx * (tStatW + 12);
+        const statEl = paragraph(parentId, order, combined, sx, y, statW, '14px');
+        statEl.styles = { ...statEl.styles, fontWeight: '600' };
+        const tStatH = blockHeight(combined, tStatW, 14, 1.45);
+        const mStatH = blockHeight(combined, mW, 14, 1.45);
+        statEl.responsiveStyles = {
+          tablet: { left: `${tSx}px`, top: `${tY}px`, width: `${tStatW}px`, height: `${tStatH}px`, fontSize: '13px' },
+          mobile: { left: `${M_MARGIN}px`, top: `${mY}px`, width: `${mW}px`, height: `${mStatH}px`, fontSize: '14px' },
+        };
+        push(statEl);
+        mY += mStatH + 8;
+      });
+      y += 56;
+      tY += 48;
+    }
+
+    const mediaH = Math.max(300, y - 40);
     const tMediaH = Math.max(240, tY - T_MARGIN);
     const mMediaTop = mY + 24;
     if (content.imageUrl) {
@@ -330,15 +373,18 @@ function explodeContent(type: string, content: Record<string, unknown>, parentId
 
     if (content.badge) {
       const badge = textOf(content.badge);
-      const badgeEl = paragraph(parentId, order, badge, MARGIN, y, 240, '13px');
+      const badgeEl = paragraph(parentId, order, badge, MARGIN, y, 320, '13px');
+      badgeEl.styles = { ...badgeEl.styles, fontWeight: '600', letterSpacing: '0.04em' };
+      const tBadgeH = blockHeight(badge, 240, 13, 1.55);
+      const mBadgeH = blockHeight(badge, 240, 13, 1.55);
       badgeEl.responsiveStyles = {
-        tablet: { left: '32px', top: `${tY}px`, width: '220px', height: `${blockHeight(badge, 220, 13, 1.4)}px` },
-        mobile: { left: '20px', top: `${mY}px`, width: '200px', height: `${blockHeight(badge, 200, 13, 1.4)}px` },
+        tablet: { left: '32px', top: `${tY}px`, width: '240px', height: `${tBadgeH}px` },
+        mobile: { left: '20px', top: `${mY}px`, width: '240px', height: `${mBadgeH}px` },
       };
       push(badgeEl);
-      y += blockHeight(badge, 240, 13, 1.4) + 12;
-      tY += blockHeight(badge, 220, 13, 1.4) + 10;
-      mY += blockHeight(badge, 200, 13, 1.4) + 10;
+      y += blockHeight(badge, 320, 13, 1.55) + 18;
+      tY += tBadgeH + 16;
+      mY += mBadgeH + 16;
     }
     if (title) {
       const titleEl = heading(parentId, order, title, MARGIN, y, textW, '36px');
