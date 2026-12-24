@@ -9,6 +9,7 @@ import { sortByOrder, stripLeadingEmptySections, stripPlaceholderSections, findN
 import { collectFlowElements, flattenImplicitContainerBoxes, growSurfacesToFit, MIN_CANVAS_HEIGHT } from '@/builder/freeMove';
 import { applyManyFreePositions } from '@/builder/documentOps';
 import { explodePrebuiltSections } from '@/builder/prebuiltToCanvas';
+import { CANVAS_MOTION_CSS, CANVAS_MOTION_PREVIEW_CSS, initCanvasMotion } from '@/builder/canvasMotion';
 import { canvasDragId, ELEMENT_ACCEPTS, type CanvasDragData } from '@/builder/dnd';
 import { DEVICE_WIDTHS, type CanvasSection } from '@/builder/types';
 import { DropZone } from '@/builder/components/DropZone';
@@ -127,6 +128,14 @@ export const CanvasRenderer = memo(function CanvasRenderer({
       sections: applyManyFreePositions(page, device, items),
     });
   }, [pageId, sections, previewMode, device, zoom]);
+
+  // The preview plays the same animations and click-to-open sections as the published page.
+  const still = globalStyles.animations === false;
+  useLayoutEffect(() => {
+    if (!previewMode || !frameRef.current) return;
+    return initCanvasMotion(frameRef.current, { still });
+  }, [pageId, sections, previewMode, device, still, frameRef]);
+
   const updateFooter = useBuilderStore((state) => state.updateFooter);
   const selectNode = useBuilderStore((state) => state.selectNode);
   const setEditorState = useBuilderStore((state) => state.setEditorState);
@@ -370,6 +379,8 @@ export const CanvasRenderer = memo(function CanvasRenderer({
       `),
         }}
       />
+
+      {previewMode && <style dangerouslySetInnerHTML={{ __html: CANVAS_MOTION_CSS + CANVAS_MOTION_PREVIEW_CSS }} />}
 
       <CanvasNavbar navbar={navbar} previewMode={previewMode} />
 

@@ -19,6 +19,7 @@ import { snapNonOverlappingBox } from '@/builder/canvas/guides';
 import { DEVICE_WIDTHS, type CanvasContainer, type CanvasElement, type CanvasSection, type CanvasStyles, type DeviceId, type FormField } from '@/builder/types';
 import { isIconUrl, downloadPdfFromUrl } from '@/builder/components/CanvasPrimitives';
 import { ALT_TEXT_PROMPT, altTextStatus, cleanAltText } from '@/builder/altText';
+import { ENTRANCES, HOVERS, LOOPS, SHOWS, pickMotion } from '@/builder/canvasMotion';
 
 const EMPTY_PAGES: { id: string; name?: string; slug?: string }[] = [];
 
@@ -38,6 +39,43 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
       <Label className="text-xs font-semibold text-[#0F172A]">{label}</Label>
       {children}
     </div>
+  );
+}
+
+function MotionSelect({ label, options, value, onChange }: { label: string; options: Array<[string, string]>; value: unknown; onChange: (value: string) => void }) {
+  return (
+    <Field label={label}>
+      <Select value={pickMotion(value, options) || 'none'} onValueChange={(next) => onChange(next === 'none' ? '' : next)}>
+        <SelectTrigger className="h-8 text-xs" aria-label={label}><SelectValue /></SelectTrigger>
+        <SelectContent>
+          <SelectItem value="none">None</SelectItem>
+          {options.map(([key, text]) => (
+            <SelectItem key={key} value={key}>{text}</SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </Field>
+  );
+}
+
+function SectionShowFields({ section, onChange }: { section: CanvasSection; onChange: (patch: Record<string, unknown>) => void }) {
+  const show = pickMotion(section.properties?.show, SHOWS);
+  const anchor = String(section.name || section.type).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+  return (
+    <>
+      <MotionSelect label="Show as" options={SHOWS} value={show} onChange={(next) => onChange({ show: next || undefined })} />
+      {show === 'tab' && (
+        <>
+          <Field label="Tab group">
+            <Input className="h-8 text-xs" placeholder="menu" value={String(section.properties?.showGroup || '')} onChange={(event) => onChange({ showGroup: event.target.value })} />
+          </Field>
+          <Field label="Change by itself every (ms, 0 is never)">
+            <Input className="h-8 text-xs" type="number" min={0} step={500} value={Number(section.properties?.showEvery) || 0} onChange={(event) => onChange({ showEvery: Number(event.target.value) || undefined })} />
+          </Field>
+        </>
+      )}
+      {show && <p className="text-[11px] text-slate-500">Open it with a button that links to #{anchor}.</p>}
+    </>
   );
 }
 
@@ -1535,17 +1573,26 @@ export function CanvasProperties() {
           ))}
         </Group>
 
-        <Group title="Animation" defaultOpen={false}>
-          <Field label="Entrance">
-            <Input value={String(node.animation?.entrance || '')} placeholder="fade-in" onChange={(event) => updateCanvasNode(node.id, { animation: { ...node.animation, entrance: event.target.value } })} />
-          </Field>
-          <Field label="Hover">
-            <Input value={String(node.animation?.hover || '')} placeholder="lift" onChange={(event) => updateCanvasNode(node.id, { animation: { ...node.animation, hover: event.target.value } })} />
-          </Field>
-          <Field label="Duration (ms)">
-            <Input type="number" value={node.animation?.duration || 300} onChange={(event) => updateCanvasNode(node.id, { animation: { ...node.animation, duration: Number(event.target.value) } })} />
-          </Field>
-        </Group>
+        {(location.kind === 'element' || location.kind === 'section') && (
+          <Group title={location.kind === 'section' ? 'Click to open' : 'Animation'} defaultOpen={false}>
+            {location.kind === 'section' ? (
+              <SectionShowFields
+                section={node as CanvasSection}
+                onChange={(patch) => updateCanvasNode(node.id, { properties: { ...node.properties, ...patch } })}
+              />
+            ) : (
+              <>
+                <MotionSelect label="Entrance" options={ENTRANCES} value={node.animation?.entrance} onChange={(entrance) => updateCanvasNode(node.id, { animation: { ...node.animation, entrance } })} />
+                <Field label="Entrance time (ms)">
+                  <Input type="number" min={0} max={5000} step={100} value={node.animation?.duration || 700} onChange={(event) => updateCanvasNode(node.id, { animation: { ...node.animation, duration: Number(event.target.value) } })} />
+                </Field>
+                <MotionSelect label="Hover" options={HOVERS} value={node.animation?.hover} onChange={(hover) => updateCanvasNode(node.id, { animation: { ...node.animation, hover } })} />
+                <MotionSelect label="Keeps moving" options={LOOPS} value={node.animation?.scroll} onChange={(scroll) => updateCanvasNode(node.id, { animation: { ...node.animation, scroll } })} />
+                <p className="text-[11px] text-slate-500">Plays in Preview and on the published page.</p>
+              </>
+            )}
+          </Group>
+        )}
 
         {isPrebuilt && (
           <div className="border-t border-[#0F172A]">
