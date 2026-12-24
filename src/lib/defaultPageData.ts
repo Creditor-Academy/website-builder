@@ -97,7 +97,7 @@ export const createDefaultCTASection = (variant = 'simple') => ({
   visible: true,
   locked: false,
   styles: {
-    backgroundGradient: variant === 'banner' 
+    backgroundGradient: variant === 'banner'
       ? 'linear-gradient(90deg, #3b82f6 0%, #8b5cf6 100%)'
       : 'linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%)',
     padding: variant === 'floating' ? '40px 0' : '80px 0',
@@ -1196,10 +1196,10 @@ export const fixPlaceholderLinksInPages = <
             : {}),
           ...(Array.isArray(page.navbar?.links)
             ? {
-                links: page.navbar.links.map((l) =>
-                  isHashOnly(l?.href) ? { ...l, href: resolveByLabel(l?.label ?? l?.text, '#top') } : l
-                ),
-              }
+              links: page.navbar.links.map((l) =>
+                isHashOnly(l?.href) ? { ...l, href: resolveByLabel(l?.label ?? l?.text, '#top') } : l
+              ),
+            }
             : {}),
         },
       };
@@ -1234,11 +1234,11 @@ export const fixPlaceholderLinksInPages = <
           ...(Array.isArray(page.footer.socialLinks) ? { socialLinks: page.footer.socialLinks.map(fixSocialLink) } : {}),
           ...(Array.isArray(page.footer.columns)
             ? {
-                columns: page.footer.columns.map((col) => ({
-                  ...col,
-                  links: Array.isArray(col?.links) ? col.links.map(fixFooterLink) : col?.links,
-                })),
-              }
+              columns: page.footer.columns.map((col) => ({
+                ...col,
+                links: Array.isArray(col?.links) ? col.links.map(fixFooterLink) : col?.links,
+              })),
+            }
             : {}),
         },
       };
@@ -1256,15 +1256,15 @@ export const fixPlaceholderLinksInPages = <
           };
           const nextChildren = Array.isArray(sec?.children)
             ? sec.children.map((c: any) => ({
-                ...c,
-                children: Array.isArray(c?.children)
-                  ? c.children.map((el: any) =>
-                      el?.type === 'button' && isHashOnly(el?.content?.href ?? el?.content?.url)
-                        ? { ...el, content: { ...el.content, href: '#contact' } }
-                        : el
-                    )
-                  : c?.children,
-              }))
+              ...c,
+              children: Array.isArray(c?.children)
+                ? c.children.map((el: any) =>
+                  el?.type === 'button' && isHashOnly(el?.content?.href ?? el?.content?.url)
+                    ? { ...el, content: { ...el.content, href: '#contact' } }
+                    : el
+                )
+                : c?.children,
+            }))
             : sec?.children;
           return { ...sec, content: nextContent, ...(nextChildren ? { children: nextChildren } : {}) };
         }),
@@ -1324,7 +1324,7 @@ export const ensureNavLinkedPages = <T extends { id: string; slug: string; navba
   return added.length > 0 ? [...pages, ...added] : pages;
 };
 
-export const getDefaultPage = () => ({ 
+export const getDefaultPage = () => ({
   id: uuidv4(),
   name: 'Home',
   slug: '/',

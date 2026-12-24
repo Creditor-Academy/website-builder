@@ -372,7 +372,6 @@ export const createBusinessFooter = () => ({
         { id: uuidv4(), label: 'About Us', href: '#about' },
         { id: uuidv4(), label: 'Our Approach', href: '#approach' },
         { id: uuidv4(), label: 'Success Stories', href: '#results' },
-        { id: uuidv4(), label: 'Careers', href: '#about' },
       ],
     },
     {
@@ -380,9 +379,6 @@ export const createBusinessFooter = () => ({
       title: 'Resources',
       links: [
         { id: uuidv4(), label: 'Case Studies', href: '#results' },
-        { id: uuidv4(), label: 'White Papers', href: '#approach' },
-        { id: uuidv4(), label: 'Blog', href: '/blog' },
-        { id: uuidv4(), label: 'Podcast', href: '#contact' },
       ],
     },
     // {

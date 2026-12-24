@@ -146,7 +146,6 @@ export const createAgenciesFooter = () => ({
       links: [
         { id: uuidv4(), label: 'About Us', href: '#about' },
         { id: uuidv4(), label: 'Our Work', href: '#work' },
-        { id: uuidv4(), label: 'Careers', href: '#contact' },
       ],
     },
     {

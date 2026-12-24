@@ -148,37 +148,37 @@ export function FooterVariant({
             {logo}
             {description}
             <MovablePiece id="cta">
-            <FooterLinkHit link={{ id: 'cta', label: config.cta?.label || 'Subscribe', href: config.cta?.href || '/contact' }}>
-            <button
-              type="button"
-              onClick={(event) => {
-                event.preventDefault();
-                event.stopPropagation();
-                if (isEditing) return;
-                openLinkTarget({ id: 'cta', label: config.cta?.label || 'Subscribe', href: config.cta?.href || '/contact' });
-              }}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                height: 44,
-                padding: '0 18px',
-                borderRadius: 999,
-                border: 'none',
-                background: '#ffffff',
-                color: '#111827',
-                fontWeight: 600,
-                fontSize: 14,
-                cursor: 'pointer',
-              }}
-            >
-              <Editable
-                value={config.cta?.label || 'Subscribe'}
-                editing={isEditing}
-                onCommit={commitCta}
-                onClick={(event) => event.stopPropagation()}
-              />
-            </button>
-            </FooterLinkHit>
+              <FooterLinkHit link={{ id: 'cta', label: config.cta?.label || 'Subscribe', href: config.cta?.href || '/contact' }}>
+                <button
+                  type="button"
+                  onClick={(event) => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    if (isEditing) return;
+                    openLinkTarget({ id: 'cta', label: config.cta?.label || 'Subscribe', href: config.cta?.href || '/contact' });
+                  }}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    height: 44,
+                    padding: '0 18px',
+                    borderRadius: 999,
+                    border: 'none',
+                    background: '#ffffff',
+                    color: '#111827',
+                    fontWeight: 600,
+                    fontSize: 14,
+                    cursor: 'pointer',
+                  }}
+                >
+                  <Editable
+                    value={config.cta?.label || 'Subscribe'}
+                    editing={isEditing}
+                    onCommit={commitCta}
+                    onClick={(event) => event.stopPropagation()}
+                  />
+                </button>
+              </FooterLinkHit>
             </MovablePiece>
             <SocialIcons links={socialLinks} color={textColor} light={false} />
           </div>
@@ -213,20 +213,20 @@ export function FooterVariant({
               const Icon = socialIcons[social.platform] || Globe;
               return (
                 <MovablePiece key={social.id} id={`contact-${social.id}`} block>
-                <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
-                  <Icon size={16} style={{ marginTop: 3, flexShrink: 0 }} />
-                  <div>
-                    <div style={{ fontSize: 11, letterSpacing: '0.14em', textTransform: 'uppercase', opacity: 0.75, fontFamily: "'Geist', sans-serif" }}>
-                      {contactNames[social.platform] || social.platform}
+                  <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+                    <Icon size={16} style={{ marginTop: 3, flexShrink: 0 }} />
+                    <div>
+                      <div style={{ fontSize: 11, letterSpacing: '0.14em', textTransform: 'uppercase', opacity: 0.75, fontFamily: "'Geist', sans-serif" }}>
+                        {contactNames[social.platform] || social.platform}
+                      </div>
+                      <Editable
+                        value={social.href}
+                        editing={isEditing}
+                        onCommit={(href) => commitSocial(social.id, href)}
+                        style={{ fontSize: 15, fontFamily: "'Geist', sans-serif" }}
+                      />
                     </div>
-                    <Editable
-                      value={social.href}
-                      editing={isEditing}
-                      onCommit={(href) => commitSocial(social.id, href)}
-                      style={{ fontSize: 15, fontFamily: "'Geist', sans-serif" }}
-                    />
                   </div>
-                </div>
                 </MovablePiece>
               );
             })}
@@ -398,21 +398,21 @@ function Column({
   return (
     <div>
       <MovablePiece id={`column-${column.id}`} block>
-      <Editable
-        tag="h3"
-        value={column.title}
-        editing={editing}
-        onCommit={(title) => onTitle(column.id, title)}
-        style={{
-          margin: '0 0 14px',
-          fontSize: 11,
-          letterSpacing: '0.16em',
-          textTransform: 'uppercase',
-          fontWeight: 600,
-          opacity: muted ? 0.78 : 0.85,
-          fontFamily: "'Geist', sans-serif",
-        }}
-      />
+        <Editable
+          tag="h3"
+          value={column.title}
+          editing={editing}
+          onCommit={(title) => onTitle(column.id, title)}
+          style={{
+            margin: '0 0 14px',
+            fontSize: 11,
+            letterSpacing: '0.16em',
+            textTransform: 'uppercase',
+            fontWeight: 600,
+            opacity: muted ? 0.78 : 0.85,
+            fontFamily: "'Geist', sans-serif",
+          }}
+        />
       </MovablePiece>
       <ul className="ft-link-list">
         {(column.links || []).map((link) => (
@@ -429,33 +429,33 @@ function SocialIcons({ links, color, light }: { links: SocialLink[]; color: stri
   if (!links.length) return null;
   return (
     <MovablePiece id="social">
-    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-      {links.map((social) => {
-        const Icon = socialIcons[social.platform] || Globe;
-        return (
-          <a
-            key={social.id}
-            href={social.href}
-            className="ft-social-btn"
-            aria-label={social.platform}
-            style={{
-              width: 36,
-              height: 36,
-              borderRadius: 8,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              background: light ? 'rgba(15,23,42,0.06)' : 'rgba(255,255,255,0.08)',
-              color,
-              textDecoration: 'none',
-            }}
-            onClick={(event) => openSocial(event, social)}
-          >
-            <Icon size={15} />
-          </a>
-        );
-      })}
-    </div>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        {links.map((social) => {
+          const Icon = socialIcons[social.platform] || Globe;
+          return (
+            <a
+              key={social.id}
+              href={social.href}
+              className="ft-social-btn"
+              aria-label={social.platform}
+              style={{
+                width: 36,
+                height: 36,
+                borderRadius: 8,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                background: light ? 'rgba(15,23,42,0.06)' : 'rgba(255,255,255,0.08)',
+                color,
+                textDecoration: 'none',
+              }}
+              onClick={(event) => openSocial(event, social)}
+            >
+              <Icon size={15} />
+            </a>
+          );
+        })}
+      </div>
     </MovablePiece>
   );
 }
