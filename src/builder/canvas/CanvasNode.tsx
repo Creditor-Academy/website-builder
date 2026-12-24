@@ -5,6 +5,7 @@ import { RiDragMove2Fill } from 'react-icons/ri';
 import useBuilderStore from '@/store/useBuilderStore';
 import { cn } from '@/lib/utils';
 import { DEVICE_WIDTHS, type CanvasContainer, type CanvasElement, type CanvasSection, type CanvasStyles, type DeviceId, type NodeKind } from '@/builder/types';
+import { motionProps, showProps } from '@/builder/canvasMotion';
 import { resolveStyles, stylesToCss } from '@/builder/styles';
 import { sortByOrder, isFreePositioned } from '@/builder/tree';
 import { computeCanvasSectionMinHeight, isLayoutSurface, resolveResponsiveContainerLayout } from '@/builder/freeMove';
@@ -46,6 +47,7 @@ export const CanvasNodeFrame = memo(function CanvasNodeFrame({
   pageId,
   childCount,
   dragDisabled,
+  motion,
 }: {
   id: string;
   kind: NodeKind;
@@ -64,6 +66,7 @@ export const CanvasNodeFrame = memo(function CanvasNodeFrame({
   pageId?: string;
   childCount?: number;
   dragDisabled?: boolean;
+  motion?: Record<string, string | undefined>;
 }) {
   const selectedIds = useBuilderStore((state) => state.editor.selectedNodeIds);
   const selectedId = useBuilderStore((state) => state.editor.selectedNodeId);
@@ -145,6 +148,7 @@ export const CanvasNodeFrame = memo(function CanvasNodeFrame({
       data-canvas-parent={parentId || ''}
       data-canvas-index={index ?? 0}
       data-canvas-children={childCount ?? 0}
+      {...(previewMode ? motion : undefined)}
       className={cn(
         'canvas-node',
         positioned ? 'absolute' : 'relative',
@@ -324,6 +328,7 @@ export const CanvasElementNode = memo(function CanvasElementNode({
       index={index}
       childCount={0}
       dragDisabled={editing}
+      motion={motionProps(element.animation)}
       style={free ? pickFrameLayoutStyle(css) : undefined}
     >
       <div
@@ -567,6 +572,7 @@ export const CanvasSectionNode = memo(function CanvasSectionNode({
       index={index}
       pageId={pageId}
       childCount={containers.length}
+      motion={isCanvas ? showProps(section.properties) : undefined}
       style={{
         ...css,
         position: 'relative',
