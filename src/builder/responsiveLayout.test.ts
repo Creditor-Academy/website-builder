@@ -169,4 +169,49 @@ describe('hero minHeight calculation', () => {
     expect(computeCanvasSectionMinHeight(520, 420)).toBe(520);
     expect(computeCanvasSectionMinHeight(420, 680)).toBe(680);
   });
+
+  it('renders Business Pro hero eyebrow/stats and keeps About badge clear of heading', () => {
+    const hero = explodePrebuiltSection(
+      {
+        id: 'bp-hero',
+        type: 'hero',
+        styles: { backgroundColor: '#0f172a' },
+        content: {
+          eyebrowText: 'Strategic Excellence Since 2010',
+          headline: 'Transform Your Business into an Industry Leader',
+          subheadline: 'We partner with ambitious enterprises.',
+          ctaText: 'Start Your Transformation',
+          ctaSecondaryText: 'Watch Our Story',
+          stats: [
+            { value: '500+', label: 'Global Clients' },
+            { value: '$2.5B', label: 'Revenue Generated' },
+          ],
+        },
+      },
+      'page-1',
+      0,
+    );
+    const heroChildren = hero.children.flatMap((c) => c.children || []);
+    expect(heroChildren.some((el) => String(el.content?.text || '').includes('Strategic Excellence'))).toBe(true);
+    expect(heroChildren.some((el) => String(el.content?.text || '').includes('500+'))).toBe(true);
+
+    const about = explodePrebuiltSection(
+      {
+        id: 'bp-about',
+        type: 'about',
+        content: {
+          badge: 'About Elevate',
+          headline: 'Pioneering Business Excellence for Over a Decade',
+          description: 'Helping teams scale.',
+        },
+      },
+      'page-1',
+      1,
+    );
+    const aboutTexts = about.children.flatMap((c) => c.children || []).filter((el) => el.type === 'text');
+    const badgeTop = parseFloat(String(aboutTexts[0]?.styles?.top || '0'));
+    const badgeHeight = parseFloat(String(aboutTexts[0]?.styles?.height || '0'));
+    const headingTop = parseFloat(String(aboutTexts[1]?.styles?.top || '0'));
+    expect(headingTop).toBeGreaterThanOrEqual(badgeTop + badgeHeight + 16);
+  });
 });
