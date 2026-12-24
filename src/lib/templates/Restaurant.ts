@@ -37,7 +37,9 @@ export const createRestaurantHero = () => ({
     subheadline: 'Experience the perfect blend of traditional flavors and contemporary elegance at Lumière.',
     ctaText: 'View Menu',
     ctaSecondaryText: 'Book a Table',
-    imageUrl: 'https://webstudio.lmsathena.com/defaults/cover.png',
+    primaryRouteUrl: '/menu',
+    secondaryRouteUrl: '/reservations',
+    imageUrl: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1200&q=80',
   },
 });
 
@@ -51,7 +53,7 @@ export const createRestaurantAbout = () => ({
   content: {
     headline: 'Our Philosophy',
     description: 'At Lumière, we believe that dining is an art form. Every dish tells a story of local ingredients, passionate preparation, and timeless culinary traditions reimagined for the modern palate.',
-    imageUrl: 'https://webstudio.lmsathena.com/defaults/cover.png',
+    imageUrl: 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=1000&q=80',
   },
 });
 
@@ -65,9 +67,9 @@ export const createRestaurantMenuSection = () => ({
   content: {
     headline: 'Signature Dishes',
     services: [
-      { id: uuidv4(), title: 'Duck Confit', description: 'Slow-cooked duck leg, pomme purée, cherry reduction', imageUrl: 'https://webstudio.lmsathena.com/defaults/cover.png' },
-      { id: uuidv4(), title: 'Seared Scallops', description: 'Cauliflower purée, brown butter, capers, lemon', imageUrl: 'https://webstudio.lmsathena.com/defaults/cover.png' },
-      { id: uuidv4(), title: 'Beef Tartare', description: 'Hand-cut tenderloin, quail egg, truffle toast', imageUrl: 'https://webstudio.lmsathena.com/defaults/cover.png' },
+      { id: uuidv4(), title: 'Duck Confit', description: 'Slow-cooked duck leg, pomme purée, cherry reduction', imageUrl: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80' },
+      { id: uuidv4(), title: 'Seared Scallops', description: 'Cauliflower purée, brown butter, capers, lemon', imageUrl: 'https://images.unsplash.com/photo-1559847844-5315695dadae?auto=format&fit=crop&w=800&q=80' },
+      { id: uuidv4(), title: 'Beef Tartare', description: 'Hand-cut tenderloin, quail egg, truffle toast', imageUrl: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80' },
     ],
   },
 });
@@ -82,9 +84,9 @@ export const createRestaurantGallery = () => ({
   content: {
     headline: 'The Atmosphere',
     images: [
-      { id: uuidv4(), url: 'https://webstudio.lmsathena.com/defaults/cover.png' },
-      { id: uuidv4(), url: 'https://webstudio.lmsathena.com/defaults/cover.png' },
-      { id: uuidv4(), url: 'https://webstudio.lmsathena.com/defaults/cover.png' },
+      { id: uuidv4(), url: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=80' },
+      { id: uuidv4(), url: 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=900&q=80' },
+      { id: uuidv4(), url: 'https://images.unsplash.com/photo-1550966871-3ed3cdb5ed0c?auto=format&fit=crop&w=900&q=80' },
     ],
   },
 });
@@ -101,9 +103,9 @@ export const createRestaurantFooter = () => ({
       id: uuidv4(),
       title: 'Hours',
       links: [
-        { id: uuidv4(), label: 'Mon-Thu: 5pm - 10pm', href: '#' },
-        { id: uuidv4(), label: 'Fri-Sat: 5pm - 11pm', href: '#' },
-        { id: uuidv4(), label: 'Sun: Closed', href: '#' },
+        { id: uuidv4(), label: 'Mon-Thu: 5pm - 10pm', href: '' },
+        { id: uuidv4(), label: 'Fri-Sat: 5pm - 11pm', href: '' },
+        { id: uuidv4(), label: 'Sun: Closed', href: '' },
       ],
     },
   ],
@@ -123,6 +125,21 @@ export const getRestaurantTemplate = () => ({
         createRestaurantAbout(),
         createRestaurantMenuSection(),
         createRestaurantGallery(),
+        {
+          id: uuidv4(),
+          type: 'contact',
+          name: 'Reservations',
+          visible: true,
+          locked: false,
+          styles: { backgroundColor: '#fafaf9', color: '#292524', padding: '100px 0' },
+          content: {
+            headline: 'Reserve Your Table',
+            subheadline: 'Join us for an unforgettable dining experience. For parties of 6 or more, please call directly.',
+            email: 'reservations@lumiere.com',
+            phone: '+1 (555) 123-4567',
+            buttonText: 'Request Reservation',
+          },
+        },
       ],
     },
     {

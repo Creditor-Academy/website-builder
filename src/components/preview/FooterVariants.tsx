@@ -425,6 +425,21 @@ function Column({
   );
 }
 
+function resolveSocialHref(social: SocialLink): string | null {
+  const raw = String(social.href || '').trim();
+  if (!raw) return null;
+  if (social.platform === 'email') {
+    return raw.startsWith('mailto:') ? raw : `mailto:${raw}`;
+  }
+  if (social.platform === 'phone') {
+    return raw.startsWith('tel:') ? raw : `tel:${raw}`;
+  }
+  if (social.platform === 'location') {
+    return /^https?:\/\//i.test(raw) ? raw : `https://maps.google.com/?q=${encodeURIComponent(raw)}`;
+  }
+  return /^(https?:\/\/|mailto:|tel:)/i.test(raw) ? raw : null;
+}
+
 function SocialIcons({ links, color, light }: { links: SocialLink[]; color: string; light: boolean }) {
   if (!links.length) return null;
   return (
@@ -432,23 +447,32 @@ function SocialIcons({ links, color, light }: { links: SocialLink[]; color: stri
     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
       {links.map((social) => {
         const Icon = socialIcons[social.platform] || Globe;
+        const resolvedHref = resolveSocialHref(social);
+        const btnStyle: CSSProperties = {
+          width: 36,
+          height: 36,
+          borderRadius: 8,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          background: light ? 'rgba(15,23,42,0.06)' : 'rgba(255,255,255,0.08)',
+          color,
+          textDecoration: 'none',
+        };
+        if (!resolvedHref) {
+          return (
+            <span key={social.id} className="ft-social-btn" aria-label={social.platform} style={btnStyle}>
+              <Icon size={15} />
+            </span>
+          );
+        }
         return (
           <a
             key={social.id}
-            href={social.href}
+            href={resolvedHref}
             className="ft-social-btn"
             aria-label={social.platform}
-            style={{
-              width: 36,
-              height: 36,
-              borderRadius: 8,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              background: light ? 'rgba(15,23,42,0.06)' : 'rgba(255,255,255,0.08)',
-              color,
-              textDecoration: 'none',
-            }}
+            style={btnStyle}
             onClick={(event) => openSocial(event, social)}
           >
             <Icon size={15} />

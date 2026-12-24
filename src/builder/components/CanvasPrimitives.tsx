@@ -532,14 +532,24 @@ export const CanvasElementView = memo(function CanvasElementView({
       return <FormView element={element} css={css} />;
     case 'pdf':
       return <PdfView element={element} css={css} editingCanvas={editingCanvas} />;
-    case 'html':
+    case 'html': {
+      const rawHtml = String(element.content.html || '').trim();
+      if (!rawHtml) {
+        if (!editingCanvas) return null;
+        return (
+          <div style={css} className="rounded-lg border border-dashed border-slate-300 bg-slate-50/70 px-3 py-2 text-xs text-slate-500">
+            Empty HTML block — add HTML in the properties panel
+          </div>
+        );
+      }
       return (
         <div
           style={css}
           className="prose prose-sm max-w-none"
-          dangerouslySetInnerHTML={{ __html: sanitizeHTML(String(element.content.html || '')) }}
+          dangerouslySetInnerHTML={{ __html: sanitizeHTML(rawHtml) }}
         />
       );
+    }
     case 'gallery': {
       const images = (element.content.images as Array<{ src?: string; alt?: string } | string>) || [];
       return (
