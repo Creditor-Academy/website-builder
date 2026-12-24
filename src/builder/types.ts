@@ -74,6 +74,8 @@ export interface CanvasStyles {
   letterSpacing?: string;
   textAlign?: string;
   whiteSpace?: 'normal' | 'nowrap' | 'pre' | 'pre-wrap' | 'pre-line';
+  wordBreak?: 'normal' | 'break-all' | 'keep-all' | 'break-word';
+  overflowWrap?: 'normal' | 'break-word' | 'anywhere';
   borderWidth?: string;
   borderStyle?: string;
   borderColor?: string;
