@@ -5,6 +5,7 @@ import { Download, FileText, Pause, Play } from 'lucide-react';
 import { sanitizeHTML } from '@/utils/sanitize';
 import { cleanAltText, imageAltProps } from '@/builder/altText';
 import type { CanvasElement, FormField } from '@/builder/types';
+import { formInputType } from '@/builder/formFields';
 import { stylesToCss } from '@/builder/styles';
 
 function youtubeEmbed(url: string): string {
@@ -346,10 +347,11 @@ function FormView({ element, css }: { element: CanvasElement; css: CSSProperties
             />
           ) : (
             <input
-              type={field.type === 'email' ? 'email' : field.type === 'phone' ? 'tel' : 'text'}
+              type={formInputType(field.type)}
+              step={field.type === 'number' ? 'any' : undefined}
               value={values[field.id] ?? ''}
               onChange={(event) => setValue(field.id, event.target.value)}
-              placeholder={field.placeholder}
+              placeholder={field.placeholder || field.label}
               className={`h-10 ${FIELD_CLASS}`}
             />
           )}
