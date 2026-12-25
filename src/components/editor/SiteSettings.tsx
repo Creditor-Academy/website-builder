@@ -13,7 +13,8 @@ import {
     AlertCircle,
     Copy,
     Trash2,
-    RefreshCw
+    RefreshCw,
+    CornerUpRight
 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -23,6 +24,7 @@ import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import websiteApi from '@/api/website';
 import { SITE_HOST } from '@/api/client';
+import { RedirectsPanel } from './RedirectsPanel';
 
 type WebsiteSettingsBody = {
     settings?: {
@@ -341,6 +343,15 @@ export function SiteSettings() {
                                 </div>
                             )}
                         </div>
+                    </div>
+
+                    {/* Redirects */}
+                    <div className="space-y-2.5">
+                        <div className="flex items-center gap-2 px-0.5">
+                            <CornerUpRight className="h-3.5 w-3.5 text-slate-400" />
+                            <h3 className={sectionLabelClass}>Redirects</h3>
+                        </div>
+                        <RedirectsPanel key={activeWebsite.id} websiteId={activeWebsite.id} inputClass={inputClass} />
                     </div>
 
                     {/* SEO & Performance */}
