@@ -1152,6 +1152,49 @@ export const countPlaceholderLinks = (
   return count;
 };
 
+/** Link fields the server reads inside page sections before it publishes (website-dead-links.ts). */
+const SECTION_LINK_KEYS = new Set([
+  'href',
+  'ctaUrl',
+  'primaryRouteUrl',
+  'secondaryRouteUrl',
+  'ctaSecondaryUrl',
+  'buttonUrl',
+]);
+
+/**
+ * WS-NEW-12: "#" links inside page sections, which the server refuses to publish.
+ * "#" links in the navbar, footer and social icons do nothing when clicked but do not stop a publish.
+ */
+export const countBlockingPlaceholderLinks = (pages: Array<{ sections?: unknown }> = []): number => {
+  if (!Array.isArray(pages)) return 0;
+  const walk = (node: unknown): number => {
+    if (Array.isArray(node)) return node.reduce<number>((sum, item) => sum + walk(item), 0);
+    if (!node || typeof node !== 'object') return 0;
+    return Object.entries(node).reduce((sum, [key, value]) => {
+      if (SECTION_LINK_KEYS.has(key) && typeof value === 'string') {
+        return sum + (value.trim() === '#' ? 1 : 0);
+      }
+      return key === 'pages' || key === 'socialLinks' ? sum : sum + walk(value);
+    }, 0);
+  };
+  return pages.reduce((sum, page) => sum + walk(page?.sections), 0);
+};
+
+/** Point every remaining "#" link inside a section at the contact block, however deep it sits. */
+const fixSectionPlaceholderLinks = <T,>(node: T): T => {
+  if (Array.isArray(node)) return node.map((item) => fixSectionPlaceholderLinks(item)) as unknown as T;
+  if (!node || typeof node !== 'object') return node;
+  return Object.fromEntries(
+    Object.entries(node).map(([key, value]) => {
+      if (SECTION_LINK_KEYS.has(key) && typeof value === 'string') {
+        return [key, value.trim() === '#' ? '#contact' : value];
+      }
+      return [key, key === 'pages' || key === 'socialLinks' ? value : fixSectionPlaceholderLinks(value)];
+    })
+  ) as T;
+};
+
 export const fixPlaceholderLinksInPages = <
   T extends {
     navbar?: { ctaText?: string; ctaUrl?: string; links?: Array<{ label?: string; text?: string; href?: string }> } | null;
@@ -1266,7 +1309,11 @@ export const fixPlaceholderLinksInPages = <
                 : c?.children,
             }))
             : sec?.children;
-          return { ...sec, content: nextContent, ...(nextChildren ? { children: nextChildren } : {}) };
+          return fixSectionPlaceholderLinks({
+            ...sec,
+            content: nextContent,
+            ...(nextChildren ? { children: nextChildren } : {}),
+          });
         }),
       };
     }

@@ -8,6 +8,9 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "../components/ui/dialog";
 import { Label } from "../components/ui/label";
 import { DuplicateAssetDialog } from "../components/ui/DuplicateAssetDialog";
+import { ConfirmDialog } from "../components/ui/ConfirmDialog";
+import { ToastAction } from "../components/ui/toast";
+import assetApi from "../api/assets";
 import { SkeletonImage } from "@/components/ui/SkeletonImage";
 import { cn } from '@/lib/utils';
 import { useToast } from "../hooks/use-toast";
@@ -269,7 +272,24 @@ export default function DashboardAssets() {
         }
     };
 
-    const handleDelete = async (id: string) => {
+    // WS-NEW-22: deleting asks first, and the toast that follows can bring the asset back.
+    const [assetToDelete, setAssetToDelete] = useState<any>(null);
+
+    const handleRestoreAsset = async (id: string) => {
+        try {
+            await assetApi.restoreAsset(id);
+            await fetchAssets();
+            toast({ title: "Asset restored", description: "It is back in your library." });
+        } catch (error: any) {
+            toast({
+                variant: "destructive",
+                title: "Could not restore the asset",
+                description: error.response?.data?.message || error.response?.data?.error || "Please try again.",
+            });
+        }
+    };
+
+    const requestDelete = (id: string) => {
         const target = allAssets.find((asset) => asset.id === id);
         if (!target || !canDeleteAsset(target)) {
             toast({
@@ -281,10 +301,20 @@ export default function DashboardAssets() {
             });
             return;
         }
+        setAssetToDelete(target);
+    };
+
+    const handleDelete = async (id: string) => {
         setDeletingIds(prev => new Set(prev).add(id));
         try {
             await deleteAsset(id);
-            toast({ title: "Asset Deleted", description: "The asset has been removed." });
+            toast({
+                title: "Asset Deleted",
+                description: "The asset has been removed.",
+                action: (
+                    <ToastAction altText="Undo delete" onClick={() => void handleRestoreAsset(id)}>Undo</ToastAction>
+                ),
+            });
             setPreviewAsset((current) => (current?.id === id ? null : current));
         } catch (error: any) {
             toast({
@@ -586,7 +616,7 @@ export default function DashboardAssets() {
                                                         className="inline-flex h-7 flex-1 items-center justify-center gap-1 rounded-md border border-rose-100 bg-white px-2 text-[11px] font-medium text-[#ba1a1a] hover:bg-rose-50"
                                                         onClick={(e) => {
                                                             e.stopPropagation();
-                                                            void handleDelete(item.id);
+                                                            requestDelete(item.id);
                                                         }}
                                                     >
                                                         <Trash2 className="h-3 w-3" />
@@ -680,7 +710,7 @@ export default function DashboardAssets() {
                                 <button
                                     type="button"
                                     className="inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-md border border-rose-100 bg-white px-3 text-xs font-medium text-[#ba1a1a] hover:bg-rose-50 sm:flex-none"
-                                    onClick={() => void handleDelete(previewAsset.id)}
+                                    onClick={() => requestDelete(previewAsset.id)}
                                 >
                                     <Trash2 className="h-3.5 w-3.5" />
                                     Delete
@@ -740,6 +770,18 @@ export default function DashboardAssets() {
                 onReplace={handleDupReplace}
                 onRename={handleDupRename}
                 onCancel={handleDupCancel}
+            />
+
+            <ConfirmDialog
+                open={Boolean(assetToDelete)}
+                onOpenChange={(open) => { if (!open) setAssetToDelete(null); }}
+                title="Delete this asset?"
+                description={`"${assetToDelete?.filename || assetToDelete?.name || 'This asset'}" will be removed from your library. Pages that already use it keep showing it, and you can undo this right after.`}
+                confirmLabel="Delete"
+                onConfirm={() => {
+                    if (assetToDelete) void handleDelete(assetToDelete.id);
+                    setAssetToDelete(null);
+                }}
             />
     </DashboardPageShell>
   );

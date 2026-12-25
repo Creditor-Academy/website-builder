@@ -10,6 +10,7 @@ import {
   createVideoElement,
 } from './defaults';
 import { childrenBottom, growSurfacesToFit, MIN_SECTION_HEIGHT, withFreePlacement } from './freeMove';
+import { isLightHex } from './designSystem';
 import { DEFAULT_VISIBILITY, DEVICE_WIDTHS, type CanvasContainer, type CanvasElement, type CanvasSection } from './types';
 
 function slideContainer(sectionId: string, minHeight: string): CanvasContainer {
@@ -111,6 +112,40 @@ function buttonWidthFor(label: string, maxW = 320): number {
   return Math.max(168, Math.min(maxW, Math.round(label.length * 9.5 + 48)));
 }
 
+const DEFAULT_HEADING_COLOR = '#0f172a';
+const DEFAULT_PARAGRAPH_COLOR = '#475569';
+
+/** First hex colour in a plain colour or a gradient; undefined when there is none to judge by. */
+function firstHex(value: unknown): string | undefined {
+  return textOf(value).match(/#(?:[0-9a-f]{6}|[0-9a-f]{3})\b/i)?.[0];
+}
+
+/**
+ * WS-NEW-18 / B4 / B5: new headings and paragraphs start in fixed dark colours, which cannot be read
+ * on a dark template section. Give those the section's own colours when they stand out from its
+ * background, and light ones on a dark background when they do not. Text that already has a colour of
+ * its own is left alone.
+ */
+function withReadableTextColors(elements: CanvasElement[], styles: Record<string, unknown>): CanvasElement[] {
+  // The opened section shows its gradient whenever one is set, so that is judged first.
+  const background = firstHex(styles.backgroundGradient) || firstHex(styles.backgroundColor);
+  const isDark = Boolean(background) && !isLightHex(background);
+  const readable = (value: unknown): string | undefined => {
+    const hex = firstHex(value);
+    return hex && isLightHex(hex) === isDark ? hex : undefined;
+  };
+  const headingColor = readable(styles.headingColor) || (isDark ? '#ffffff' : undefined);
+  const paragraphColor = readable(styles.paragraphColor) || (isDark ? '#e2e8f0' : undefined);
+
+  return elements.map((element) => {
+    if (element.type !== 'text' && element.type !== 'icon') return element;
+    const current = String(element.styles.color || '').toLowerCase();
+    const next =
+      current === DEFAULT_HEADING_COLOR ? headingColor : current === DEFAULT_PARAGRAPH_COLOR ? paragraphColor : undefined;
+    return next ? { ...element, styles: { ...element.styles, color: next } } : element;
+  });
+}
+
 function button(parentId: string, order: number, label: string, x: number, y: number, href?: string): CanvasElement {
   const element = createButtonElement(parentId, order);
   const resolvedHref = href && href.trim() && href.trim() !== '#' ? href.trim() : element.content.href;
@@ -136,7 +171,13 @@ function columnWidth(columns: number, gap = 24): number {
   return Math.floor((CONTENT - gap * (columns - 1)) / columns);
 }
 
-function explodeContent(type: string, content: Record<string, unknown>, parentId: string, styles?: Record<string, unknown>): CanvasElement[] {
+function explodeContent(
+  type: string,
+  content: Record<string, unknown>,
+  parentId: string,
+  styles?: Record<string, unknown>,
+  variant?: unknown
+): CanvasElement[] {
   const items: CanvasElement[] = [];
   let order = 0;
   const push = (element: CanvasElement) => {
@@ -678,7 +719,12 @@ function explodeContent(type: string, content: Record<string, unknown>, parentId
       tY += tH + 16;
       mY += mH + 16;
     }
-    const details = [content.email, content.phone, content.address].map((value) => textOf(value)).filter(Boolean);
+    // WS-NEW-10: a newsletter section is an email sign-up, the same test the published page uses.
+    const isNewsletter =
+      variant === 'newsletter' || content.variant === 'newsletter' || content.emailOnly === true || content.mode === 'newsletter';
+    const details = isNewsletter
+      ? []
+      : [content.email, content.phone, content.address].map((value) => textOf(value)).filter(Boolean);
     details.forEach((line) => {
       const p = paragraph(parentId, order, line, MARGIN, y, 460, '16px');
       const tH = blockHeight(line, tTextW, 15, 1.55);
@@ -693,10 +739,29 @@ function explodeContent(type: string, content: Record<string, unknown>, parentId
       mY += mH + 8;
     });
     const form = createFormElement(parentId, order);
-    const placedForm = finish(form, MARGIN + 540, 40, { width: `${CONTENT - 540}px`, height: '420px' });
+    if (isNewsletter) {
+      form.content = {
+        ...form.content,
+        title: '',
+        submitLabel: textOf(content.buttonText) || 'Subscribe',
+        fields: [
+          {
+            id: uuidv4(),
+            type: 'email',
+            label: textOf(content.labelEmail) || 'Email Address',
+            placeholder: textOf(content.emailPlaceholder) || 'you@example.com',
+            required: true,
+          },
+        ],
+      };
+    }
+    const placedForm = finish(form, MARGIN + 540, 40, {
+      width: `${CONTENT - 540}px`,
+      height: isNewsletter ? '220px' : '420px',
+    });
     placedForm.responsiveStyles = {
-      tablet: { left: `${tFormX}px`, top: `${T_MARGIN}px`, width: `${tFormW}px`, height: '430px' },
-      mobile: { left: `${M_MARGIN}px`, top: `${mY + 20}px`, width: `${mW}px`, height: '440px' },
+      tablet: { left: `${tFormX}px`, top: `${T_MARGIN}px`, width: `${tFormW}px`, height: isNewsletter ? '220px' : '430px' },
+      mobile: { left: `${M_MARGIN}px`, top: `${mY + 20}px`, width: `${mW}px`, height: isNewsletter ? '220px' : '440px' },
     };
     push(placedForm);
     return items;
@@ -1119,7 +1184,10 @@ export function explodePrebuiltSection(raw: Record<string, unknown>, pageId: str
     : [
         (() => {
           const container = slideContainer(id, `${MIN_SECTION_HEIGHT}px`);
-          container.children = explodeContent(type, content, container.id, styles as Record<string, unknown>).map((element, index) => ({
+          container.children = withReadableTextColors(
+            explodeContent(type, content, container.id, styles as Record<string, unknown>, raw.variant),
+            styles as Record<string, unknown>
+          ).map((element, index) => ({
             ...element,
             parentId: container.id,
             order: index,

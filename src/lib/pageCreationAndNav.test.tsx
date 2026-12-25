@@ -127,4 +127,37 @@ describe('page creation and nav link lifecycle', () => {
       expect(publishService.publishWebsite).toHaveBeenCalledTimes(1);
     });
   });
+
+  it('does not offer Publish Anyway while a page section still has a "#" link (WS-NEW-12)', () => {
+    const home = {
+      ...getBlankPage(),
+      id: 'p-home',
+      name: 'Home',
+      slug: '/',
+      sections: [{ id: 's1', type: 'hero', content: { primaryRouteUrl: '#' }, children: [] }],
+    };
+    useBuilderStore.setState({
+      websites: [
+        {
+          id: 'w-block',
+          name: 'Blocked Site',
+          status: 'Draft',
+          subdomain: 'blocked-site',
+          lastEdited: new Date().toISOString(),
+          pages: [home as any],
+          activePageId: 'p-home',
+          templateId: 'blank',
+        },
+      ],
+      activeWebsiteId: 'w-block',
+      activePageId: 'p-home',
+      history: [[home as any]],
+      historyIndex: 0,
+    });
+
+    render(<PublishDialog open={true} onOpenChange={() => {}} websiteId="w-block" />);
+    fireEvent.click(screen.getByRole('button', { name: /Publish Website/i }));
+    expect(screen.getByText(/cannot be published until it is fixed/i)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Publish Anyway/i })).not.toBeInTheDocument();
+  });
 });

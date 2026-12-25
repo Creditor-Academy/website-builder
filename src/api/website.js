@@ -52,6 +52,8 @@ const websiteApi = {
     USE_WEBSITE_API
       ? apiClient.post(`/websites/${id}/publish`, data)
       : ok({ website: { id, ...data } }),
+  unpublishWebsite: (id) =>
+    USE_WEBSITE_API ? apiClient.post(`/websites/${id}/unpublish`) : ok({ id, status: 'DRAFT' }),
   getDomains: (websiteId) =>
     USE_WEBSITE_API ? apiClient.get(`/domains/website/${websiteId}`) : ok({ domains: [] }),
   addDomain: (websiteId, domain) =>

@@ -54,6 +54,7 @@ const assetApi = {
     ...toUploadScope(scope),
   }),
   deleteAsset: (id, scope = {}) => apiClient.delete(`/assets/${id}`, { params: toParams(scope) }),
+  restoreAsset: (id, scope = {}) => apiClient.post(`/assets/${id}/restore`, undefined, { params: toParams(scope) }),
   setVisibleAssets: (assetIds) => apiClient.put('/assets/visibility', { asset_ids: assetIds }),
 };
 
