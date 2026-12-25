@@ -17,10 +17,13 @@ interface MediaLibraryProps {
     open: boolean;
     onOpenChange: (open: boolean) => void;
     onSelect: (urls: string[]) => void;
+    /** Website whose assets to show. Defaults to the one open in the editor. */
+    websiteId?: string;
 }
 
-export function MediaLibrary({ open, onOpenChange, onSelect }: MediaLibraryProps) {
-    const { activeWebsiteId, fetchAssets, getScopedAssets, uploadAsset, importAssetFromUrl } = useBuilderStore();
+export function MediaLibrary({ open, onOpenChange, onSelect, websiteId }: MediaLibraryProps) {
+    const { activeWebsiteId: editorWebsiteId, fetchAssets, getScopedAssets, uploadAsset, importAssetFromUrl } = useBuilderStore();
+    const activeWebsiteId = websiteId ?? editorWebsiteId;
     const { toast } = useToast();
     useEffect(() => {
         if (open && activeWebsiteId) {

@@ -13,6 +13,7 @@ import {
   ShieldCheck,
   Image as ImageIcon,
   MessageSquare,
+  Newspaper,
   User as UserIcon,
 } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
@@ -481,6 +482,7 @@ function SidebarNav({
           <NavItem collapsed={collapsed} onNavigate={onNavigate} icon={<Layout className="h-4 w-4" />} label="Templates" to={`${base}/templates`} />
           <NavItem collapsed={collapsed} onNavigate={onNavigate} icon={<ImageIcon className="h-4 w-4" />} label="Assets" to={`${base}/assets`} />
           <NavItem collapsed={collapsed} onNavigate={onNavigate} icon={<MessageSquare className="h-4 w-4" />} label="Messages" to={`${base}/messages`} />
+          <NavItem collapsed={collapsed} onNavigate={onNavigate} icon={<Newspaper className="h-4 w-4" />} label="Blog" to={`${base}/blog`} />
           <NavItem collapsed={collapsed} onNavigate={onNavigate} icon={<UserIcon className="h-4 w-4" />} label="Profile" to={`${base}/profile`} />
         </>
       )}

@@ -42,6 +42,7 @@ const Guides = React.lazy(() => import("./pages/Guides"));
 const GuideArticle = React.lazy(() => import("./pages/GuideArticle"));
 const GoogleCallback = React.lazy(() => import("./pages/GoogleCallback"));
 const DashboardMessages = React.lazy(() => import("./pages/DashboardMessages"));
+const DashboardBlog = React.lazy(() => import("./pages/DashboardBlog"));
 const DashboardAuditLogs = React.lazy(() => import("./pages/DashboardAuditLogs"));
 const DashboardProfile = React.lazy(() => import("./pages/DashboardProfile"));
 
@@ -82,6 +83,7 @@ const App = () => (
                 <Route path="templates" element={<DashboardTemplates />} />
                 <Route path="assets" element={<DashboardAssets />} />
                 <Route path="messages" element={<DashboardMessages />} />
+                <Route path="blog" element={<DashboardBlog />} />
                 {/* <Route path="settings" element={<DashboardSettings />} /> */}
                 <Route path="profile" element={<DashboardProfile />} />
                 {/* Old admin paths — redirect to /admin/* */}
@@ -101,6 +103,7 @@ const App = () => (
                 <Route path="deployment" element={<DashboardDeployment />} />
                 <Route path="assets" element={<DashboardAssets />} />
                 <Route path="messages" element={<DashboardMessages />} />
+                <Route path="blog" element={<DashboardBlog />} />
                 <Route path="audit" element={<DashboardAuditLogs />} />
                 <Route path="profile" element={<DashboardProfile />} />
               </Route>
