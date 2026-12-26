@@ -178,10 +178,10 @@ function EditorContent({
   }, [isCompact, previewOnly, setEditorState]);
 
   useEffect(() => {
-    if (!previewOnly && isCompact && editor.selectedNodeId) {
+    if (!previewOnly && isCompact && editor.selectedNodeId && editor.leftNavTab !== "assets") {
       setEditorState({ leftNavTab: "edit", showLeftPanel: true });
     }
-  }, [editor.selectedNodeId, isCompact, previewOnly, setEditorState]);
+  }, [editor.leftNavTab, editor.selectedNodeId, isCompact, previewOnly, setEditorState]);
 
   useEffect(() => {
     if (previewOnly) return;
