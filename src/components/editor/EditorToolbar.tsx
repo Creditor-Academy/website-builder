@@ -96,7 +96,7 @@ export function EditorToolbar({ websiteId = '', onTabChange = (_tab: string) => 
                       : "bg-emerald-400 shadow-emerald-400/50"
                   )}
                 />
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-white/50">
+                <span className="text-xs font-semibold uppercase tracking-wider text-white/70">
                   {editor.previewMode ? 'Preview Mode' : isTemplateEditor ? 'Template Mode' : 'Editing Mode'}
                 </span>
               </div>
@@ -164,13 +164,13 @@ export function EditorToolbar({ websiteId = '', onTabChange = (_tab: string) => 
           </Tooltip>
 
           <div className="hidden min-w-0 max-w-[14rem] flex-col rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 lg:flex xl:max-w-xs">
-            <span className="truncate text-[11px] font-semibold text-white">{projectLabel}</span>
-            <span className="truncate text-[10px] text-white/50">{page?.name || 'Page'}</span>
+            <span className="truncate text-xs font-semibold text-white">{projectLabel}</span>
+            <span className="truncate text-xs text-white/70">{page?.name || 'Page'}</span>
           </div>
 
           <div className="hidden items-center gap-1.5 xl:flex">
             <div className={`h-1.5 w-1.5 rounded-full ${editor.saveStatus === 'error' || editor.saveStatus === 'publish-error' ? 'bg-rose-400' : editor.saveStatus === 'saving' || editor.saveStatus === 'publishing' ? 'bg-amber-400' : 'bg-emerald-400'}`} />
-            <span className="text-[10px] font-medium text-white/50">{statusLabel(editor.saveStatus || 'idle')}</span>
+            <span className="text-xs font-medium text-white/70">{statusLabel(editor.saveStatus || 'idle')}</span>
           </div>
 
           {editor.saveStatus === 'error' && !isTemplateEditor && (
@@ -179,7 +179,7 @@ export function EditorToolbar({ websiteId = '', onTabChange = (_tab: string) => 
               variant="ghost"
               size="sm"
               onClick={() => void store.saveActiveWebsite?.()}
-              className="h-7 shrink-0 gap-1 rounded-lg bg-rose-500/15 px-2 text-[11px] font-semibold text-rose-200 hover:bg-rose-500/25 hover:text-white"
+              className="h-7 shrink-0 gap-1 rounded-lg bg-rose-500/15 px-2 text-xs font-semibold text-rose-200 hover:bg-rose-500/25 hover:text-white"
               title="Your latest changes did not save. Click to try again."
               aria-label="Changes not saved. Retry save"
             >
@@ -276,7 +276,7 @@ export function EditorToolbar({ websiteId = '', onTabChange = (_tab: string) => 
               <TooltipTrigger asChild>
                 <button
                   type="button"
-                  className="min-w-[3rem] text-center text-[11px] font-semibold text-white/80"
+                  className="min-w-[3rem] text-center text-xs font-semibold text-white/80"
                   title="Reset Zoom to 100%"
                   aria-label="Reset Zoom to 100%"
                   onClick={() => setZoom(100)}
@@ -325,7 +325,7 @@ export function EditorToolbar({ websiteId = '', onTabChange = (_tab: string) => 
                     setZoom(Math.max(25, Math.min(100, Math.floor(((width - 64) / frame) * 100))));
                   }}
                 >
-                  <span className="text-[9px] font-bold">Fit</span>
+                  <span className="text-xs font-bold">Fit</span>
                 </Button>
               </TooltipTrigger>
               <TooltipContent side="bottom" className="border-[#1e293b] bg-[#0F172A] text-white">Fit to screen</TooltipContent>
@@ -456,7 +456,7 @@ export function EditorToolbar({ websiteId = '', onTabChange = (_tab: string) => 
             <Button
               id="tour-publish"
               onClick={() => setShowPublishDialog(true)}
-              className="ml-0.5 h-8 shrink-0 gap-1.5 rounded-full bg-white px-2.5 text-[11px] font-semibold text-[#0F172A] shadow-none hover:bg-slate-100 hover:text-[#0F172A] sm:ml-1 sm:h-9 sm:px-4 sm:text-xs"
+              className="ml-0.5 h-8 shrink-0 gap-1.5 rounded-full bg-white px-2.5 text-xs font-semibold text-[#0F172A] shadow-none hover:bg-slate-100 hover:text-[#0F172A] sm:ml-1 sm:h-9 sm:px-4"
             >
               <Play className="h-3.5 w-3.5 fill-current" />
               <span className="hidden sm:inline">{siteIsPublished ? 'Update Site' : 'Publish Site'}</span>

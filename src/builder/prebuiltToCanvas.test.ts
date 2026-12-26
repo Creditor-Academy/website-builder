@@ -70,6 +70,56 @@ describe('prebuilt to canvas', () => {
     expect(mission && mission.y).toBeGreaterThan(imageBox.bottom - 4);
   });
 
+  it('keeps text readable when a dark template section is opened for editing (WS-NEW-18, B4, B5)', () => {
+    const colorsOf = (styles: Record<string, unknown>) => {
+      const section = explodePrebuiltSection(
+        {
+          id: 'contrast-test',
+          type: 'text',
+          name: 'Text',
+          styles,
+          content: { title: 'Dark heading', description: 'Dark paragraph' },
+        },
+        'page-1',
+        0
+      );
+      const elements = section.children[0].children;
+      return [
+        elements.find((el) => el.content.text === 'Dark heading')?.styles.color,
+        elements.find((el) => el.content.text === 'Dark paragraph')?.styles.color,
+      ];
+    };
+
+    expect(colorsOf({ backgroundColor: '#0f172a' })).toEqual(['#ffffff', '#e2e8f0']);
+    expect(colorsOf({ backgroundColor: '#0f172a', headingColor: '#fef3c7', paragraphColor: '#cbd5e1' })).toEqual([
+      '#fef3c7',
+      '#cbd5e1',
+    ]);
+    // A section colour that would be dark on dark is not used.
+    expect(colorsOf({ backgroundColor: '#0f172a', headingColor: '#111827' })[0]).toBe('#ffffff');
+    // Light sections stay as they were.
+    expect(colorsOf({ backgroundColor: '#ffffff' })).toEqual(['#0f172a', '#475569']);
+  });
+
+  it('opens a newsletter section as an email sign-up, not a contact form (WS-NEW-10)', () => {
+    const section = explodePrebuiltSection(
+      {
+        id: 'newsletter-test',
+        type: 'contact',
+        name: 'Newsletter',
+        styles: {},
+        content: { variant: 'newsletter', title: 'Stay in touch', buttonText: 'Join', email: 'hi@example.com' },
+      },
+      'page-1',
+      0
+    );
+    const form = section.children[0].children.find((el) => el.type === 'form');
+    const fields = form?.content.fields as Array<{ type: string; required: boolean }>;
+    expect(fields.map((field) => field.type)).toEqual(['email']);
+    expect(fields[0].required).toBe(true);
+    expect(form?.content.submitLabel).toBe('Join');
+  });
+
   it('turns stats section into canvas elements preserving color and typography', () => {
     const statsSection = {
       id: 'stats-test',

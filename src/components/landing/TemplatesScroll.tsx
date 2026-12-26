@@ -874,7 +874,7 @@ export default function TemplateShowcaseSection({ isDark = false }: { isDark?: b
                   className={cn("group inline-flex min-h-11 items-center justify-center gap-1.5 px-3 py-2 text-center text-xs font-semibold transition-colors sm:justify-start sm:text-left sm:text-sm", isDark ? "text-slate-300 hover:text-indigo-400" : "text-slate-700 hover:text-indigo-600")}
                   to={internalPath('/templates')}
                 >
-                  Browse All 120+ Templates{' '}
+                  Browse All Templates{' '}
                   <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">→</span>
                 </Link>
                 <Link
