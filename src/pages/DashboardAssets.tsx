@@ -10,7 +10,6 @@ import { Label } from "../components/ui/label";
 import { DuplicateAssetDialog } from "../components/ui/DuplicateAssetDialog";
 import { ConfirmDialog } from "../components/ui/ConfirmDialog";
 import { ToastAction } from "../components/ui/toast";
-import assetApi from "../api/assets";
 import { SkeletonImage } from "@/components/ui/SkeletonImage";
 import { cn } from '@/lib/utils';
 import { useToast } from "../hooks/use-toast";
