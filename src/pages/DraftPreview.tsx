@@ -53,6 +53,12 @@ export default function DraftPreview() {
     };
   }, [setEditorState]);
 
+  useEffect(() => {
+    document.title = website?.name
+      ? `${website.name} — Draft Preview | Athena Web Studio`
+      : 'Draft Preview — Athena Web Studio';
+  }, [website?.name]);
+
   const loadPreview = useCallback(async () => {
     if (!token) {
       setError('Missing draft preview token.');
