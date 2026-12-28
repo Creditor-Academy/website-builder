@@ -3,13 +3,7 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import Help from "./Help";
-import formsApi from "@/api/forms";
-
-vi.mock("@/api/forms", () => ({
-  default: {
-    submitForm: vi.fn(),
-  },
-}));
+import axios from "axios";
 
 vi.mock("@/components/landing/MarketingNav", () => ({
   default: () => <nav aria-label="Primary" />,
@@ -32,6 +26,7 @@ function renderHelp(initialEntry = "/help?websiteId=site-123") {
 describe("Help page (WS-HELP-UI)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.spyOn(axios, "get").mockResolvedValue({ data: { websites: [] } } as any);
   });
 
   it("renders Help Center heading, FAQ items, Email Support form, and Community link without live chat or phone", () => {
@@ -71,7 +66,8 @@ describe("Help page (WS-HELP-UI)", () => {
   });
 
   it("shows retry message on network failure and succeeds on retry", async () => {
-    vi.mocked(formsApi.submitForm)
+    const postSpy = vi
+      .spyOn(axios, "post")
       .mockRejectedValueOnce(new Error("Network Error"))
       .mockResolvedValueOnce({ data: { success: true } } as any);
 
@@ -91,7 +87,7 @@ describe("Help page (WS-HELP-UI)", () => {
     await waitFor(() => {
       expect(screen.getByText("Message sent")).toBeInTheDocument();
     });
-    expect(formsApi.submitForm).toHaveBeenCalledTimes(2);
+    expect(postSpy).toHaveBeenCalledTimes(2);
   });
 
   it("renders embedded dashboard mode without landing navbar or footer", () => {

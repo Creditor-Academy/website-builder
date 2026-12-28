@@ -17,7 +17,6 @@ import MarketingNav from "@/components/landing/MarketingNav";
 import Footer from "./Footer";
 import { useTheme } from "@/hooks/useTheme";
 import { cn } from "@/lib/utils";
-import formsApi from "@/api/forms";
 import { API_BASE_URL } from "@/api/client";
 import { BUILDER_STORAGE_NAME, builderStorageKey, getStoredUserId } from "@/lib/builderStorage";
 import { DashboardPageShell } from "@/components/dashboard/DashboardPageShell";
@@ -195,16 +194,20 @@ export default function Help({ embedded = false }: { embedded?: boolean }) {
 
     setIsSubmitting(true);
     try {
-      await formsApi.submitForm({
-        website_id: resolvedWebsiteId,
-        form_name: "support",
-        data: {
-          name: name.trim(),
-          email: trimmedEmail,
-          subject: `[Support] ${topic}`,
-          message: formattedMessage,
+      await axios.post(
+        `${API_BASE_URL}/forms/submit`,
+        {
+          website_id: resolvedWebsiteId,
+          form_name: "support",
+          data: {
+            name: name.trim(),
+            email: trimmedEmail,
+            subject: `[Support] ${topic}`,
+            message: formattedMessage,
+          },
         },
-      });
+        { withCredentials: false }
+      );
 
       setName("");
       setEmail("");
