@@ -27,7 +27,9 @@ import { cn } from '@/lib/utils';
 import { SITE_HOST } from '@/api/client';
 import { extractApiErrorMessage } from '@/utils/errorUtils';
 import { describeRequestError, isRetryableRequestError } from '@/lib/networkErrors';
-import { countPlaceholderLinks, getMissingNavLinkedSlugs } from '@/lib/defaultPageData';
+import { countBlockingPlaceholderLinks, countPlaceholderLinks, getMissingNavLinkedSlugs } from '@/lib/defaultPageData';
+import websiteApi from '@/api/website';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 const fieldClass =
   'h-11 border border-slate-200 bg-white text-sm text-[#0F172A] shadow-none hover:border-slate-300 hover:shadow-none focus:border-[#0F172A] focus:shadow-none focus-visible:border-[#0F172A] focus-visible:ring-2 focus-visible:ring-[#0F172A]/15';
 
@@ -63,6 +65,9 @@ export function PublishDialog({ open, onOpenChange, websiteId }) {
   const [canRetryPublish, setCanRetryPublish] = useState(false);
   const [editingSubdomain, setEditingSubdomain] = useState(false);
   const [confirmDeadLinks, setConfirmDeadLinks] = useState(false);
+  const [confirmUnpublish, setConfirmUnpublish] = useState(false);
+  const [isUnpublishing, setIsUnpublishing] = useState(false);
+  const isLive = String(website?.status || '').toLowerCase() === 'published';
   const initializedFor = useRef<string | null>(null);
   const subdomainInputRef = useRef<HTMLInputElement>(null);
 
@@ -134,9 +139,15 @@ export function PublishDialog({ open, onOpenChange, websiteId }) {
     [website?.pages]
   );
 
-  const placeholderLinkCount = React.useMemo(
-    () => (website?.pages ? countPlaceholderLinks(website.pages) : 0),
+  // WS-NEW-12: the server refuses to publish while a page section has a "#" link, so those must be fixed first.
+  const blockingLinkCount = React.useMemo(
+    () => (website?.pages ? countBlockingPlaceholderLinks(website.pages) : 0),
     [website?.pages]
+  );
+
+  const placeholderLinkCount = React.useMemo(
+    () => (website?.pages ? Math.max(countPlaceholderLinks(website.pages), blockingLinkCount) : 0),
+    [website?.pages, blockingLinkCount]
   );
 
   React.useEffect(() => {
@@ -148,6 +159,10 @@ export function PublishDialog({ open, onOpenChange, websiteId }) {
   const handlePublish = async (bypassMissingCheck = false) => {
     // WS-014: every publish path (including "Publish Anyway") waits for a valid address.
     if (!publishAllowed) return;
+    if (blockingLinkCount > 0) {
+      setConfirmDeadLinks(true);
+      return;
+    }
     if ((missingNavSlugs.length > 0 || placeholderLinkCount > 0) && !bypassMissingCheck) {
       setConfirmDeadLinks(true);
       return;
@@ -210,6 +225,36 @@ export function PublishDialog({ open, onOpenChange, websiteId }) {
       console.error('Publishing failed:', error);
     } finally {
       setIsPublishing(false);
+    }
+  };
+
+  const handleUnpublish = async () => {
+    setConfirmUnpublish(false);
+    setIsUnpublishing(true);
+    setErrorMessage('');
+    setCanRetryPublish(false);
+    try {
+      await websiteApi.unpublishWebsite(websiteId);
+      // The server has already set the status, so only the copy on screen changes here.
+      useBuilderStore.setState((state) => ({
+        websites: state.websites.map((item) =>
+          item.id === websiteId ? { ...item, status: 'Draft', publishedUrl: undefined } : item
+        ),
+      }));
+      setDialogMode('publish');
+      setPublishStatus('idle');
+      setPublishedUrl('');
+      setStatusNote('');
+      setEditingSubdomain(false);
+    } catch (error: any) {
+      setPublishStatus('error');
+      setErrorMessage(
+        describeRequestError(error, 'take your website offline') ??
+          extractApiErrorMessage(error, 'Could not take the website offline. Try again.'),
+      );
+      console.error('Unpublishing failed:', error);
+    } finally {
+      setIsUnpublishing(false);
     }
   };
 
@@ -320,7 +365,7 @@ export function PublishDialog({ open, onOpenChange, websiteId }) {
                   >
                     Create Starter Pages
                   </Button>
-                  {confirmDeadLinks && (
+                  {confirmDeadLinks && blockingLinkCount === 0 && (
                     <Button
                       type="button"
                       size="sm"
@@ -341,8 +386,10 @@ export function PublishDialog({ open, onOpenChange, websiteId }) {
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-start gap-2">
                   <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-700" />
-                  <span>
-                    {confirmDeadLinks && missingNavSlugs.length === 0
+                  <span role={confirmDeadLinks && blockingLinkCount > 0 ? 'alert' : undefined}>
+                    {blockingLinkCount > 0
+                      ? `${blockingLinkCount} ${blockingLinkCount === 1 ? 'button or link still points' : 'buttons or links still point'} to a "#" placeholder URL. Your site cannot be published until ${blockingLinkCount === 1 ? 'it is' : 'they are'} fixed.`
+                      : confirmDeadLinks && missingNavSlugs.length === 0
                       ? `Confirm publish: ${placeholderLinkCount} ${placeholderLinkCount === 1 ? 'button or link still uses' : 'buttons or links still use'} a "#" placeholder URL.`
                       : `${placeholderLinkCount} ${placeholderLinkCount === 1 ? 'button or link still points' : 'buttons or links still point'} to a "#" placeholder URL.`}
                   </span>
@@ -357,7 +404,7 @@ export function PublishDialog({ open, onOpenChange, websiteId }) {
                   >
                     Fix Placeholder Links
                   </Button>
-                  {confirmDeadLinks && missingNavSlugs.length === 0 && (
+                  {confirmDeadLinks && missingNavSlugs.length === 0 && blockingLinkCount === 0 && (
                     <Button
                       type="button"
                       size="sm"
@@ -494,6 +541,18 @@ export function PublishDialog({ open, onOpenChange, websiteId }) {
         </div>
 
         <DialogFooter className="flex-col gap-2 border-t border-slate-100 bg-slate-50/80 px-5 py-3 sm:flex-row sm:justify-end sm:px-6">
+          {isUpdate && isLive && (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setConfirmUnpublish(true)}
+              disabled={isPublishing || isUnpublishing}
+              className="h-10 w-full border-rose-200 bg-white text-rose-700 hover:bg-rose-50 hover:text-rose-800 sm:mr-auto sm:w-auto"
+            >
+              {isUnpublishing && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {isUnpublishing ? 'Taking offline…' : 'Unpublish'}
+            </Button>
+          )}
           <Button
             variant="outline"
             onClick={() => onOpenChange(false)}
@@ -503,7 +562,7 @@ export function PublishDialog({ open, onOpenChange, websiteId }) {
           </Button>
           <Button
             onClick={() => handlePublish(false)}
-            disabled={isPublishing || !publishAllowed}
+            disabled={isPublishing || isUnpublishing || !publishAllowed}
             className="h-10 w-full bg-[#0F172A] text-white hover:bg-[#1e293b] sm:w-auto"
           >
             {isPublishing ? (
@@ -524,6 +583,14 @@ export function PublishDialog({ open, onOpenChange, websiteId }) {
             )}
           </Button>
         </DialogFooter>
+        <ConfirmDialog
+          open={confirmUnpublish}
+          onOpenChange={setConfirmUnpublish}
+          title="Take this website offline?"
+          description={`Visitors will no longer be able to open ${publishedUrl || liveHost}. Your pages and settings stay here, and you can publish again at any time.`}
+          confirmLabel="Unpublish"
+          onConfirm={() => void handleUnpublish()}
+        />
       </DialogContent>
     </Dialog>
   );

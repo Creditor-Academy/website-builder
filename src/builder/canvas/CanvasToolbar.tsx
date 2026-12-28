@@ -95,7 +95,7 @@ export function CanvasToolbar() {
       {!isFooter && (
         <>
       {multi && (
-        <span className="px-1.5 text-[10px] font-semibold uppercase tracking-wide text-slate-500">{selectedIds.length} selected</span>
+        <span className="px-1.5 text-xs font-semibold uppercase tracking-wide text-slate-600">{selectedIds.length} selected</span>
       )}
       {canShiftLayer && (
         <>
@@ -134,7 +134,7 @@ export function CanvasToolbar() {
           <PopoverContent className="w-72 p-3 shadow-xl border-slate-200 z-50 bg-white" sideOffset={8}>
             <div className="space-y-2.5">
               <div>
-                <label className="text-[11px] font-semibold text-slate-700 block mb-1">Icon URL (SVG / Image)</label>
+                <label className="text-xs font-semibold text-slate-700 block mb-1">Icon URL (SVG / Image)</label>
                 <input
                   type="text"
                   placeholder="https://... or data:image/..."
@@ -148,7 +148,7 @@ export function CanvasToolbar() {
                 />
               </div>
               <div>
-                <label className="text-[11px] font-semibold text-slate-700 block mb-1">Lucide Name</label>
+                <label className="text-xs font-semibold text-slate-700 block mb-1">Lucide Name</label>
                 <input
                   type="text"
                   placeholder="Sparkles, Heart, Star, Check..."
@@ -162,7 +162,7 @@ export function CanvasToolbar() {
                 />
               </div>
               <div className="flex items-center justify-between">
-                <label className="text-[11px] font-semibold text-slate-700">Size</label>
+                <label className="text-xs font-semibold text-slate-700">Size</label>
                 <div className="flex items-center gap-1.5">
                   <input
                     type="number"
@@ -181,17 +181,17 @@ export function CanvasToolbar() {
                     }}
                     className="w-16 h-7 px-2 text-xs rounded border border-slate-200 focus:outline-none focus:ring-1 focus:ring-sky-500"
                   />
-                  <span className="text-xs text-slate-400">px</span>
+                  <span className="text-xs text-slate-600">px</span>
                 </div>
               </div>
               <div>
-                <label className="text-[10px] text-slate-400 block mb-1">Presets</label>
+                <label className="text-xs text-slate-600 block mb-1">Presets</label>
                 <div className="flex flex-wrap gap-1">
                   {['Sparkles', 'Star', 'Heart', 'Check', 'Search', 'ArrowRight'].map((p) => (
                     <button
                       key={p}
                       type="button"
-                      className="px-2 py-0.5 text-[10px] rounded border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-medium"
+                      className="px-2 py-0.5 text-xs rounded border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-medium"
                       onClick={() => {
                         useBuilderStore.getState().updateCanvasNode(selectedId, {
                           content: { ...location.node.content, icon: p, url: '' }
@@ -239,7 +239,7 @@ export function CanvasToolbar() {
             <PopoverContent className="w-72 p-3 shadow-xl border-slate-200 z-50 bg-white" sideOffset={8}>
               <div className="space-y-2.5">
                 <div>
-                  <label className="text-[11px] font-semibold text-slate-700 block mb-1">PDF URL</label>
+                  <label className="text-xs font-semibold text-slate-700 block mb-1">PDF URL</label>
                   <input
                     type="text"
                     placeholder="https://.../document.pdf"
@@ -253,7 +253,7 @@ export function CanvasToolbar() {
                   />
                 </div>
                 <div>
-                  <label className="text-[11px] font-semibold text-slate-700 block mb-1">Title</label>
+                  <label className="text-xs font-semibold text-slate-700 block mb-1">Title</label>
                   <input
                     type="text"
                     placeholder="Document Title"
@@ -267,7 +267,7 @@ export function CanvasToolbar() {
                   />
                 </div>
                 <div>
-                  <label className="text-[11px] font-semibold text-slate-700 block mb-1">Description</label>
+                  <label className="text-xs font-semibold text-slate-700 block mb-1">Description</label>
                   <input
                     type="text"
                     placeholder="Document description"
@@ -342,7 +342,7 @@ export function CanvasToolbar() {
               <button
                 key={mode}
                 type="button"
-                className="block w-full px-3 py-1 text-left text-[11px] capitalize text-slate-600 hover:bg-slate-50"
+                className="block w-full px-3 py-1 text-left text-xs capitalize text-slate-600 hover:bg-slate-50"
                 onClick={() => alignSelected(selectedIds, mode)}
               >
                 {mode}
