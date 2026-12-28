@@ -34,6 +34,7 @@ const About = React.lazy(() => import("./pages/About"));
 const Blog = React.lazy(() => import("./pages/Blog"));
 const Careers = React.lazy(() => import("./pages/Careers"));
 const Help = React.lazy(() => import("./pages/Help"));
+const AdminHelp = React.lazy(() => import("./pages/AdminHelp"));
 const Status = React.lazy(() => import("./pages/Status"));
 const PrivacyPolicy = React.lazy(() => import("./pages/PrivacyPolicy"));
 const TermsOfService = React.lazy(() => import("./pages/TermsOfService"));
@@ -84,6 +85,7 @@ const App = () => (
                 <Route path="messages" element={<DashboardMessages />} />
                 {/* <Route path="settings" element={<DashboardSettings />} /> */}
                 <Route path="profile" element={<DashboardProfile />} />
+                <Route path="help" element={<Help embedded />} />
                 {/* Old admin paths — redirect to /admin/* */}
                 <Route path="users" element={<Navigate to="/admin/users" replace />} />
                 <Route path="organizations" element={<Navigate to="/admin/organizations" replace />} />
@@ -103,6 +105,7 @@ const App = () => (
                 <Route path="messages" element={<DashboardMessages />} />
                 <Route path="audit" element={<DashboardAuditLogs />} />
                 <Route path="profile" element={<DashboardProfile />} />
+                <Route path="help" element={<AdminHelp />} />
               </Route>
               <Route path="/builder/:id" element={<WebsiteEditor />} />
               <Route path="/editor" element={<EditorShell />} />
