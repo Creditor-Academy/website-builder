@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
-import { BarChart3, Eye, TrendingUp, FileText, Globe } from 'lucide-react';
+import { BarChart3, Eye, TrendingUp, FileText, Globe, Inbox } from 'lucide-react';
 import websiteApi from '@/api/website';
 import analyticsApi from '@/api/analytics';
 import { DashboardStatCard } from '@/components/dashboard/DashboardCard';
@@ -11,12 +11,16 @@ import Loading from '@/components/Common/LoadingUI';
 
 interface DailyView { date: string; views: number; }
 interface TopPage { path: string; views: number; }
+interface TopReferrer { host: string; views: number; }
 interface AnalyticsData {
   websiteId: string;
   period: string;
   totalViews: number;
   daily: DailyView[];
   topPages: TopPage[];
+  /** Missing when the API is older than this page. */
+  topReferrers?: TopReferrer[];
+  formSubmissions?: number;
 }
 
 export default function DashboardDeployment() {
@@ -56,6 +60,7 @@ export default function DashboardDeployment() {
     })();
   }, [selectedWebsite, period]);
 
+  const topReferrers = analytics?.topReferrers ?? [];
   const maxDaily = analytics ? Math.max(...analytics.daily.map(d => d.views), 1) : 1;
 
   return (
@@ -129,7 +134,7 @@ export default function DashboardDeployment() {
             </div>
           ) : (
             <div className="space-y-6">
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <DashboardStatCard>
                   <div className="mb-1 flex items-center gap-2 text-[#747781]">
                     <Eye className="h-4 w-4" /> <span className="text-sm font-medium">Total Views</span>
@@ -149,6 +154,14 @@ export default function DashboardDeployment() {
                     <FileText className="h-4 w-4" /> <span className="text-sm font-medium">Top Pages</span>
                   </div>
                   <p className="text-2xl font-bold text-[#0F172A] sm:text-3xl">{analytics.topPages.length}</p>
+                </DashboardStatCard>
+                <DashboardStatCard>
+                  <div className="mb-1 flex items-center gap-2 text-[#747781]">
+                    <Inbox className="h-4 w-4" /> <span className="text-sm font-medium">Form Submissions</span>
+                  </div>
+                  <p className="text-2xl font-bold text-[#0F172A] sm:text-3xl">
+                    {typeof analytics.formSubmissions === 'number' ? analytics.formSubmissions.toLocaleString() : 'N/A'}
+                  </p>
                 </DashboardStatCard>
               </div>
 
@@ -189,6 +202,25 @@ export default function DashboardDeployment() {
                         </div>
                         <Badge className="rounded-full border-0 bg-[#F4F4F5] text-[#0F172A] hover:bg-[#F4F4F5]">
                           {page.views.toLocaleString()} views
+                        </Badge>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {topReferrers.length > 0 && (
+                <div>
+                  <h3 className="mb-3 text-sm font-semibold text-[#0F172A]">Top Referrers</h3>
+                  <div className="space-y-2">
+                    {topReferrers.map((referrer, i) => (
+                      <div key={referrer.host} className="flex items-center justify-between gap-3 rounded-2xl border border-[#E5E7EB] bg-[#F8FAFC] px-4 py-3 transition-colors hover:bg-[#F4F4F5]">
+                        <div className="flex min-w-0 items-center gap-3">
+                          <span className="w-5 shrink-0 text-xs font-bold text-[#747781]">#{i + 1}</span>
+                          <span className="truncate text-sm font-medium text-[#0F172A]" title={referrer.host}>{referrer.host}</span>
+                        </div>
+                        <Badge className="shrink-0 rounded-full border-0 bg-[#F4F4F5] text-[#0F172A] hover:bg-[#F4F4F5]">
+                          {referrer.views.toLocaleString()} views
                         </Badge>
                       </div>
                     ))}

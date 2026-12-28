@@ -16,6 +16,7 @@ import {
     fixPlaceholderLinksInPages,
     normalizeInternalSlug,
 } from '@/lib/defaultPageData';
+import { movePage, orderNavLinksByPages } from '@/lib/pageOrder';
 import { builderWebsiteToTemplatePayload, templateToBuilderWebsite } from '@/lib/templateBuilder';
 import type { DeviceId, DropTarget, ElementType, FreePosition, NodeKind, SaveStatus } from '@/builder/types';
 import { SCHEMA_VERSION } from '@/builder/types';
@@ -359,6 +360,7 @@ export interface BuilderStore {
     addPage: (pageData: Partial<Page>) => void;
     renamePage: (pageId: string, name: string) => void;
     setHomePage: (pageId: string) => void;
+    reorderPage: (pageId: string, toIndex: number) => void;
     duplicatePage: (pageId: string) => void;
     deletePage: (pageId: string) => void;
     saveActiveWebsite: () => Promise<void>;
@@ -1083,6 +1085,15 @@ const useBuilderStore = create<BuilderStore>()(
                     return page;
                 });
                 get().updateWebsitePages(newPages);
+                get().saveActiveWebsite();
+            },
+
+            reorderPage: (pageId, toIndex) => {
+                const website = get().getActiveWebsite();
+                if (!website) return;
+                const moved = movePage(website.pages, pageId, toIndex);
+                if (moved === website.pages) return;
+                get().updateWebsitePages(orderNavLinksByPages(moved, normalizeInternalSlug));
                 get().saveActiveWebsite();
             },
 
