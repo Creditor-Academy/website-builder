@@ -266,6 +266,51 @@ describe('QA Bug Sheet regressions', () => {
     });
   });
 
+  it('automatically opens Assets in the left sidebar when an image element is selected', () => {
+    const imgEl = createImageElement('cnt-img', 0);
+    const page = {
+      id: 'p-asset-open',
+      name: 'Home',
+      slug: '/',
+      sections: [
+        {
+          id: 'sec-img-open',
+          kind: 'canvas',
+          type: 'section',
+          visible: true,
+          styles: {},
+          children: [
+            {
+              id: 'cnt-img',
+              type: 'container',
+              styles: {},
+              children: [imgEl],
+            },
+          ],
+        },
+      ],
+    };
+
+    useBuilderStore.setState({
+      activeWebsiteId: 'w-asset-open',
+      activePageId: 'p-asset-open',
+      websites: [{ id: 'w-asset-open', name: 'Asset Site', status: 'Draft', pages: [page] }] as any,
+      editor: {
+        ...useBuilderStore.getState().editor,
+        leftNavTab: 'add',
+        showLeftPanel: false,
+        selectedNodeId: null,
+        selectedNodeIds: [],
+      },
+    });
+
+    useBuilderStore.getState().selectNode(imgEl.id, 'element', 'replace');
+    const nextEditor = useBuilderStore.getState().editor;
+    expect(nextEditor.selectedNodeId).toBe(imgEl.id);
+    expect(nextEditor.leftNavTab).toBe('assets');
+    expect(nextEditor.showLeftPanel).toBe(true);
+  });
+
   it('WS-009 & WS-026: Default image element uses local bundled placeholder SVG and empty alt string with accessibility prompt', () => {
     const img = createImageElement('cnt-1', 0);
     expect(img.content.alt).toBe('');

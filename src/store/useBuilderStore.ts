@@ -1750,6 +1750,7 @@ const useBuilderStore = create<BuilderStore>()(
                 const primaryKind = primaryId
                     ? (primaryId === id ? resolvedKind : primaryLocation?.kind || resolveNodeKind(sections, primaryId, null))
                     : null;
+                const isImageElement = primaryLocation?.kind === 'element' && primaryLocation.element?.type === 'image';
                 return {
                     editor: {
                         ...state.editor,
@@ -1761,6 +1762,8 @@ const useBuilderStore = create<BuilderStore>()(
                             : primaryLocation?.section?.id || (primaryKind === 'navbar' || primaryKind === 'footer' ? null : state.editor.selectedSectionId),
                         selectedComponentId: primaryLocation?.isFloating ? primaryId : null,
                         showRightPanel: true,
+                        leftNavTab: isImageElement ? 'assets' : state.editor.leftNavTab,
+                        showLeftPanel: isImageElement ? true : state.editor.showLeftPanel,
                     }
                 };
             }),
