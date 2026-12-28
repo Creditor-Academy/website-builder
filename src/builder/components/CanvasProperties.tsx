@@ -17,6 +17,7 @@ import { resolveStyles } from '@/builder/styles';
 import { estimatedElementHeight, isLayoutSurface } from '@/builder/freeMove';
 import { snapNonOverlappingBox } from '@/builder/canvas/guides';
 import { DEVICE_WIDTHS, type CanvasContainer, type CanvasElement, type CanvasSection, type CanvasStyles, type DeviceId, type FormField } from '@/builder/types';
+import { changeFormFieldType, formFieldTypeOptions } from '@/builder/formFields';
 import { isIconUrl, downloadPdfFromUrl } from '@/builder/components/CanvasPrimitives';
 import { ALT_TEXT_PROMPT, altTextStatus, cleanAltText } from '@/builder/altText';
 import { ENTRANCES, HOVERS, LOOPS, SHOWS, pickMotion } from '@/builder/canvasMotion';
@@ -1277,8 +1278,23 @@ export function CanvasProperties() {
                     patchContent({ fields });
                   }}
                 />
-                <div className="flex items-center justify-between">
-                  <span className="text-xs text-[#0F172A]/60">{field.type}</span>
+                <div className="flex items-center justify-between gap-2">
+                  <Select
+                    value={field.type}
+                    disabled={node.locked}
+                    onValueChange={(type) => {
+                      const fields = [...((element.content.fields as FormField[]) || [])];
+                      fields[fieldIndex] = changeFormFieldType(field, type as FormField['type']);
+                      patchContent({ fields });
+                    }}
+                  >
+                    <SelectTrigger className="h-8 min-w-0 flex-1 text-xs" aria-label={`Field type for ${field.label}`}><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      {formFieldTypeOptions(field.type).map((option) => (
+                        <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                   <label className="flex items-center gap-2 text-xs text-[#0F172A]">
                     Required
                     <Switch

@@ -115,6 +115,11 @@ export interface FormField {
     | 'textarea'
     | 'email'
     | 'phone'
+    /** Same as 'phone'. Starter templates from the back end use it. */
+    | 'tel'
+    | 'number'
+    | 'date'
+    | 'url'
     | 'checkbox'
     | 'radio'
     | 'dropdown'
