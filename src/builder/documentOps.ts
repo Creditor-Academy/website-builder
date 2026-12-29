@@ -424,7 +424,7 @@ export function addPrebuiltAtDropTarget(
 }
 
 export function applyNodePatch(page: { id: string; sections?: unknown[] }, id: string, patch: Record<string, unknown>): CanvasSection[] {
-  return updateNodeById(normalizeActiveSections(page), id, patch);
+  return growSurfacesToFit(updateNodeById(normalizeActiveSections(page), id, patch));
 }
 
 export function applyStylePatch(

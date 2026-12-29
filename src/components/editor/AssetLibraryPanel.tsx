@@ -338,6 +338,8 @@ export function AssetLibraryPanel() {
         setImportingStockId(item.url);
         try {
             await importStockAsset(item, { websiteId: activeWebsiteId });
+            setPexelsOpen(false);
+            setPexelsQuery('');
             toast({
                 title: 'Added to assets',
                 description: item.media === 'video'
