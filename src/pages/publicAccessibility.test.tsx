@@ -163,7 +163,7 @@ describe("Public pages accessibility (alt text, landmarks, controls, and contras
 
   it("ensures TemplatesScroll links to /templates/ and /login instead of dead anchors or no-op buttons", () => {
     renderWithProviders(<TemplatesScroll isDark={false} />, "/");
-    const browseLink = screen.getByRole("link", { name: /browse all 120\+ templates/i });
+    const browseLink = screen.getByRole("link", { name: /browse all templates/i });
     const blueprintLink = screen.getByRole("link", { name: /use active blueprint/i });
     expect(browseLink).toHaveAttribute("href", "/templates/");
     expect(blueprintLink).toHaveAttribute("href", "/login");
