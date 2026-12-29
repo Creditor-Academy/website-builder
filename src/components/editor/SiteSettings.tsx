@@ -18,6 +18,7 @@ import {
     BarChart3,
     Code2,
     Cookie,
+    Clock,
 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -59,6 +60,7 @@ type WebsiteSettingsResponse = {
 export function SiteSettings() {
     const { state } = useBuilder();
     const { activeWebsite } = state;
+    const activeWebsiteId = activeWebsite?.id;
     const store = useBuilderStore();
     const { toast } = useToast();
 
@@ -88,6 +90,9 @@ export function SiteSettings() {
     const [cookieBannerOn, setCookieBannerOn] = useState(false);
     const [cookiePolicyUrl, setCookiePolicyUrl] = useState('');
     const [cookieMessage, setCookieMessage] = useState('');
+    const [maintenanceOn, setMaintenanceOn] = useState(false);
+    const [maintenanceTitle, setMaintenanceTitle] = useState('');
+    const [maintenanceMessage, setMaintenanceMessage] = useState('');
 
     useEffect(() => {
         if (!activeWebsite) return;
@@ -99,14 +104,14 @@ export function SiteSettings() {
 
     // Load domains on mount
     useEffect(() => {
-        if (!activeWebsite) return;
-        websiteApi.getDomains(activeWebsite.id)
+        if (!activeWebsiteId) return;
+        websiteApi.getDomains(activeWebsiteId)
             .then((res: DomainsResponse) => {
                 const payload = res.data;
                 setDomains(Array.isArray(payload) ? payload : payload?.domains || []);
             })
             .catch(() => { });
-        websiteApi.getWebsiteById?.(activeWebsite.id)
+        websiteApi.getWebsiteById?.(activeWebsiteId)
             ?.then((res: WebsiteSettingsResponse) => {
                 const body = res.data?.data?.settings ? res.data.data : res.data;
                 const settings = body?.settings;
@@ -130,9 +135,15 @@ export function SiteSettings() {
                 setCookieBannerOn(consent.enabled === true);
                 setCookiePolicyUrl(typeof consent.policyUrl === 'string' ? consent.policyUrl : '');
                 setCookieMessage(typeof consent.message === 'string' ? consent.message : '');
+                const maint = (seo.maintenanceMode && typeof seo.maintenanceMode === 'object'
+                    ? seo.maintenanceMode
+                    : {}) as { enabled?: unknown; title?: unknown; message?: unknown };
+                setMaintenanceOn(maint.enabled === true);
+                setMaintenanceTitle(typeof maint.title === 'string' ? maint.title : '');
+                setMaintenanceMessage(typeof maint.message === 'string' ? maint.message : '');
             })
             .catch(() => { });
-    }, [activeWebsite]);
+    }, [activeWebsiteId]);
 
     const handleConnectDomain = useCallback(async () => {
         if (!activeWebsite || !customDomain.trim()) return;
@@ -255,6 +266,11 @@ export function SiteSettings() {
                                 policyUrl: cookiePolicyUrl.trim() || null,
                                 message: cookieMessage.trim().slice(0, MAX_COOKIE_MESSAGE_LENGTH) || null,
                             },
+                            maintenanceMode: {
+                                enabled: maintenanceOn,
+                                title: maintenanceTitle.trim().slice(0, 120) || null,
+                                message: maintenanceMessage.trim().slice(0, 500) || null,
+                            },
                         },
                     });
             }
@@ -278,6 +294,9 @@ export function SiteSettings() {
         gtmContainerId,
         gtmError,
         headCodeError,
+        maintenanceMessage,
+        maintenanceOn,
+        maintenanceTitle,
         projectName,
         store,
         toast,
@@ -615,6 +634,66 @@ export function SiteSettings() {
                                         />
                                         <p className="text-xs leading-relaxed text-slate-300">
                                             Shown on your published site after the next Publish.
+                                        </p>
+                                    </div>
+                                </>
+                            )}
+                        </div>
+                    </div>
+
+                    {/* Coming Soon / Maintenance Mode */}
+                    <div className="space-y-2.5">
+                        <div className="flex items-center gap-2 px-0.5">
+                            <Clock className="h-3.5 w-3.5 text-slate-400" />
+                            <h3 className={sectionLabelClass}>Coming Soon / Maintenance</h3>
+                        </div>
+
+                        <div className={cn(cardClass, 'space-y-3 p-3')}>
+                            <div className="flex items-center justify-between gap-3">
+                                <div className="space-y-1">
+                                    <Label htmlFor="site-maintenance-mode" className={fieldLabelClass}>
+                                        Enable Coming Soon / Maintenance mode
+                                    </Label>
+                                    <p className="min-w-0 text-xs text-white/75">
+                                        Show visitors a temporary Coming Soon or maintenance page on your published site instead of your pages.
+                                    </p>
+                                </div>
+                                <Switch
+                                    id="site-maintenance-mode"
+                                    className={switchClass}
+                                    checked={maintenanceOn}
+                                    onCheckedChange={setMaintenanceOn}
+                                />
+                            </div>
+
+                            {maintenanceOn && (
+                                <>
+                                    <div className="space-y-1.5">
+                                        <Label htmlFor="site-maintenance-title" className={fieldLabelClass}>
+                                            Heading (optional)
+                                        </Label>
+                                        <Input
+                                            id="site-maintenance-title"
+                                            value={maintenanceTitle}
+                                            onChange={(e) => setMaintenanceTitle(e.target.value.slice(0, 120))}
+                                            placeholder="Coming soon"
+                                            className={inputClass}
+                                        />
+                                    </div>
+                                    <div className="space-y-1.5">
+                                        <Label htmlFor="site-maintenance-message" className={fieldLabelClass}>
+                                            Message (optional)
+                                        </Label>
+                                        <Textarea
+                                            id="site-maintenance-message"
+                                            value={maintenanceMessage}
+                                            onChange={(e) => setMaintenanceMessage(e.target.value.slice(0, 500))}
+                                            placeholder="We are working on something great. Please check back soon."
+                                            rows={2}
+                                            className="min-h-[56px] rounded-xl border-white/15 bg-white/10 text-xs text-white placeholder:text-white/40 focus-visible:ring-white/30"
+                                        />
+                                        <p className="text-xs leading-relaxed text-slate-300">
+                                            Active on your published site after the next Publish.
                                         </p>
                                     </div>
                                 </>
