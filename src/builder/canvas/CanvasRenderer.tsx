@@ -84,18 +84,16 @@ export const CanvasRenderer = memo(function CanvasRenderer({
       grownPageRef.current = pageId;
       return;
     }
-    if (grownPageRef.current !== pageId) {
-      const grown = growSurfacesToFit(sections);
-      const taller = grown.some((section, index) => {
-        const next = parseFloat(String(section.styles.minHeight || 0));
-        const current = parseFloat(String(sections[index]?.styles.minHeight || 0));
-        return next > current + 0.5;
-      });
-      grownPageRef.current = pageId;
-      if (taller) {
-        useBuilderStore.getState().updateCurrentPage({ sections: grown });
-        return;
-      }
+    const grown = growSurfacesToFit(sections);
+    const taller = grown.some((section, index) => {
+      const next = parseFloat(String(section.styles.minHeight || 0));
+      const current = parseFloat(String(sections[index]?.styles.minHeight || 0));
+      return next > current + 0.5;
+    });
+    grownPageRef.current = pageId;
+    if (taller) {
+      useBuilderStore.getState().updateCurrentPage({ sections: grown });
+      return;
     }
     if (promotedPageRef.current === `${pageId}:blocks`) return;
     const flow = collectFlowElements(sections);

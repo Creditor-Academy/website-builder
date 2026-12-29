@@ -135,7 +135,7 @@ export function DesignSystemPanel() {
                       <div className="w-6 h-6 rounded-md bg-[#0F172A] text-white flex items-center justify-center shrink-0">
                         <Palette className="w-3 h-3" strokeWidth={1.75} />
                       </div>
-                      <p className="text-xs font-medium text-slate-800 truncate">{palette.name}</p>
+                      <p className="text-xs font-medium text-slate-800 leading-tight break-words">{palette.name}</p>
                     </div>
                     <div className="flex h-1.5 rounded overflow-hidden w-full border border-slate-100">
                       <div className="flex-1" style={{ background: palette.primary }} />
@@ -169,7 +169,7 @@ export function DesignSystemPanel() {
                 const value = String((globalStyles as Record<string, unknown>)[token.key] || token.fallback);
                 return (
                     <div key={token.key} className="flex items-center justify-between gap-1.5 min-w-0">
-                    <Label className="text-xs font-medium text-slate-700 truncate min-w-0">{token.label}</Label>
+                    <Label className="text-xs font-medium text-slate-700 leading-tight break-words min-w-0">{token.label}</Label>
                     <div className="flex items-center gap-1 shrink-0">
                       <Input
                         type="color"
@@ -227,7 +227,7 @@ export function DesignSystemPanel() {
                         </span>
                         <Type className="h-3 w-3 opacity-60" />
                       </div>
-                      <p className="mt-1 truncate text-xs font-medium">{pair.name}</p>
+                      <p className="mt-1 text-xs font-medium leading-tight break-words">{pair.name}</p>
                       <p className={`truncate text-xs ${active ? 'text-slate-300' : 'text-slate-500'}`}>
                         {pair.headingFont} / {pair.bodyFont}
                       </p>

@@ -37,6 +37,10 @@ export function RedirectsPanel({ websiteId, inputClass }: { websiteId: string; i
     const [isSaving, setIsSaving] = useState(false);
 
     useEffect(() => {
+        if (typeof websiteApi.getWebsiteById !== 'function') {
+            setLoadState('ready');
+            return;
+        }
         let cancelled = false;
         setLoadState('loading');
         Promise.resolve(websiteApi.getWebsiteById(websiteId))
