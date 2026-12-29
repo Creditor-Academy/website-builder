@@ -228,7 +228,7 @@ export async function getCuratedStockPhotos(
   options: { page?: number; perPage?: number } = {}
 ): Promise<PexelsSearchResponse> {
   try {
-    return await searchStockPhotos('photo', options);
+    return await searchStockPhotos('workspace', options);
   } catch (error) {
     if (import.meta.env.DEV) {
       return getCuratedPexelsPhotos(options);
