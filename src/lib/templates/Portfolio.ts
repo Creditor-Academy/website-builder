@@ -156,9 +156,9 @@ export const createPortfolioFooter = () => ({
   logo: { text: 'CreativeStudio', imageUrl: '' },
   description: 'Crafting digital excellence through design and code.',
   socialLinks: [
-    { id: uuidv4(), platform: 'github', href: '#' },
-    { id: uuidv4(), platform: 'twitter', href: '#' },
-    { id: uuidv4(), platform: 'instagram', href: '#' },
+    { id: uuidv4(), platform: 'github', href: 'https://github.com' },
+    { id: uuidv4(), platform: 'twitter', href: 'https://x.com' },
+    { id: uuidv4(), platform: 'instagram', href: 'https://instagram.com' },
   ],
   columns: [
      {

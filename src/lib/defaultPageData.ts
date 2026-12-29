@@ -97,7 +97,7 @@ export const createDefaultCTASection = (variant = 'simple') => ({
   visible: true,
   locked: false,
   styles: {
-    backgroundGradient: variant === 'banner' 
+    backgroundGradient: variant === 'banner'
       ? 'linear-gradient(90deg, #3b82f6 0%, #8b5cf6 100%)'
       : 'linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%)',
     padding: variant === 'floating' ? '40px 0' : '80px 0',
@@ -270,10 +270,10 @@ export const createDefaultTeamSection = () => ({
     headline: 'Meet Our Team',
     subheadline: 'The talented people behind our success',
     members: [
-      { id: uuidv4(), name: 'Alex Thompson', role: 'CEO & Founder', avatar: 'https://webstudio.lmsathena.com/defaults/cover.png', social: [{ platform: 'linkedin', url: '#' }, { platform: 'twitter', url: '#' }] },
-      { id: uuidv4(), name: 'Sarah Miller', role: 'Lead Designer', avatar: 'https://webstudio.lmsathena.com/defaults/cover.png', social: [{ platform: 'linkedin', url: '#' }, { platform: 'twitter', url: '#' }] },
-      { id: uuidv4(), name: 'James Wilson', role: 'Tech Lead', avatar: 'https://webstudio.lmsathena.com/defaults/cover.png', social: [{ platform: 'linkedin', url: '#' }, { platform: 'github', url: '#' }] },
-      { id: uuidv4(), name: 'Emma Davis', role: 'Product Manager', avatar: 'https://webstudio.lmsathena.com/defaults/cover.png', social: [{ platform: 'linkedin', url: '#' }, { platform: 'twitter', url: '#' }] },
+      { id: uuidv4(), name: 'Alex Thompson', role: 'CEO & Founder', avatar: 'https://webstudio.lmsathena.com/defaults/cover.png', social: [{ platform: 'linkedin', url: 'https://linkedin.com' }, { platform: 'twitter', url: 'https://x.com' }] },
+      { id: uuidv4(), name: 'Sarah Miller', role: 'Lead Designer', avatar: 'https://webstudio.lmsathena.com/defaults/cover.png', social: [{ platform: 'linkedin', url: 'https://linkedin.com' }, { platform: 'twitter', url: 'https://x.com' }] },
+      { id: uuidv4(), name: 'James Wilson', role: 'Tech Lead', avatar: 'https://webstudio.lmsathena.com/defaults/cover.png', social: [{ platform: 'linkedin', url: 'https://linkedin.com' }, { platform: 'github', url: 'https://github.com' }] },
+      { id: uuidv4(), name: 'Emma Davis', role: 'Product Manager', avatar: 'https://webstudio.lmsathena.com/defaults/cover.png', social: [{ platform: 'linkedin', url: 'https://linkedin.com' }, { platform: 'twitter', url: 'https://x.com' }] },
     ],
   },
   components: [],
@@ -1106,9 +1106,10 @@ export const createPageForSlug = (
 
 export const countPlaceholderLinks = (
   pages: Array<{
-    navbar?: { links?: Array<{ href?: string }> } | null;
+    navbar?: { ctaText?: string; ctaUrl?: string; links?: Array<{ href?: string }> } | null;
     footer?: {
       links?: Array<{ href?: string; url?: string }>;
+      socialLinks?: Array<{ platform?: string; href?: string; url?: string }>;
       columns?: Array<{ links?: Array<{ href?: string; url?: string }> }>;
     } | null;
     sections?: Array<{
@@ -1124,8 +1125,12 @@ export const countPlaceholderLinks = (
     for (const l of page.navbar?.links || []) {
       if (isHashOnly(l?.href)) count += 1;
     }
+    if (isHashOnly(page.navbar?.ctaUrl)) count += 1;
     for (const l of page.footer?.links || []) {
       if (isHashOnly(l?.href ?? l?.url)) count += 1;
+    }
+    for (const s of page.footer?.socialLinks || []) {
+      if (isHashOnly(s?.href ?? s?.url)) count += 1;
     }
     for (const col of page.footer?.columns || []) {
       for (const l of col?.links || []) {
@@ -1147,11 +1152,55 @@ export const countPlaceholderLinks = (
   return count;
 };
 
+/** Link fields the server reads inside page sections before it publishes (website-dead-links.ts). */
+const SECTION_LINK_KEYS = new Set([
+  'href',
+  'ctaUrl',
+  'primaryRouteUrl',
+  'secondaryRouteUrl',
+  'ctaSecondaryUrl',
+  'buttonUrl',
+]);
+
+/**
+ * WS-NEW-12: "#" links inside page sections, which the server refuses to publish.
+ * "#" links in the navbar, footer and social icons do nothing when clicked but do not stop a publish.
+ */
+export const countBlockingPlaceholderLinks = (pages: Array<{ sections?: unknown }> = []): number => {
+  if (!Array.isArray(pages)) return 0;
+  const walk = (node: unknown): number => {
+    if (Array.isArray(node)) return node.reduce<number>((sum, item) => sum + walk(item), 0);
+    if (!node || typeof node !== 'object') return 0;
+    return Object.entries(node).reduce((sum, [key, value]) => {
+      if (SECTION_LINK_KEYS.has(key) && typeof value === 'string') {
+        return sum + (value.trim() === '#' ? 1 : 0);
+      }
+      return key === 'pages' || key === 'socialLinks' ? sum : sum + walk(value);
+    }, 0);
+  };
+  return pages.reduce((sum, page) => sum + walk(page?.sections), 0);
+};
+
+/** Point every remaining "#" link inside a section at the contact block, however deep it sits. */
+const fixSectionPlaceholderLinks = <T,>(node: T): T => {
+  if (Array.isArray(node)) return node.map((item) => fixSectionPlaceholderLinks(item)) as unknown as T;
+  if (!node || typeof node !== 'object') return node;
+  return Object.fromEntries(
+    Object.entries(node).map(([key, value]) => {
+      if (SECTION_LINK_KEYS.has(key) && typeof value === 'string') {
+        return [key, value.trim() === '#' ? '#contact' : value];
+      }
+      return [key, key === 'pages' || key === 'socialLinks' ? value : fixSectionPlaceholderLinks(value)];
+    })
+  ) as T;
+};
+
 export const fixPlaceholderLinksInPages = <
   T extends {
-    navbar?: { links?: Array<{ label?: string; text?: string; href?: string }> } | null;
+    navbar?: { ctaText?: string; ctaUrl?: string; links?: Array<{ label?: string; text?: string; href?: string }> } | null;
     footer?: {
       links?: Array<{ label?: string; text?: string; href?: string; url?: string }>;
+      socialLinks?: Array<{ platform?: string; href?: string; url?: string }>;
       columns?: Array<{ links?: Array<{ label?: string; text?: string; href?: string; url?: string }> }>;
     } | null;
     sections?: Array<{
@@ -1180,19 +1229,41 @@ export const fixPlaceholderLinksInPages = <
   return pages.map((page) => {
     let nextPage: any = page;
 
-    if (page.navbar?.links?.some((l) => isHashOnly(l?.href))) {
+    if (page.navbar?.links?.some((l) => isHashOnly(l?.href)) || isHashOnly(page.navbar?.ctaUrl)) {
       nextPage = {
         ...nextPage,
         navbar: {
           ...page.navbar,
-          links: page.navbar.links.map((l) =>
-            isHashOnly(l?.href) ? { ...l, href: resolveByLabel(l?.label ?? l?.text, '/') } : l
-          ),
+          ...(isHashOnly(page.navbar?.ctaUrl)
+            ? { ctaUrl: resolveByLabel(page.navbar?.ctaText, '#contact') }
+            : {}),
+          ...(Array.isArray(page.navbar?.links)
+            ? {
+              links: page.navbar.links.map((l) =>
+                isHashOnly(l?.href) ? { ...l, href: resolveByLabel(l?.label ?? l?.text, '#top') } : l
+              ),
+            }
+            : {}),
         },
       };
     }
 
     if (page.footer) {
+      const socialPlatformUrls: Record<string, string> = {
+        linkedin: 'https://linkedin.com',
+        twitter: 'https://x.com',
+        x: 'https://x.com',
+        instagram: 'https://instagram.com',
+        facebook: 'https://facebook.com',
+        youtube: 'https://youtube.com',
+        github: 'https://github.com',
+      };
+      const fixSocialLink = (s: any) => {
+        if (!isHashOnly(s?.href ?? s?.url)) return s;
+        const platform = String(s?.platform || '').trim().toLowerCase();
+        const nextHref = socialPlatformUrls[platform] || 'https://linkedin.com';
+        return { ...s, ...(s?.url !== undefined ? { url: nextHref } : {}), href: nextHref };
+      };
       const fixFooterLink = (l: any) => {
         if (!isHashOnly(l?.href ?? l?.url)) return l;
         const nextHref = resolveByLabel(l?.label ?? l?.text, '#site-footer');
@@ -1203,13 +1274,14 @@ export const fixPlaceholderLinksInPages = <
         footer: {
           ...page.footer,
           ...(Array.isArray(page.footer.links) ? { links: page.footer.links.map(fixFooterLink) } : {}),
+          ...(Array.isArray(page.footer.socialLinks) ? { socialLinks: page.footer.socialLinks.map(fixSocialLink) } : {}),
           ...(Array.isArray(page.footer.columns)
             ? {
-                columns: page.footer.columns.map((col) => ({
-                  ...col,
-                  links: Array.isArray(col?.links) ? col.links.map(fixFooterLink) : col?.links,
-                })),
-              }
+              columns: page.footer.columns.map((col) => ({
+                ...col,
+                links: Array.isArray(col?.links) ? col.links.map(fixFooterLink) : col?.links,
+              })),
+            }
             : {}),
         },
       };
@@ -1227,17 +1299,21 @@ export const fixPlaceholderLinksInPages = <
           };
           const nextChildren = Array.isArray(sec?.children)
             ? sec.children.map((c: any) => ({
-                ...c,
-                children: Array.isArray(c?.children)
-                  ? c.children.map((el: any) =>
-                      el?.type === 'button' && isHashOnly(el?.content?.href ?? el?.content?.url)
-                        ? { ...el, content: { ...el.content, href: '#contact' } }
-                        : el
-                    )
-                  : c?.children,
-              }))
+              ...c,
+              children: Array.isArray(c?.children)
+                ? c.children.map((el: any) =>
+                  el?.type === 'button' && isHashOnly(el?.content?.href ?? el?.content?.url)
+                    ? { ...el, content: { ...el.content, href: '#contact' } }
+                    : el
+                )
+                : c?.children,
+            }))
             : sec?.children;
-          return { ...sec, content: nextContent, ...(nextChildren ? { children: nextChildren } : {}) };
+          return fixSectionPlaceholderLinks({
+            ...sec,
+            content: nextContent,
+            ...(nextChildren ? { children: nextChildren } : {}),
+          });
         }),
       };
     }
@@ -1295,7 +1371,7 @@ export const ensureNavLinkedPages = <T extends { id: string; slug: string; navba
   return added.length > 0 ? [...pages, ...added] : pages;
 };
 
-export const getDefaultPage = () => ({ 
+export const getDefaultPage = () => ({
   id: uuidv4(),
   name: 'Home',
   slug: '/',

@@ -1,8 +1,28 @@
 import React, { useState } from 'react';
 import { useBuilder } from '@/contexts/BuilderContext';
 import useBuilderStore from '@/store/useBuilderStore';
+import { canMovePage } from '@/lib/pageOrder';
 import {
+    DndContext,
+    closestCenter,
+    KeyboardSensor,
+    PointerSensor,
+    useSensor,
+    useSensors,
+    type DragEndEvent,
+} from '@dnd-kit/core';
+import {
+    SortableContext,
+    sortableKeyboardCoordinates,
+    useSortable,
+    verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
+import {
+    ChevronDown,
+    ChevronUp,
     FileText,
+    GripVertical,
     Plus,
     MoreVertical,
     Copy,
@@ -34,10 +54,49 @@ function getPageIcon(page: { name: string; slug: string }) {
     return FileText;
 }
 
+/** One row of the page list. The grip on the left drags the row (WS2-FINISH). */
+function SortablePageRow({ id, name, disabled, isActive, onClick, children }: {
+    id: string;
+    name: string;
+    disabled: boolean;
+    isActive: boolean;
+    onClick: () => void;
+    children: React.ReactNode;
+}) {
+    const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id, disabled });
+    return (
+        <div
+            ref={setNodeRef}
+            style={{ transform: CSS.Transform.toString(transform), transition }}
+            onClick={onClick}
+            className={`group flex items-center justify-between px-1 py-2 rounded-lg cursor-pointer ${
+                isActive ? 'bg-slate-100' : 'hover:bg-slate-50'
+            } ${isDragging ? 'opacity-40 z-50' : ''}`}
+        >
+            <button
+                type="button"
+                {...attributes}
+                {...listeners}
+                disabled={disabled}
+                onClick={(e) => e.stopPropagation()}
+                aria-label={`Drag to reorder ${name}`}
+                className="shrink-0 p-1 rounded-md text-slate-300 group-hover:text-slate-500 cursor-grab active:cursor-grabbing disabled:invisible"
+            >
+                <GripVertical className="w-3.5 h-3.5" />
+            </button>
+            {children}
+        </div>
+    );
+}
+
+const moveButtonClass =
+    'h-6 w-6 shrink-0 rounded-md text-slate-500 hover:text-slate-800 hover:bg-slate-200/70 flex items-center justify-center disabled:opacity-30';
+
 export function PageManager() {
     const { state, pages, setActivePage, addPage, duplicatePage, deletePage } = useBuilder();
     const renamePage = useBuilderStore((store) => store.renamePage);
     const setHomePage = useBuilderStore((store) => store.setHomePage);
+    const reorderPage = useBuilderStore((store) => store.reorderPage);
     const selectNode = useBuilderStore((store) => store.selectNode);
     const setEditorState = useBuilderStore((store) => store.setEditorState);
     const { page: activePage } = state;
@@ -47,8 +106,30 @@ export function PageManager() {
     const [createPageError, setCreatePageError] = useState('');
     const [renameId, setRenameId] = useState<string | null>(null);
     const [renameValue, setRenameValue] = useState('');
+    const [moveMessage, setMoveMessage] = useState('');
+    const sensors = useSensors(
+        useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
+        useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+    );
 
     const filteredPages = pages.filter(p => p.name.toLowerCase().includes(search.toLowerCase()));
+    // A filtered list hides neighbours, so moving is only offered on the full list.
+    const canReorder = !search && pages.length > 1;
+
+    const handleMovePage = (pageId: string, toIndex: number) => {
+        if (!canMovePage(pages, pageId, toIndex)) return;
+        const name = pages.find((p) => p.id === pageId)?.name || 'Page';
+        reorderPage(pageId, toIndex);
+        setMoveMessage(`${name} moved to position ${toIndex + 1} of ${pages.length}`);
+    };
+
+    const handleDragEnd = ({ active, over }: DragEndEvent) => {
+        if (!over || active.id === over.id) return;
+        const pageId = String(active.id);
+        const target = pages.findIndex((p) => p.id === over.id);
+        // The first place belongs to the home page, so a drop there lands just below it.
+        handleMovePage(pageId, target === 0 && !canMovePage(pages, pageId, 0) ? 1 : target);
+    };
 
     const handleCreatePage = () => {
         const trimmedName = newPageName.trim();
@@ -103,20 +184,23 @@ export function PageManager() {
             </div>
 
             <div className="flex-1 overflow-y-auto px-2 pb-3 space-y-0.5">
-                {filteredPages.map((p) => {
+                <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+                <SortableContext items={filteredPages.map((p) => p.id)} strategy={verticalListSortingStrategy}>
+                {filteredPages.map((p, index) => {
                     const isIndex = p.slug === '/';
                     const isActive = activePage?.id === p.id;
                     const PageIcon = getPageIcon(p);
 
                     return (
-                        <div
+                        <SortablePageRow
                             key={p.id}
+                            id={p.id}
+                            name={p.name}
+                            disabled={!canReorder}
+                            isActive={isActive}
                             onClick={() => setActivePage(p.id)}
-                            className={`group flex items-center justify-between px-2 py-2 rounded-lg cursor-pointer ${
-                                isActive ? 'bg-slate-100' : 'hover:bg-slate-50'
-                            }`}
                         >
-                            <div className="flex items-center gap-3 min-w-0">
+                            <div className="flex flex-1 items-center gap-3 min-w-0">
                                 <div className={`w-8 h-8 rounded-md flex items-center justify-center shrink-0 ${
                                     isActive ? 'bg-neutral-900 text-white' : 'bg-slate-100 text-slate-600'
                                 }`}>
@@ -137,7 +221,29 @@ export function PageManager() {
                                 </div>
                             </div>
 
-                            <div className="flex items-center opacity-0 group-hover:opacity-100">
+                            <div className="flex items-center opacity-0 group-hover:opacity-100 group-focus-within:opacity-100">
+                                {canReorder && (
+                                    <>
+                                        <button
+                                            type="button"
+                                            className={moveButtonClass}
+                                            aria-label={`Move ${p.name} up`}
+                                            disabled={!canMovePage(pages, p.id, index - 1)}
+                                            onClick={(e) => { e.stopPropagation(); handleMovePage(p.id, index - 1); }}
+                                        >
+                                            <ChevronUp className="w-4 h-4" />
+                                        </button>
+                                        <button
+                                            type="button"
+                                            className={moveButtonClass}
+                                            aria-label={`Move ${p.name} down`}
+                                            disabled={!canMovePage(pages, p.id, index + 1)}
+                                            onClick={(e) => { e.stopPropagation(); handleMovePage(p.id, index + 1); }}
+                                        >
+                                            <ChevronDown className="w-4 h-4" />
+                                        </button>
+                                    </>
+                                )}
                                 <DropdownMenu>
                                     <DropdownMenuTrigger asChild>
                                         <Button variant="ghost" size="icon" className="h-8 w-8 rounded-md hover:bg-slate-200/70" onClick={(e) => e.stopPropagation()}>
@@ -173,9 +279,12 @@ export function PageManager() {
                                     </DropdownMenuContent>
                                 </DropdownMenu>
                             </div>
-                        </div>
+                        </SortablePageRow>
                     );
                 })}
+                </SortableContext>
+                </DndContext>
+                <p className="sr-only" role="status">{moveMessage}</p>
                 {filteredPages.length === 0 && (
                     <div className="text-center py-12">
                         <FileText className="w-8 h-8 mx-auto mb-3 text-slate-200" />
@@ -271,7 +380,7 @@ export function PageManager() {
 
             <div className="px-4 py-3 border-t border-slate-100">
                 <p className="text-xs text-slate-500 italic">
-                    Tip: Home page slug (/) cannot be changed
+                    Tip: Drag pages, or use the arrows, to set the order here and in the site menu. Home stays first, and its slug (/) cannot be changed.
                 </p>
             </div>
         </div>

@@ -278,8 +278,8 @@ export const createConsultantFooter = () => ({
   logo: { text: 'Thompson Consulting', imageUrl: '' },
   description: 'Helping the world\'s most ambitious leaders achieve clarity, alignment, and transformative results.',
   socialLinks: [
-    { id: uuidv4(), platform: 'linkedin', href: '#' },
-    { id: uuidv4(), platform: 'twitter', href: '#' },
+    { id: uuidv4(), platform: 'linkedin', href: 'https://linkedin.com' },
+    { id: uuidv4(), platform: 'twitter', href: 'https://x.com' },
   ],
   columns: [
     {

@@ -15,8 +15,34 @@ export function clampCanvasHeight(height: number): number {
 
 function px(value?: string | number): number {
   if (typeof value === 'number' && Number.isFinite(value)) return value;
-  const parsed = parseFloat(String(value || ''));
+  if (typeof value !== 'string') return 0;
+  const trimmed = value.trim().toLowerCase();
+  if (!trimmed || trimmed === 'auto') return 0;
+  if (trimmed.endsWith('%') || trimmed.endsWith('vw') || trimmed.endsWith('vh') || trimmed.endsWith('rem') || trimmed.endsWith('em')) {
+    return 0;
+  }
+  const parsed = parseFloat(trimmed);
   return Number.isFinite(parsed) ? parsed : 0;
+}
+
+function verticalPaddingPx(styles: CanvasStyles): number {
+  if (typeof styles.padding === 'string' && styles.padding.trim()) {
+    const parts = styles.padding.trim().split(/\s+/).map((p) => px(p));
+    if (parts.length === 1) return parts[0] * 2;
+    if (parts.length >= 3) return parts[0] + parts[2];
+    if (parts.length === 2) return parts[0] * 2;
+  }
+  return 0;
+}
+
+function horizontalPaddingPx(styles: CanvasStyles): number {
+  if (typeof styles.padding === 'string' && styles.padding.trim()) {
+    const parts = styles.padding.trim().split(/\s+/).map((p) => px(p));
+    if (parts.length === 1) return parts[0] * 2;
+    if (parts.length === 2 || parts.length === 3) return parts[1] * 2;
+    if (parts.length >= 4) return parts[1] + parts[3];
+  }
+  return 0;
 }
 
 export function estimatedElementHeight(node: {
@@ -419,8 +445,8 @@ export function estimateResponsiveElementHeight(
       const fontSize = px(resolvedStyles.fontSize) || (tag === 'h1' ? 32 : tag === 'h2' ? 26 : 16);
       const rawLineHeight = px(resolvedStyles.lineHeight);
       const lineHeight = rawLineHeight > 0 && rawLineHeight < 4 ? rawLineHeight : rawLineHeight >= 8 ? rawLineHeight / fontSize : isHeading ? 1.25 : 1.55;
-      // Headings render wider glyphs & bold tracking; conservative 0.62 factor prevents overlapping wrapped text
-      const glyphFactor = isHeading ? 0.62 : 0.56;
+      // Headings render wider glyphs & bold tracking; conservative 0.66 factor prevents overlapping wrapped text
+      const glyphFactor = isHeading ? 0.66 : 0.58;
       const charsPerLine = Math.max(6, Math.floor(safeWidth / (fontSize * glyphFactor)));
       let totalLines = 0;
       for (const line of paragraphs) {
@@ -429,7 +455,8 @@ export function estimateResponsiveElementHeight(
       }
       totalLines = Math.max(1, totalLines);
       const explicitMin = px(resolvedStyles.minHeight);
-      return Math.max(explicitMin, Math.ceil(totalLines * fontSize * lineHeight + 12));
+      const vPad = verticalPaddingPx(resolvedStyles);
+      return Math.max(explicitMin, Math.ceil(totalLines * fontSize * lineHeight + vPad + 16));
     }
     case 'button':
       return Math.max(44, px(resolvedStyles.height), px(resolvedStyles.minHeight));
@@ -518,18 +545,22 @@ export function resolveResponsiveContainerLayout(
     if (element.type === 'button') {
       const label = String(element.content?.label || 'Button').trim();
       const fontSize = px(resolved.fontSize) || 15;
-      const minReadableW = Math.min(maxFitW, Math.max(128, Math.ceil(label.length * fontSize * 0.65 + 48)));
+      const hPad = Math.max(48, horizontalPaddingPx(resolved));
+      const minReadableW = Math.min(maxFitW, Math.max(128, Math.ceil(label.length * fontSize * 0.7 + hPad)));
       if (width < minReadableW) {
         width = minReadableW;
       }
       styles.width = `${Math.round(width)}px`;
-      styles.whiteSpace = label.length * fontSize * 0.6 + 48 <= maxFitW ? 'nowrap' : 'normal';
+      styles.whiteSpace = label.length * fontSize * 0.65 + hPad <= maxFitW ? 'nowrap' : 'normal';
+      styles.wordBreak = 'normal';
+      styles.overflowWrap = 'normal';
       styles.minHeight = styles.height || '44px';
     } else if (element.type === 'text') {
       const wrappedH = estimateResponsiveElementHeight(element, styles, width);
       styles.minHeight = `${wrappedH}px`;
       styles.height = 'auto';
       styles.width = `${Math.round(width)}px`;
+      styles.wordBreak = 'normal';
     } else if (free) {
       styles.width = `${Math.round(width)}px`;
     }

@@ -36,6 +36,8 @@ const STYLE_TO_CSS: Record<keyof CanvasStyles, string> = {
   letterSpacing: 'letterSpacing',
   textAlign: 'textAlign',
   whiteSpace: 'whiteSpace',
+  wordBreak: 'wordBreak',
+  overflowWrap: 'overflowWrap',
   borderWidth: 'borderWidth',
   borderStyle: 'borderStyle',
   borderColor: 'borderColor',

@@ -4,7 +4,8 @@ import { ChevronUp, Lock } from 'lucide-react';
 import { RiDragMove2Fill } from 'react-icons/ri';
 import useBuilderStore from '@/store/useBuilderStore';
 import { cn } from '@/lib/utils';
-import type { CanvasContainer, CanvasElement, CanvasSection, CanvasStyles, DeviceId, NodeKind } from '@/builder/types';
+import { DEVICE_WIDTHS, type CanvasContainer, type CanvasElement, type CanvasSection, type CanvasStyles, type DeviceId, type NodeKind } from '@/builder/types';
+import { motionProps, showProps } from '@/builder/canvasMotion';
 import { resolveStyles, stylesToCss } from '@/builder/styles';
 import { sortByOrder, isFreePositioned } from '@/builder/tree';
 import { computeCanvasSectionMinHeight, isLayoutSurface, resolveResponsiveContainerLayout } from '@/builder/freeMove';
@@ -46,6 +47,7 @@ export const CanvasNodeFrame = memo(function CanvasNodeFrame({
   pageId,
   childCount,
   dragDisabled,
+  motion,
 }: {
   id: string;
   kind: NodeKind;
@@ -64,6 +66,7 @@ export const CanvasNodeFrame = memo(function CanvasNodeFrame({
   pageId?: string;
   childCount?: number;
   dragDisabled?: boolean;
+  motion?: Record<string, string | undefined>;
 }) {
   const selectedIds = useBuilderStore((state) => state.editor.selectedNodeIds);
   const selectedId = useBuilderStore((state) => state.editor.selectedNodeId);
@@ -145,6 +148,7 @@ export const CanvasNodeFrame = memo(function CanvasNodeFrame({
       data-canvas-parent={parentId || ''}
       data-canvas-index={index ?? 0}
       data-canvas-children={childCount ?? 0}
+      {...(previewMode ? motion : undefined)}
       className={cn(
         'canvas-node',
         positioned ? 'absolute' : 'relative',
@@ -324,6 +328,7 @@ export const CanvasElementNode = memo(function CanvasElementNode({
       index={index}
       childCount={0}
       dragDisabled={editing}
+      motion={motionProps(element.animation)}
       style={free ? pickFrameLayoutStyle(css) : undefined}
     >
       <div
@@ -404,8 +409,24 @@ export const CanvasContainerNode = memo(function CanvasContainerNode({
     responsiveLayout.requiredHeight || 0,
     responsiveHeightOverride || 0
   );
+  const responsiveContainerBounds: CSSProperties = (() => {
+    if (!free || device === 'desktop') return {};
+    const targetWidth = DEVICE_WIDTHS[device] || DEVICE_WIDTHS.mobile;
+    const gutter = device === 'mobile' ? 20 : 32;
+    const maxFitW = Math.max(120, targetWidth - gutter * 2);
+    const rawW = typeof css.width === 'string' && css.width.endsWith('px') ? parseFloat(css.width) : NaN;
+    const clampedW = Number.isFinite(rawW) ? Math.min(maxFitW, Math.max(120, rawW)) : maxFitW;
+    const rawL = typeof css.left === 'string' && css.left.endsWith('px') ? parseFloat(css.left) : gutter;
+    const clampedL = Math.max(gutter, Math.min(Number.isFinite(rawL) ? rawL : gutter, targetWidth - gutter - clampedW));
+    return {
+      width: `${Math.round(clampedW)}px`,
+      left: `${Math.round(clampedL)}px`,
+      maxWidth: '100%',
+    };
+  })();
   const containerCss: CSSProperties = {
     ...css,
+    ...responsiveContainerBounds,
     ...(responsiveTopOverride !== undefined ? { top: `${responsiveTopOverride}px` } : {}),
     ...(effectiveMinHeight > 0 ? { minHeight: `${effectiveMinHeight}px` } : {}),
     ...(responsiveLayout.requiredHeight > 0 && css.height && effectiveMinHeight > (parseFloat(String(css.height)) || 0)
@@ -551,6 +572,7 @@ export const CanvasSectionNode = memo(function CanvasSectionNode({
       index={index}
       pageId={pageId}
       childCount={containers.length}
+      motion={isCanvas ? showProps(section.properties) : undefined}
       style={{
         ...css,
         position: 'relative',
