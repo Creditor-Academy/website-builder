@@ -15,6 +15,7 @@ import {
   MessageSquare,
   Newspaper,
   User as UserIcon,
+  HelpCircle,
 } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
 
@@ -484,6 +485,7 @@ function SidebarNav({
           <NavItem collapsed={collapsed} onNavigate={onNavigate} icon={<MessageSquare className="h-4 w-4" />} label="Messages" to={`${base}/messages`} />
           <NavItem collapsed={collapsed} onNavigate={onNavigate} icon={<Newspaper className="h-4 w-4" />} label="Blog" to={`${base}/blog`} />
           <NavItem collapsed={collapsed} onNavigate={onNavigate} icon={<UserIcon className="h-4 w-4" />} label="Profile" to={`${base}/profile`} />
+          <NavItem collapsed={collapsed} onNavigate={onNavigate} icon={<HelpCircle className="h-4 w-4" />} label="Help" to={`${base}/help`} />
         </>
       )}
 
@@ -503,6 +505,7 @@ function SidebarNav({
           <NavItem collapsed={collapsed} onNavigate={onNavigate} icon={<Layout className="h-4 w-4" />} label="Websites" to="/admin/websites" />
           <NavItem collapsed={collapsed} onNavigate={onNavigate} icon={<Activity className="h-4 w-4" />} label="Deployment Monitoring" to="/admin/deployment" />
           <NavItem collapsed={collapsed} onNavigate={onNavigate} icon={<ShieldCheck className="h-4 w-4" />} label="Audit Logs" to="/admin/audit" />
+          <NavItem collapsed={collapsed} onNavigate={onNavigate} icon={<HelpCircle className="h-4 w-4" />} label="Help & Support" to="/admin/help" />
         </div>
       )}
     </nav>
