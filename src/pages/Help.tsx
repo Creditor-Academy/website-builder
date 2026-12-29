@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
-import axios from "axios";
+import { Link } from "react-router-dom";
 import {
   AlertCircle,
   CheckCircle2,
@@ -17,8 +16,8 @@ import MarketingNav from "@/components/landing/MarketingNav";
 import Footer from "./Footer";
 import { useTheme } from "@/hooks/useTheme";
 import { cn } from "@/lib/utils";
-import { API_BASE_URL } from "@/api/client";
-import { BUILDER_STORAGE_NAME, builderStorageKey, getStoredUserId } from "@/lib/builderStorage";
+import apiClient from "@/api/client";
+import { getStoredUser } from "@/lib/authSession";
 import { DashboardPageShell } from "@/components/dashboard/DashboardPageShell";
 
 interface FaqItem {
@@ -73,45 +72,30 @@ const FAQ_ITEMS: FaqItem[] = [
 ];
 
 const SUPPORT_TOPICS = [
-  "Getting Started",
-  "Editor & Templates",
-  "Assets & Media",
-  "Publishing & Domains",
-  "Account & Billing",
-  "Report a Bug",
-  "Other",
-];
-
-function getWebsiteIdFromBuilderStorage(): string {
-  try {
-    const key = builderStorageKey(getStoredUserId());
-    const raw = localStorage.getItem(key) || localStorage.getItem(BUILDER_STORAGE_NAME);
-    if (!raw) return "";
-    const parsed = JSON.parse(raw);
-    const activeId = parsed?.state?.activeWebsiteId;
-    return typeof activeId === "string" ? activeId : "";
-  } catch {
-    return "";
-  }
-}
+  { label: "Getting Started", category: "general" },
+  { label: "Editor & Templates", category: "technical" },
+  { label: "Assets & Media", category: "technical" },
+  { label: "Publishing & Domains", category: "technical" },
+  { label: "Account & Billing", category: "billing" },
+  { label: "Report a Bug", category: "bug" },
+  { label: "Other", category: "general" },
+] as const;
 
 export default function Help({ embedded = false }: { embedded?: boolean }) {
-  const [searchParams] = useSearchParams();
   const { setTheme, isDark: themeIsDark } = useTheme();
   const isDark = embedded ? false : themeIsDark;
 
   const [searchQuery, setSearchQuery] = useState("");
   const [openFaqId, setOpenFaqId] = useState<string | null>(FAQ_ITEMS[0].id);
 
-  const [websiteId, setWebsiteId] = useState<string>(searchParams.get("websiteId") || "");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [topic, setTopic] = useState(SUPPORT_TOPICS[0]);
+  const [topic, setTopic] = useState<string>(SUPPORT_TOPICS[0].label);
   const [websiteUrl, setWebsiteUrl] = useState("");
   const [message, setMessage] = useState("");
 
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSent, setIsSent] = useState(false);
+  const [sentKind, setSentKind] = useState<"delivered" | "mailto" | null>(null);
   const [fieldError, setFieldError] = useState<string | null>(null);
   const [networkError, setNetworkError] = useState<string | null>(null);
 
@@ -123,28 +107,6 @@ export default function Help({ embedded = false }: { embedded?: boolean }) {
     if (embedded) return;
     document.body.style.backgroundColor = isDark ? "#020617" : "#f8fafc";
   }, [embedded, isDark]);
-
-  useEffect(() => {
-    const paramWebsiteId = searchParams.get("websiteId");
-    if (paramWebsiteId) {
-      setWebsiteId(paramWebsiteId);
-      return;
-    }
-
-    if (!embedded && !localStorage.getItem("user")) return;
-
-    axios
-      .get(`${API_BASE_URL}/websites`, { withCredentials: true })
-      .then((res) => {
-        const websites = res?.data?.websites || [];
-        if (Array.isArray(websites) && websites.length > 0) {
-          setWebsiteId(websites[0].id);
-        }
-      })
-      .catch(() => {
-        // Keep form usable; fallback handling runs on submit.
-      });
-  }, [searchParams, embedded]);
 
   const filteredFaqs = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -159,7 +121,7 @@ export default function Help({ embedded = false }: { embedded?: boolean }) {
   const submitSupportRequest = async () => {
     setFieldError(null);
     setNetworkError(null);
-    setIsSent(false);
+    setSentKind(null);
 
     if (!name.trim()) {
       setFieldError("Please enter your name.");
@@ -174,13 +136,17 @@ export default function Help({ embedded = false }: { embedded?: boolean }) {
       setFieldError("Please enter a message before sending.");
       return;
     }
+    if (message.trim().length < 10) {
+      setFieldError("Please enter at least 10 characters so we have enough detail to help.");
+      return;
+    }
 
-    const resolvedWebsiteId = websiteId || getWebsiteIdFromBuilderStorage();
     const formattedMessage = websiteUrl.trim()
       ? `Website: ${websiteUrl.trim()}\n\n${message.trim()}`
       : message.trim();
 
-    if (!resolvedWebsiteId) {
+    const isSignedIn = embedded || Boolean(getStoredUser());
+    if (!isSignedIn) {
       const subject = encodeURIComponent(`[Web Studio Support - ${topic}] ${name.trim()}`);
       const body = encodeURIComponent(
         `Name: ${name.trim()}\nEmail: ${trimmedEmail}\nTopic: ${topic}${
@@ -188,33 +154,36 @@ export default function Help({ embedded = false }: { embedded?: boolean }) {
         }\n\n${message.trim()}`
       );
       window.location.href = `mailto:${supportEmail}?subject=${subject}&body=${body}`;
-      setIsSent(true);
+      setSentKind("mailto");
       return;
     }
 
+    const selectedTopic = SUPPORT_TOPICS.find((item) => item.label === topic) ?? SUPPORT_TOPICS[0];
+
     setIsSubmitting(true);
     try {
-      await axios.post(
-        `${API_BASE_URL}/forms/submit`,
-        {
-          website_id: resolvedWebsiteId,
-          form_name: "support",
-          data: {
-            name: name.trim(),
-            email: trimmedEmail,
-            subject: `[Support] ${topic}`,
-            message: formattedMessage,
-          },
-        },
-        { withCredentials: false }
-      );
+      const { data } = await apiClient.post("/support/ticket", {
+        name: name.trim(),
+        email: trimmedEmail,
+        category: selectedTopic.category,
+        subject: `[Support] ${selectedTopic.label}`,
+        message: formattedMessage,
+      });
+
+      if (data?.delivered !== true) {
+        setNetworkError(
+          data?.message ||
+            "Your message could not be delivered right now. Please try again or email us directly."
+        );
+        return;
+      }
 
       setName("");
       setEmail("");
-      setTopic(SUPPORT_TOPICS[0]);
+      setTopic(SUPPORT_TOPICS[0].label);
       setWebsiteUrl("");
       setMessage("");
-      setIsSent(true);
+      setSentKind("delivered");
     } catch (error: any) {
       setNetworkError(
         error?.response?.data?.message ||
@@ -496,7 +465,7 @@ export default function Help({ embedded = false }: { embedded?: boolean }) {
               </div>
             </div>
 
-            {isSent && (
+            {sentKind && (
               <div
                 role="status"
                 className={cn(
@@ -508,10 +477,13 @@ export default function Help({ embedded = false }: { embedded?: boolean }) {
               >
                 <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-500" aria-hidden="true" />
                 <div>
-                  <p className="text-sm font-semibold">Message sent</p>
+                  <p className="text-sm font-semibold">
+                    {sentKind === "mailto" ? "Your email app should open" : "Message sent"}
+                  </p>
                   <p className="mt-0.5 text-sm">
-                    Thanks for reaching out. We&apos;ve received your request and will reply to your
-                    email soon.
+                    {sentKind === "mailto"
+                      ? `If it didn't open automatically, email us directly at ${supportEmail}.`
+                      : "Thanks for reaching out. We've received your request and will reply to your email soon."}
                   </p>
                 </div>
               </div>
@@ -608,8 +580,8 @@ export default function Help({ embedded = false }: { embedded?: boolean }) {
                   className={inputClass}
                 >
                   {SUPPORT_TOPICS.map((item) => (
-                    <option key={item} value={item}>
-                      {item}
+                    <option key={item.label} value={item.label}>
+                      {item.label}
                     </option>
                   ))}
                 </select>

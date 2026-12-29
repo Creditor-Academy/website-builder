@@ -50,7 +50,7 @@ const websiteApi = {
     USE_WEBSITE_API ? apiClient.get(`/websites/${id}/versions`) : ok({ versions: [] }),
   publishWebsite: (id, data) =>
     USE_WEBSITE_API
-      ? apiClient.post(`/websites/${id}/publish`, data)
+      ? apiClient.post(`/websites/${id}/publish`, data, { timeout: 0 })
       : ok({ website: { id, ...data } }),
   unpublishWebsite: (id) =>
     USE_WEBSITE_API ? apiClient.post(`/websites/${id}/unpublish`) : ok({ id, status: 'DRAFT' }),
@@ -72,7 +72,7 @@ const websiteApi = {
     USE_WEBSITE_API ? apiClient.get(`/websites/${id}/deployments`) : ok({ deployments: [] }),
   rollbackDeployment: (id, deploymentId) =>
     USE_WEBSITE_API
-      ? apiClient.post(`/websites/${id}/deployments/rollback`, { deploymentId })
+      ? apiClient.post(`/websites/${id}/deployments/rollback`, { deploymentId }, { timeout: 0 })
       : ok({ ok: true }),
   exportWebsite: (id) =>
     USE_WEBSITE_API

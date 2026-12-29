@@ -36,6 +36,7 @@ const assetApi = {
     });
 
     return apiClient.post('/assets/upload', formData, {
+      timeout: 0,
       headers: {
         'Content-Type': 'multipart/form-data',
       },
@@ -47,12 +48,12 @@ const assetApi = {
   importAssetFromUrl: (data, scope = {}) => apiClient.post('/assets/import-url', {
     ...data,
     ...toUploadScope(scope),
-  }),
+  }, { timeout: 0 }),
   searchStock: (params) => apiClient.get('/assets/stock/search', { params }),
   importStock: (data, scope = {}) => apiClient.post('/assets/stock/import', {
     ...data,
     ...toUploadScope(scope),
-  }),
+  }, { timeout: 0 }),
   deleteAsset: (id, scope = {}) => apiClient.delete(`/assets/${id}`, { params: toParams(scope) }),
   restoreAsset: (id, scope = {}) => apiClient.post(`/assets/${id}/restore`, undefined, { params: toParams(scope) }),
   setVisibleAssets: (assetIds) => apiClient.put('/assets/visibility', { asset_ids: assetIds }),

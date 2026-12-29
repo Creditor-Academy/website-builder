@@ -92,7 +92,7 @@ export const CanvasRenderer = memo(function CanvasRenderer({
     });
     grownPageRef.current = pageId;
     if (taller) {
-      useBuilderStore.getState().updateCurrentPage({ sections: grown });
+      useBuilderStore.getState().updateCurrentPage({ sections: grown }, { recordHistory: false });
       return;
     }
     if (promotedPageRef.current === `${pageId}:blocks`) return;

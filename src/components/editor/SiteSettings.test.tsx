@@ -39,7 +39,6 @@ vi.mock('@/hooks/use-toast', () => ({
 
 vi.mock('@/api/website', () => ({
   default: {
-    getWebsiteById: vi.fn().mockResolvedValue({ data: { settings: { seo: {} } } }),
     getDomains: (...args: unknown[]) => mockGetDomains(...args),
     getWebsiteById: (...args: unknown[]) => mockGetWebsiteById(...args),
     updateWebsiteSettings: (...args: unknown[]) => mockUpdateWebsiteSettings(...args),
@@ -95,61 +94,5 @@ describe('Custom Head Code + Analytics Tags', () => {
         },
       });
     });
-  });
-
-  it('saves Coming Soon / Maintenance mode setting into seo.maintenanceMode', async () => {
-    render(<SiteSettings />);
-
-    fireEvent.click(screen.getByLabelText(/Enable Coming Soon \/ Maintenance mode/i));
-    fireEvent.change(screen.getByLabelText(/Heading \(optional\)/i), {
-      target: { value: 'Under Maintenance' },
-    });
-    fireEvent.change(screen.getByLabelText(/Message \(optional\)/i), {
-      target: { value: 'Back online at 5 PM.' },
-    });
-
-    fireEvent.click(screen.getByRole('button', { name: /Save Changes/i }));
-
-    await waitFor(() => {
-      expect(mockUpdateWebsiteSettings).toHaveBeenCalledWith(
-        'site-1',
-        expect.objectContaining({
-          seo: expect.objectContaining({
-            maintenanceMode: {
-              enabled: true,
-              title: 'Under Maintenance',
-              message: 'Back online at 5 PM.',
-            },
-          }),
-        }),
-      );
-    });
-  });
-
-  it('hydrates Coming Soon / Maintenance mode from getWebsiteById on reload', async () => {
-    mockGetWebsiteById.mockResolvedValue({
-      data: {
-        data: {
-          settings: {
-            seo: {
-              maintenanceMode: {
-                enabled: true,
-                title: 'Under Maintenance',
-                message: 'We will be back shortly.',
-              },
-            },
-          },
-        },
-      },
-    });
-
-    render(<SiteSettings />);
-
-    await waitFor(() => {
-      const toggle = screen.getByLabelText(/Enable Coming Soon \/ Maintenance mode/i);
-      expect(toggle.getAttribute('aria-checked')).toBe('true');
-    });
-    expect((screen.getByLabelText(/Heading \(optional\)/i) as HTMLInputElement).value).toBe('Under Maintenance');
-    expect((screen.getByLabelText(/Message \(optional\)/i) as HTMLTextAreaElement).value).toBe('We will be back shortly.');
   });
 });

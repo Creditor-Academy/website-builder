@@ -505,7 +505,6 @@ function SidebarNav({
           <NavItem collapsed={collapsed} onNavigate={onNavigate} icon={<Layout className="h-4 w-4" />} label="Websites" to="/admin/websites" />
           <NavItem collapsed={collapsed} onNavigate={onNavigate} icon={<Activity className="h-4 w-4" />} label="Deployment Monitoring" to="/admin/deployment" />
           <NavItem collapsed={collapsed} onNavigate={onNavigate} icon={<ShieldCheck className="h-4 w-4" />} label="Audit Logs" to="/admin/audit" />
-          <NavItem collapsed={collapsed} onNavigate={onNavigate} icon={<HelpCircle className="h-4 w-4" />} label="Help & Support" to="/admin/help" />
         </div>
       )}
     </nav>
