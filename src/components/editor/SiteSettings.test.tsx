@@ -39,6 +39,7 @@ vi.mock('@/hooks/use-toast', () => ({
 
 vi.mock('@/api/website', () => ({
   default: {
+    getWebsiteById: vi.fn().mockResolvedValue({ data: { settings: { seo: {} } } }),
     getDomains: (...args: unknown[]) => mockGetDomains(...args),
     getWebsiteById: (...args: unknown[]) => mockGetWebsiteById(...args),
     updateWebsiteSettings: (...args: unknown[]) => mockUpdateWebsiteSettings(...args),

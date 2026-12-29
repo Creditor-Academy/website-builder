@@ -688,7 +688,7 @@ export const createMegaFooter = () => ({
 export const createBandFooter = () => ({
   id: uuidv4(),
   style: 'band',
-  logo: { text: 'Orbit' },
+  logo: { text: 'Your Brand' },
   description: 'Build, publish, and look after the site in one place.',
   columns: [
     footerColumn('Product', [
@@ -706,7 +706,7 @@ export const createBandFooter = () => ({
     footerSocial('twitter', 'https://twitter.com'),
     footerSocial('linkedin', 'https://linkedin.com'),
   ],
-  copyright: '© 2026 Orbit',
+  copyright: '© 2026 Your Brand',
   styles: {
     backgroundColor: '#0f172a',
     textColor: '#e2e8f0',

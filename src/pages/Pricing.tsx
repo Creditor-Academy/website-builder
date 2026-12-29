@@ -47,7 +47,7 @@ const PLANS: PricingPlan[] = [
       "1 Published Website",
       "Athena Subdomain (*.lmsathena.com)",
       "Standard Drag & Drop Visual Editor",
-      "All 9 Responsive Templates",
+      "All Responsive Templates",
       "500MB Media & Asset Storage",
       "Community & Discord Support",
     ],
@@ -60,7 +60,7 @@ const PLANS: PricingPlan[] = [
     monthlyPrice: 19,
     annualPrice: 15,
     popular: true,
-    ctaText: "Start 14-Day Free Trial",
+    ctaText: "Start 15-Day Free Trial",
     ctaLink: "/login?mode=signup&plan=pro",
     features: [
       "3 Custom Domains with Auto-SSL",
@@ -125,7 +125,7 @@ const COMPARISON_CATEGORIES = [
     items: [
       { name: "Visual Canvas & Free Movement", starter: true, pro: true, agency: true, enterprise: true },
       { name: "Responsive Breakpoints (Desktop, Tablet, Mobile)", starter: true, pro: true, agency: true, enterprise: true },
-      { name: "All 9 Core Prebuilt Templates", starter: true, pro: true, agency: true, enterprise: true },
+      { name: "All Core Prebuilt Templates", starter: true, pro: true, agency: true, enterprise: true },
       { name: "Global Design System & Palette Styles", starter: true, pro: true, agency: true, enterprise: true },
       { name: "Custom Code Injection (Head & Body)", starter: false, pro: false, agency: true, enterprise: true },
       { name: "Bespoke Custom Template Design", starter: false, pro: false, agency: false, enterprise: true },
@@ -170,9 +170,9 @@ const FAQS = [
       "Yes. You can upgrade, downgrade, or cancel your subscription whenever you want directly from your Dashboard Billing settings. If you upgrade, the prorated difference is calculated automatically.",
   },
   {
-    question: "How does the 14-day free trial for Creator Pro work?",
+    question: "How does the 15-day free trial for Creator Pro work?",
     answer:
-      "When you choose Creator Pro, you enjoy full access to all Pro features—including custom domains, analytics, and watermark removal—for 14 days completely free. You can cancel before the trial ends without being charged.",
+      "When you choose Creator Pro, you enjoy full access to all Pro features—including custom domains, analytics, and watermark removal—for 15 days completely free. You can cancel before the trial ends without being charged.",
   },
   {
     question: "Can I connect a custom domain I bought on GoDaddy, Namecheap, or Google?",

@@ -6,7 +6,6 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import React, { Suspense } from "react";
 
-const Index = React.lazy(() => import("./pages/Index"));
 const DashboardLayout = React.lazy(() => import("./layouts/DashboardLayout"));
 const Dashboard = React.lazy(() => import("./pages/Dashboard"));
 const DashboardUsers = React.lazy(() => import("./pages/DashboardUsers"));
@@ -54,6 +53,7 @@ import { ErrorBoundary } from "./components/ErrorBoundary";
 import { ProtectedRoute } from "./components/auth/ProtectedRoute";
 import { AuthSessionProvider } from "./components/auth/AuthSessionProvider";
 import Loading from "./components/Common/LoadingUI";
+import { HomePage } from "./lib/homePage";
 
 const queryClient = new QueryClient();
 
@@ -71,7 +71,7 @@ const App = () => (
           <JumpToTop />
           <Suspense fallback={<Loading fullScreen />}>
           <Routes>
-            <Route path="/" element={<Index />} />
+            <Route path="/" element={<HomePage />} />
             <Route path="/login" element={<Login />} />
             <Route path="/auth/google/callback" element={<GoogleCallback />} />
             <Route path="/reset-password" element={<ResetPassword />} />

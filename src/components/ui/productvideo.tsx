@@ -4,6 +4,9 @@ import { Volume2, VolumeX } from "lucide-react";
 const videoSrc = "/video/studio-tour.mp4";
 const posterSrc = "/video/studio-tour-poster.webp";
 
+/** Anchor used by the "Watch quick tour" button on the home page. */
+export const PRODUCT_VIDEO_ID = "studio-tour";
+
 export default function ProductVideo() {
   const sectionRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -52,7 +55,7 @@ export default function ProductVideo() {
   };
 
   return (
-    <section ref={sectionRef} className="flex w-full max-w-full min-w-0 flex-col items-center py-8 sm:py-12">
+    <section id={PRODUCT_VIDEO_ID} ref={sectionRef} tabIndex={-1} className="flex scroll-mt-24 outline-none w-full max-w-full min-w-0 flex-col items-center py-8 sm:py-12">
       <div className="relative aspect-video w-full max-w-full overflow-hidden rounded-xl bg-slate-900 shadow-2xl sm:rounded-2xl">
         <video
           ref={videoRef}

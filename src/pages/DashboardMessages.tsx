@@ -3,7 +3,7 @@ import { useSearchParams, useLocation } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import {
     MessageSquare, Bell, CheckCircle, Reply, Search, X, Mail, User, Calendar,
-    Clock, Trash2, Eye, Download, Inbox, ShieldAlert
+    Clock, Trash2, Eye, Download, Inbox, ShieldAlert, ShieldCheck
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -507,6 +507,41 @@ export default function DashboardMessages() {
                                                 {selectedMessage.message}
                                             </div>
                                         </div>
+                                        {(() => {
+                                            const consentGiven = selectedMessage.consent_given ?? selectedMessage.data?.consent_given;
+                                            const consentText = selectedMessage.consent_text ?? selectedMessage.data?.consent_text;
+                                            const consentRecordedAt = selectedMessage.consent_recorded_at ?? selectedMessage.data?.consent_recorded_at;
+                                            if (consentGiven == null && !consentText && !consentRecordedAt) return null;
+                                            const recordedDate = consentRecordedAt ? new Date(consentRecordedAt) : null;
+                                            const recordedLabel = recordedDate && !Number.isNaN(recordedDate.getTime())
+                                                ? recordedDate.toLocaleString()
+                                                : null;
+                                            const normalizedGiven = String(consentGiven ?? '').trim().toLowerCase();
+                                            const givenLabel = normalizedGiven === 'yes' || consentGiven === true
+                                                ? 'Yes'
+                                                : normalizedGiven === 'no' || consentGiven === false
+                                                    ? 'No'
+                                                    : null;
+                                            return (
+                                                <div>
+                                                    <label className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-[#747781]">
+                                                        <ShieldCheck className="h-3.5 w-3.5" />
+                                                        Consent
+                                                    </label>
+                                                    <div className="space-y-1.5 rounded-lg border border-[#f3f4f6] bg-[#F4F4F5] p-3 text-sm text-[#0F172A]">
+                                                        {givenLabel && (
+                                                            <p className="font-semibold">Given: {givenLabel}</p>
+                                                        )}
+                                                        {consentText && (
+                                                            <p className="leading-relaxed text-[#334155]">{String(consentText)}</p>
+                                                        )}
+                                                        {recordedLabel && (
+                                                            <p className="text-xs text-[#747781]">Recorded: {recordedLabel}</p>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                            );
+                                        })()}
                                         <div className="flex flex-col gap-3 border-t border-[#f3f4f6] pt-3 sm:flex-row sm:items-center sm:justify-between">
                                             <div className="flex items-center gap-1.5 text-xs text-[#747781]">
                                                 <Clock className="h-3.5 w-3.5" />
