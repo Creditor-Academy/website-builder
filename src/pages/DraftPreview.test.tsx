@@ -65,6 +65,7 @@ describe('DraftPreview page', () => {
     });
 
     expect(await screen.findByText('Athena Demo Site')).toBeInTheDocument();
+    expect(document.title).toBe('Athena Demo Site — Draft Preview | Athena Web Studio');
     expect(screen.getByText('Draft Preview')).toBeInTheDocument();
     expect(screen.getByTestId('canvas-renderer')).toHaveTextContent('Page: page_home');
 
