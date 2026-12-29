@@ -9,6 +9,7 @@ import {
 
 const mockUpdateWebsite = vi.fn().mockResolvedValue(undefined);
 const mockGetDomains = vi.fn().mockResolvedValue({ data: { domains: [] } });
+const mockGetWebsiteById = vi.fn().mockResolvedValue({ data: { data: { settings: { seo: {} } } } });
 const mockUpdateWebsiteSettings = vi.fn().mockResolvedValue({ data: {} });
 const mockToast = vi.fn();
 
@@ -38,8 +39,8 @@ vi.mock('@/hooks/use-toast', () => ({
 
 vi.mock('@/api/website', () => ({
   default: {
-    getWebsiteById: vi.fn().mockResolvedValue({ data: { settings: { seo: {} } } }),
     getDomains: (...args: unknown[]) => mockGetDomains(...args),
+    getWebsiteById: (...args: unknown[]) => mockGetWebsiteById(...args),
     updateWebsiteSettings: (...args: unknown[]) => mockUpdateWebsiteSettings(...args),
     addSubdomain: vi.fn(),
     addDomain: vi.fn(),

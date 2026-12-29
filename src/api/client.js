@@ -14,6 +14,7 @@ export const SITE_HOST = String(import.meta.env.VITE_SITE_HOST || 'webstudio.lms
 const apiClient = axios.create({
   baseURL: API_BASE_URL,
   withCredentials: true,
+  timeout: 20000,
 });
 
 let csrfToken = null;
@@ -157,10 +158,13 @@ apiClient.interceptors.response.use(
         return apiClient(originalRequest);
       } catch (refreshError) {
         processQueue(refreshError);
-        clearStoredUserLocal();
-        if (!skipRedirect) {
-          notifySessionExpired();
-          redirectToLogin();
+        const status = refreshError?.response?.status;
+        if (status === 401 || status === 403) {
+          clearStoredUserLocal();
+          if (!skipRedirect) {
+            notifySessionExpired();
+            redirectToLogin();
+          }
         }
         return Promise.reject(refreshError);
       } finally {

@@ -55,9 +55,11 @@ type DomainsResponse = {
 type WebsiteSettingsResponse = {
     data?: WebsiteSettingsBody & { data?: WebsiteSettingsBody };
 };
+
 export function SiteSettings() {
     const { state } = useBuilder();
     const { activeWebsite } = state;
+    const activeWebsiteId = activeWebsite?.id;
     const store = useBuilderStore();
     const { toast } = useToast();
 
@@ -98,14 +100,14 @@ export function SiteSettings() {
 
     // Load domains on mount
     useEffect(() => {
-        if (!activeWebsite) return;
-        websiteApi.getDomains(activeWebsite.id)
+        if (!activeWebsiteId) return;
+        websiteApi.getDomains(activeWebsiteId)
             .then((res: DomainsResponse) => {
                 const payload = res.data;
                 setDomains(Array.isArray(payload) ? payload : payload?.domains || []);
             })
             .catch(() => { });
-        websiteApi.getWebsiteById?.(activeWebsite.id)
+        websiteApi.getWebsiteById?.(activeWebsiteId)
             ?.then((res: WebsiteSettingsResponse) => {
                 const body = res.data?.data?.settings ? res.data.data : res.data;
                 const settings = body?.settings;
@@ -131,7 +133,7 @@ export function SiteSettings() {
                 setCookieMessage(typeof consent.message === 'string' ? consent.message : '');
             })
             .catch(() => { });
-    }, [activeWebsite]);
+    }, [activeWebsiteId]);
 
     const handleConnectDomain = useCallback(async () => {
         if (!activeWebsite || !customDomain.trim()) return;

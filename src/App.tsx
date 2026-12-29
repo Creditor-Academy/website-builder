@@ -86,6 +86,7 @@ const App = () => (
                 <Route path="blog" element={<DashboardBlog />} />
                 {/* <Route path="settings" element={<DashboardSettings />} /> */}
                 <Route path="profile" element={<DashboardProfile />} />
+                <Route path="help" element={<Help embedded />} />
                 {/* Old admin paths — redirect to /admin/* */}
                 <Route path="users" element={<Navigate to="/admin/users" replace />} />
                 <Route path="organizations" element={<Navigate to="/admin/organizations" replace />} />

@@ -321,13 +321,13 @@ export function PexelsStockSection({
     if (isVideo) {
       const options: PexelsVideoFilters = { page: nextPage, perPage: PAGE_SIZE, orientation, size };
       const result = searchQuery || orientation || size
-        ? await searchStockVideos(searchQuery || 'nature', options)
+        ? await searchStockVideos(searchQuery || 'workspace', options)
         : await getPopularStockVideos({ page: nextPage, perPage: PAGE_SIZE });
       return { items: result.videos || [], total: result.total_results || result.videos?.length || 0, next: result.next_page };
     }
     const options: PexelsPhotoFilters = { page: nextPage, perPage: PAGE_SIZE, orientation, size, color: isPanel ? '' : color };
     const result = searchQuery || hasFilters
-      ? await searchStockPhotos(searchQuery || 'photo', options)
+      ? await searchStockPhotos(searchQuery || 'workspace', options)
       : await getCuratedStockPhotos({ page: nextPage, perPage: PAGE_SIZE });
     return { items: result.photos || [], total: result.total_results || result.photos?.length || 0, next: result.next_page };
   };
