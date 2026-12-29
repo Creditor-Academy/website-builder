@@ -9,7 +9,7 @@ import { SkipToContent } from "@/components/Common/SkipToContent";
 import Loading from "@/components/Common/LoadingUI";
 import { getDashboardPath, getStoredUser, validateSession } from "@/lib/authSession";
 import FeaturesCards from "@/components/ui/feature-shader-cards";
-import ProductVideo from "@/components/ui/productvideo";
+import ProductVideo, { PRODUCT_VIDEO_ID } from "@/components/ui/productvideo";
 import TemplatesScroll from "@/components/landing/TemplatesScroll";
 import LandingCta from "@/components/landing/LandingCta";
 import HomeBuildFaq from "@/components/landing/HomeBuildFaq";
@@ -40,8 +40,9 @@ function HeroProductMockup({ isDark }: { isDark: boolean }) {
   ];
   return (
     <div className="relative mx-auto h-full w-full max-w-full overflow-hidden">
+      {/* initial={false}: this is the first thing a visitor sees, so it must never start invisible. */}
       <motion.div
-        initial={{ opacity: 0, y: 24, scale: 0.98 }}
+        initial={false}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.7, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
         className={cn(
@@ -252,7 +253,7 @@ export default function LandingPage() {
         <SkipToContent />
         <div className={cn(pageFrameClass, "relative")}>
         <motion.div
-          initial={{ y: -50, opacity: 0 }}
+          initial={false}
           animate={{ y: 0, opacity: 1 }}
           transition={{ duration: 0.8, ease: "easeOut" }}
           className={cn(
@@ -399,7 +400,7 @@ export default function LandingPage() {
 
         <div className={cn(pageFrameClass, "relative z-10 grid min-w-0 items-stretch gap-8 pb-4 pt-24 sm:gap-10 sm:pb-5 sm:pt-28 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:grid-rows-[auto_auto] lg:gap-x-12 lg:gap-y-8 lg:pb-6 lg:pt-32")}>
           <motion.div
-            initial={{ opacity: 0, y: 24 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
             className="flex min-w-0 flex-col items-start self-start"
@@ -437,8 +438,8 @@ export default function LandingPage() {
                 Start Building
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
-              <Link
-                to={internalPath("/features")}
+              <a
+                href={`#${PRODUCT_VIDEO_ID}`}
                 className={cn(
                   "inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border px-6 text-sm font-semibold transition-colors sm:w-auto",
                   isDark
@@ -448,7 +449,7 @@ export default function LandingPage() {
               >
                 <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
                 Watch quick tour
-              </Link>
+              </a>
             </div>
           </motion.div>
           
