@@ -36,6 +36,7 @@ export const APP_PREFIXES = [
   "/builder",
   "/template-builder",
   "/editor",
+  "/preview",
   "/auth",
 ] as const;
 
