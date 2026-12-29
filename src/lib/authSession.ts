@@ -81,8 +81,19 @@ export async function validateSession(force = false): Promise<SessionValidationR
         }
         return { valid: true, user: payload as AuthUser };
       }
-    } catch {
-      // Keep this failed result cached so a public page does not re-probe and 401-loop.
+    } catch (error: any) {
+      const status = error?.response?.status;
+      if (status === 401 || status === 403) {
+        // Keep this failed result cached so a public page does not re-probe and 401-loop.
+        clearStoredUser({ keepCache: true });
+        return { valid: false, user: null };
+      }
+      // Transient network drop / timeout / 5xx: keep the stored user signed in instead of logging them out.
+      const stored = getStoredUser();
+      if (stored) {
+        invalidateSessionCache();
+        return { valid: true, user: stored };
+      }
       clearStoredUser({ keepCache: true });
     }
     return { valid: false, user: null };

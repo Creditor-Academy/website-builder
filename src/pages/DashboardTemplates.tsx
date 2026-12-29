@@ -65,6 +65,13 @@ export default function DashboardTemplates() {
   // ─── Auth check ───────────────────────────────────────────────────────────
   const currentUser = JSON.parse(localStorage.getItem("user") || "{}");
   const isAdminUser = ['ADMIN', 'SUPER_ADMIN', 'INSTITUTION_ADMIN'].includes(currentUser?.role);
+  const canManageTemplate = (template: any) => {
+    if (typeof template?.canManage === 'boolean') return template.canManage;
+    if (typeof template?.canEdit === 'boolean') return template.canEdit;
+    if (!isAdminUser) return false;
+    if (currentUser?.role === 'INSTITUTION_ADMIN' && template?.scope === 'GLOBAL') return false;
+    return true;
+  };
 
   // ─── State ────────────────────────────────────────────────────────────────
   const [templates, setTemplates] = useState<any[]>([]);
@@ -469,7 +476,7 @@ export default function DashboardTemplates() {
                           void handleRestoreTemplate(template);
                           return;
                         }
-                        if (isAdminUser) handleOpenEdit(template);
+                        if (canManageTemplate(template)) handleOpenEdit(template);
                         else handlePreviewTemplate(template);
                       }}
                     >
@@ -478,13 +485,13 @@ export default function DashboardTemplates() {
                           <RotateCcw className="h-4 w-4" />
                           Restore
                         </>
-                      ) : isAdminUser ? (
+                      ) : canManageTemplate(template) ? (
                         'Configure'
                       ) : (
                         'Preview'
                       )}
                     </DashboardCardSecondaryAction>
-                    {isAdminUser && !showTrash && (
+                    {canManageTemplate(template) && !showTrash && (
                       <button
                         type="button"
                         title="Delete template"
