@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
-import Help from "./Help";
+import Help, { SUPPORT_TOPICS } from "./Help";
 import apiClient from "@/api/client";
 
 vi.mock("@/components/landing/MarketingNav", () => ({
@@ -80,13 +80,24 @@ describe("Help page (WS-HELP-UI)", () => {
     expect(screen.queryByText("Message sent")).not.toBeInTheDocument();
   });
 
-  it("shows retry message on network failure or undelivered response and succeeds when delivered is true", async () => {
+  it("uses only backend-supported support ticket categories for every topic", () => {
+    const allowed = new Set(["general", "bug", "domain", "billing", "template"]);
+    for (const item of SUPPORT_TOPICS) {
+      expect(allowed.has(item.category)).toBe(true);
+    }
+  });
+
+  it("shows retry message on network failure or undelivered response and succeeds when ticket.delivered is true", async () => {
     localStorage.setItem("user", JSON.stringify({ id: "u-1", name: "Alex" }));
     const postSpy = vi
       .spyOn(apiClient, "post")
       .mockRejectedValueOnce(new Error("Network Error"))
-      .mockResolvedValueOnce({ data: { delivered: false } } as any)
-      .mockResolvedValueOnce({ data: { delivered: true } } as any);
+      .mockResolvedValueOnce({
+        data: { message: "Support ticket submitted successfully", ticket: { delivered: false } },
+      } as any)
+      .mockResolvedValueOnce({
+        data: { message: "Support ticket submitted successfully", ticket: { delivered: true } },
+      } as any);
 
     renderHelp();
     fireEvent.change(screen.getByLabelText("Your Name"), { target: { value: "Alex" } });
@@ -102,7 +113,8 @@ describe("Help page (WS-HELP-UI)", () => {
     fireEvent.click(screen.getByRole("button", { name: /Try Again/i }));
     await waitFor(() => {
       expect(screen.queryByText("Message sent")).not.toBeInTheDocument();
-      expect(screen.getByText("Could not send your message")).toBeInTheDocument();
+      expect(screen.queryByText(/submitted successfully/i)).not.toBeInTheDocument();
+      expect(screen.getByText(/could not be delivered right now/i)).toBeInTheDocument();
     });
 
     fireEvent.click(screen.getByRole("button", { name: /Try Again/i }));
@@ -114,6 +126,7 @@ describe("Help page (WS-HELP-UI)", () => {
       name: "Alex",
       email: "alex@example.com",
       category: "general",
+      message: expect.stringContaining("alex@example.com"),
     }));
   });
 

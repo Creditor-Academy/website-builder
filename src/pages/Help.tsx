@@ -71,11 +71,11 @@ const FAQ_ITEMS: FaqItem[] = [
   },
 ];
 
-const SUPPORT_TOPICS = [
+export const SUPPORT_TOPICS = [
   { label: "Getting Started", category: "general" },
-  { label: "Editor & Templates", category: "technical" },
-  { label: "Assets & Media", category: "technical" },
-  { label: "Publishing & Domains", category: "technical" },
+  { label: "Editor & Templates", category: "template" },
+  { label: "Assets & Media", category: "general" },
+  { label: "Publishing & Domains", category: "domain" },
   { label: "Account & Billing", category: "billing" },
   { label: "Report a Bug", category: "bug" },
   { label: "Other", category: "general" },
@@ -84,12 +84,13 @@ const SUPPORT_TOPICS = [
 export default function Help({ embedded = false }: { embedded?: boolean }) {
   const { setTheme, isDark: themeIsDark } = useTheme();
   const isDark = embedded ? false : themeIsDark;
+  const storedUser = getStoredUser();
 
   const [searchQuery, setSearchQuery] = useState("");
   const [openFaqId, setOpenFaqId] = useState<string | null>(FAQ_ITEMS[0].id);
 
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
+  const [name, setName] = useState(() => storedUser?.name || "");
+  const [email, setEmail] = useState(() => storedUser?.email || "");
   const [topic, setTopic] = useState<string>(SUPPORT_TOPICS[0].label);
   const [websiteUrl, setWebsiteUrl] = useState("");
   const [message, setMessage] = useState("");
@@ -159,6 +160,7 @@ export default function Help({ embedded = false }: { embedded?: boolean }) {
     }
 
     const selectedTopic = SUPPORT_TOPICS.find((item) => item.label === topic) ?? SUPPORT_TOPICS[0];
+    const ticketMessage = `Contact: ${name.trim()} (${trimmedEmail})\n${formattedMessage}`;
 
     setIsSubmitting(true);
     try {
@@ -167,13 +169,12 @@ export default function Help({ embedded = false }: { embedded?: boolean }) {
         email: trimmedEmail,
         category: selectedTopic.category,
         subject: `[Support] ${selectedTopic.label}`,
-        message: formattedMessage,
+        message: ticketMessage,
       });
 
-      if (data?.delivered !== true) {
+      if (data?.ticket?.delivered !== true) {
         setNetworkError(
-          data?.message ||
-            "Your message could not be delivered right now. Please try again or email us directly."
+          "Your message could not be delivered right now. Please try again or email us directly."
         );
         return;
       }
