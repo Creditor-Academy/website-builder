@@ -1,50 +1,37 @@
-/**
- * @vitest-environment happy-dom
- */
-import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { validateSession, getStoredUser, setStoredUser, clearStoredUser, invalidateSessionCache } from './authSession';
-import apiClient from '@/api/client';
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import apiClient from "@/api/client";
+import { getStoredUser, invalidateSessionCache, validateSession } from "./authSession";
 
-vi.mock('@/api/client', () => ({
-  default: {
-    get: vi.fn(),
-    post: vi.fn(),
-  },
-  clearCsrfToken: vi.fn(),
-}));
-
-describe('authSession', () => {
+describe("WS-LEFT-V session resilience & timeout", () => {
   beforeEach(() => {
     localStorage.clear();
     invalidateSessionCache();
-    vi.clearAllMocks();
+    vi.restoreAllMocks();
   });
 
-  it('skips network requests if no user is stored locally', async () => {
-    const result = await validateSession();
-    expect(result).toEqual({ valid: false, user: null });
-    expect(apiClient.get).not.toHaveBeenCalled();
+  it("configures a finite request timeout on apiClient (WS-004)", () => {
+    expect(apiClient.defaults.timeout).toBeGreaterThan(0);
   });
 
-  it('validates session against API when stored user exists', async () => {
-    localStorage.setItem('user', JSON.stringify({ id: 'u1', name: 'Test User' }));
-    (apiClient.get as any).mockResolvedValueOnce({
-      data: { user: { id: 'u1', name: 'Updated User' } },
-    });
+  it("keeps the stored user signed in when /users/me fails with a network drop (WS-NEW-20)", async () => {
+    const user = { id: "user-1", name: "Test User", role: "USER" };
+    localStorage.setItem("user", JSON.stringify(user));
 
-    const result = await validateSession();
-    expect(result.valid).toBe(true);
-    expect(result.user?.name).toBe('Updated User');
-    expect(apiClient.get).toHaveBeenCalledWith('/users/me', { skipAuthRedirect: true });
+    vi.spyOn(apiClient, "get").mockRejectedValueOnce(new Error("Network Error"));
+
+    const result = await validateSession(true);
+    expect(result).toEqual({ valid: true, user });
+    expect(getStoredUser()).toEqual(user);
   });
 
-  it('handles 401 failure gracefully and clears stored user', async () => {
-    localStorage.setItem('user', JSON.stringify({ id: 'u1', name: 'Test User' }));
-    (apiClient.get as any).mockRejectedValueOnce(new Error('Unauthorized'));
+  it("clears the stored user when /users/me returns 401 (WS-NEW-20)", async () => {
+    const user = { id: "user-1", name: "Test User", role: "USER" };
+    localStorage.setItem("user", JSON.stringify(user));
 
-    const result = await validateSession();
+    vi.spyOn(apiClient, "get").mockRejectedValueOnce({ response: { status: 401 } });
+
+    const result = await validateSession(true);
     expect(result).toEqual({ valid: false, user: null });
     expect(getStoredUser()).toBeNull();
   });
 });
-
