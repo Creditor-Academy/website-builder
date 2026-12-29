@@ -223,7 +223,7 @@ export function SectionsList({ view = "add" }) {
           {view === "add" ? "Add Elements" : "Layers"}
         </h2>
         {view === "layers" && (
-          <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 uppercase tracking-wide">
+          <span className="text-xs font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 uppercase tracking-wide">
             {page.sections.length}
           </span>
         )}
@@ -272,7 +272,7 @@ export function SectionsList({ view = "add" }) {
                     <div className="text-center py-12">
                       <Layers className="w-8 h-8 text-slate-200 mx-auto mb-3" />
                       <p className="text-sm text-slate-500">No sections yet</p>
-                      <p className="text-xs text-slate-400 mt-1">Switch to Add Elements to start building</p>
+                      <p className="text-xs text-slate-600 mt-1">Switch to Add Elements to start building</p>
                     </div>
                   )}
                 </SortableContext>
@@ -291,7 +291,7 @@ export function SectionsList({ view = "add" }) {
 
                 return (
                   <div key={cat.name}>
-                    <h3 className="px-2 pb-1.5 text-[11px] font-semibold text-slate-800 pl-2 uppercase tracking-wider flex items-center justify-start mb-1">
+                    <h3 className="px-2 pb-1.5 text-xs font-semibold text-slate-800 pl-2 uppercase tracking-wider flex items-center justify-start mb-1">
                       <span className="text-slate-800 px-1 py-0.5 border-b-2 border-slate-800">{cat.name}</span>
                     </h3>
                     <div className="grid grid-cols-2 gap-2">
@@ -308,7 +308,7 @@ export function SectionsList({ view = "add" }) {
                             </div>
                             <p className="text-xs font-medium text-slate-800 truncate">{item.name}</p>
                           </div>
-                          <p className="text-[10px] text-slate-400 line-clamp-2 leading-snug">{item.description}</p>
+                          <p className="text-xs text-slate-600 line-clamp-2 leading-snug">{item.description}</p>
                         </button>
                       ))}
                     </div>
@@ -321,7 +321,7 @@ export function SectionsList({ view = "add" }) {
       </ScrollArea>
 
       <div className="px-4 py-3 border-t border-slate-100">
-        <p className="text-[10px] text-slate-400 italic">
+        <p className="text-xs text-slate-600 italic">
           {view === "add"
             ? "Tip: Click any element to add it to your page"
             : "Tip: Drag to reorder sections"}

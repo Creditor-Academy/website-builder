@@ -12,6 +12,9 @@ import type { Asset } from '@/store/useBuilderStore';
 import { useToast } from '@/hooks/use-toast';
 import { uploadPercent, uploadProgressLabel, uploadSuccessToast } from '@/lib/uploadFeedback';
 import { DuplicateAssetDialog } from '@/components/ui/DuplicateAssetDialog';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import { ToastAction } from '@/components/ui/toast';
+import assetApi from '@/api/assets';
 import { isAdminGlobalAsset, isAssetVisibleToUsers, canDeleteAsset } from '@/lib/assetVisibility';
 import { PexelsStockBrowser } from '@/components/dashboard/PexelsStockSection';
 import { cn } from '@/lib/utils';
@@ -253,10 +256,50 @@ export function AssetLibraryPanel() {
         ? assets
         : assets.filter((item) => item.websiteId === activeWebsiteId || item.scope === 'WEBSITE' || isAdminGlobalAsset(item) || isAssetVisibleToUsers(item.id, item));
 
+    // WS-NEW-22: deleting asks first, and the toast that follows can bring the asset back.
+    const [assetToDelete, setAssetToDelete] = useState<any>(null);
+
     const handleDeleteLibraryAsset = (id: string) => {
         const item = assets.find((asset) => asset.id === id);
         if (!activeWebsiteId || !item || !canDeleteAsset(item)) return;
-        void deleteAsset(id, { websiteId: activeWebsiteId });
+        setAssetToDelete(item);
+    };
+
+    const restoreLibraryAsset = async (id: string, websiteId: string) => {
+        try {
+            await assetApi.restoreAsset(id, { websiteId });
+            await fetchAssets({ websiteId });
+            toast({ title: 'Asset restored', description: 'It is back in your library.' });
+        } catch (error: any) {
+            toast({
+                variant: 'destructive',
+                title: 'Could not restore the asset',
+                description: error?.response?.data?.message || error?.response?.data?.error || 'Please try again.',
+            });
+        }
+    };
+
+    const confirmDeleteLibraryAsset = async () => {
+        const item = assetToDelete;
+        const websiteId = activeWebsiteId;
+        setAssetToDelete(null);
+        if (!item || !websiteId) return;
+        try {
+            await deleteAsset(item.id, { websiteId });
+            toast({
+                title: 'Asset deleted',
+                description: 'The asset has been removed.',
+                action: (
+                    <ToastAction altText="Undo delete" onClick={() => void restoreLibraryAsset(item.id, websiteId)}>Undo</ToastAction>
+                ),
+            });
+        } catch (error: any) {
+            toast({
+                variant: 'destructive',
+                title: 'Could not delete the asset',
+                description: error?.response?.data?.message || error?.response?.data?.error || 'Please try again.',
+            });
+        }
     };
 
     const filteredMedia = visibleAssets.filter(item =>
@@ -728,6 +771,14 @@ export function AssetLibraryPanel() {
                 </div>,
                 document.body
             )}
+            <ConfirmDialog
+                open={Boolean(assetToDelete)}
+                onOpenChange={(open) => { if (!open) setAssetToDelete(null); }}
+                title="Delete this asset?"
+                description={`"${assetToDelete?.filename || assetToDelete?.name || 'This asset'}" will be removed from your library. Pages that already use it keep showing it, and you can undo this right after.`}
+                confirmLabel="Delete"
+                onConfirm={() => void confirmDeleteLibraryAsset()}
+            />
         </div>
     );
 }

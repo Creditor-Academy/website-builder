@@ -220,9 +220,9 @@ export function createSocialElement(parentId: string, order = 0): CanvasElement 
     type: 'social',
     content: {
       links: [
-        { network: 'Twitter', url: '#' },
-        { network: 'LinkedIn', url: '#' },
-        { network: 'Instagram', url: '#' },
+        { network: 'Twitter', url: 'https://x.com' },
+        { network: 'LinkedIn', url: 'https://linkedin.com' },
+        { network: 'Instagram', url: 'https://instagram.com' },
       ],
     },
     styles: { display: 'flex', gap: '12px', alignItems: 'center' },

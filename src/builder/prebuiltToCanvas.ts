@@ -10,6 +10,7 @@ import {
   createVideoElement,
 } from './defaults';
 import { childrenBottom, growSurfacesToFit, MIN_SECTION_HEIGHT, withFreePlacement } from './freeMove';
+import { isLightHex } from './designSystem';
 import { DEFAULT_VISIBILITY, DEVICE_WIDTHS, type CanvasContainer, type CanvasElement, type CanvasSection } from './types';
 
 function slideContainer(sectionId: string, minHeight: string): CanvasContainer {
@@ -111,6 +112,40 @@ function buttonWidthFor(label: string, maxW = 320): number {
   return Math.max(168, Math.min(maxW, Math.round(label.length * 9.5 + 48)));
 }
 
+const DEFAULT_HEADING_COLOR = '#0f172a';
+const DEFAULT_PARAGRAPH_COLOR = '#475569';
+
+/** First hex colour in a plain colour or a gradient; undefined when there is none to judge by. */
+function firstHex(value: unknown): string | undefined {
+  return textOf(value).match(/#(?:[0-9a-f]{6}|[0-9a-f]{3})\b/i)?.[0];
+}
+
+/**
+ * WS-NEW-18 / B4 / B5: new headings and paragraphs start in fixed dark colours, which cannot be read
+ * on a dark template section. Give those the section's own colours when they stand out from its
+ * background, and light ones on a dark background when they do not. Text that already has a colour of
+ * its own is left alone.
+ */
+function withReadableTextColors(elements: CanvasElement[], styles: Record<string, unknown>): CanvasElement[] {
+  // The opened section shows its gradient whenever one is set, so that is judged first.
+  const background = firstHex(styles.backgroundGradient) || firstHex(styles.backgroundColor);
+  const isDark = Boolean(background) && !isLightHex(background);
+  const readable = (value: unknown): string | undefined => {
+    const hex = firstHex(value);
+    return hex && isLightHex(hex) === isDark ? hex : undefined;
+  };
+  const headingColor = readable(styles.headingColor) || (isDark ? '#ffffff' : undefined);
+  const paragraphColor = readable(styles.paragraphColor) || (isDark ? '#e2e8f0' : undefined);
+
+  return elements.map((element) => {
+    if (element.type !== 'text' && element.type !== 'icon') return element;
+    const current = String(element.styles.color || '').toLowerCase();
+    const next =
+      current === DEFAULT_HEADING_COLOR ? headingColor : current === DEFAULT_PARAGRAPH_COLOR ? paragraphColor : undefined;
+    return next ? { ...element, styles: { ...element.styles, color: next } } : element;
+  });
+}
+
 function button(parentId: string, order: number, label: string, x: number, y: number, href?: string): CanvasElement {
   const element = createButtonElement(parentId, order);
   const resolvedHref = href && href.trim() && href.trim() !== '#' ? href.trim() : element.content.href;
@@ -136,7 +171,13 @@ function columnWidth(columns: number, gap = 24): number {
   return Math.floor((CONTENT - gap * (columns - 1)) / columns);
 }
 
-function explodeContent(type: string, content: Record<string, unknown>, parentId: string, styles?: Record<string, unknown>): CanvasElement[] {
+function explodeContent(
+  type: string,
+  content: Record<string, unknown>,
+  parentId: string,
+  styles?: Record<string, unknown>,
+  variant?: unknown
+): CanvasElement[] {
   const items: CanvasElement[] = [];
   let order = 0;
   const push = (element: CanvasElement) => {
@@ -171,6 +212,22 @@ function explodeContent(type: string, content: Record<string, unknown>, parentId
     let y = 40;
     let tY = T_MARGIN;
     let mY = 28;
+
+    const eyebrow = textOf(content.eyebrowText);
+    if (eyebrow) {
+      const eb = paragraph(parentId, order, eyebrow, MARGIN, y, textW, '13px');
+      eb.styles = { ...eb.styles, fontWeight: '600', letterSpacing: '0.04em' };
+      const tEbH = blockHeight(eyebrow, tTextW, 13, 1.45);
+      const mEbH = blockHeight(eyebrow, mW, 13, 1.45);
+      eb.responsiveStyles = {
+        tablet: { left: `${T_MARGIN}px`, top: `${tY}px`, width: `${tTextW}px`, height: `${tEbH}px`, fontSize: '13px' },
+        mobile: { left: `${M_MARGIN}px`, top: `${mY}px`, width: `${mW}px`, height: `${mEbH}px`, fontSize: '13px' },
+      };
+      push(eb);
+      y += blockHeight(eyebrow, textW, 13, 1.45) + 12;
+      tY += tEbH + 10;
+      mY += mEbH + 10;
+    }
 
     if (title) {
       const h = heading(parentId, order, title, MARGIN, y, textW, '48px');
@@ -232,11 +289,38 @@ function explodeContent(type: string, content: Record<string, unknown>, parentId
       if (!mFitsSideBySide && cta1Text) mY += 56;
     }
     if (cta1Text || cta2Text) {
-      tY += 44;
-      mY += 44;
+      y += 44 + 28;
+      tY += 44 + 24;
+      mY += 44 + 20;
     }
 
-    const mediaH = Math.max(300, y + 48 - 40);
+    const stats = asList(content.stats).slice(0, 3);
+    if (stats.length) {
+      const statW = Math.floor((textW - (stats.length - 1) * 16) / stats.length);
+      const tStatW = Math.floor((tTextW - (stats.length - 1) * 12) / stats.length);
+      stats.forEach((stat, idx) => {
+        const val = textOf(stat.value);
+        const lbl = textOf(stat.label);
+        const combined = val && lbl ? `${val}  ${lbl}` : val || lbl;
+        if (!combined) return;
+        const sx = MARGIN + idx * (statW + 16);
+        const tSx = T_MARGIN + idx * (tStatW + 12);
+        const statEl = paragraph(parentId, order, combined, sx, y, statW, '14px');
+        statEl.styles = { ...statEl.styles, fontWeight: '600' };
+        const tStatH = blockHeight(combined, tStatW, 14, 1.45);
+        const mStatH = blockHeight(combined, mW, 14, 1.45);
+        statEl.responsiveStyles = {
+          tablet: { left: `${tSx}px`, top: `${tY}px`, width: `${tStatW}px`, height: `${tStatH}px`, fontSize: '13px' },
+          mobile: { left: `${M_MARGIN}px`, top: `${mY}px`, width: `${mW}px`, height: `${mStatH}px`, fontSize: '14px' },
+        };
+        push(statEl);
+        mY += mStatH + 8;
+      });
+      y += 56;
+      tY += 48;
+    }
+
+    const mediaH = Math.max(300, y - 40);
     const tMediaH = Math.max(240, tY - T_MARGIN);
     const mMediaTop = mY + 24;
     if (content.imageUrl) {
@@ -330,15 +414,18 @@ function explodeContent(type: string, content: Record<string, unknown>, parentId
 
     if (content.badge) {
       const badge = textOf(content.badge);
-      const badgeEl = paragraph(parentId, order, badge, MARGIN, y, 240, '13px');
+      const badgeEl = paragraph(parentId, order, badge, MARGIN, y, 320, '13px');
+      badgeEl.styles = { ...badgeEl.styles, fontWeight: '600', letterSpacing: '0.04em' };
+      const tBadgeH = blockHeight(badge, 240, 13, 1.55);
+      const mBadgeH = blockHeight(badge, 240, 13, 1.55);
       badgeEl.responsiveStyles = {
-        tablet: { left: '32px', top: `${tY}px`, width: '220px', height: `${blockHeight(badge, 220, 13, 1.4)}px` },
-        mobile: { left: '20px', top: `${mY}px`, width: '200px', height: `${blockHeight(badge, 200, 13, 1.4)}px` },
+        tablet: { left: '32px', top: `${tY}px`, width: '240px', height: `${tBadgeH}px` },
+        mobile: { left: '20px', top: `${mY}px`, width: '240px', height: `${mBadgeH}px` },
       };
       push(badgeEl);
-      y += blockHeight(badge, 240, 13, 1.4) + 12;
-      tY += blockHeight(badge, 220, 13, 1.4) + 10;
-      mY += blockHeight(badge, 200, 13, 1.4) + 10;
+      y += blockHeight(badge, 320, 13, 1.55) + 18;
+      tY += tBadgeH + 16;
+      mY += mBadgeH + 16;
     }
     if (title) {
       const titleEl = heading(parentId, order, title, MARGIN, y, textW, '36px');
@@ -632,7 +719,12 @@ function explodeContent(type: string, content: Record<string, unknown>, parentId
       tY += tH + 16;
       mY += mH + 16;
     }
-    const details = [content.email, content.phone, content.address].map((value) => textOf(value)).filter(Boolean);
+    // WS-NEW-10: a newsletter section is an email sign-up, the same test the published page uses.
+    const isNewsletter =
+      variant === 'newsletter' || content.variant === 'newsletter' || content.emailOnly === true || content.mode === 'newsletter';
+    const details = isNewsletter
+      ? []
+      : [content.email, content.phone, content.address].map((value) => textOf(value)).filter(Boolean);
     details.forEach((line) => {
       const p = paragraph(parentId, order, line, MARGIN, y, 460, '16px');
       const tH = blockHeight(line, tTextW, 15, 1.55);
@@ -647,10 +739,29 @@ function explodeContent(type: string, content: Record<string, unknown>, parentId
       mY += mH + 8;
     });
     const form = createFormElement(parentId, order);
-    const placedForm = finish(form, MARGIN + 540, 40, { width: `${CONTENT - 540}px`, height: '420px' });
+    if (isNewsletter) {
+      form.content = {
+        ...form.content,
+        title: '',
+        submitLabel: textOf(content.buttonText) || 'Subscribe',
+        fields: [
+          {
+            id: uuidv4(),
+            type: 'email',
+            label: textOf(content.labelEmail) || 'Email Address',
+            placeholder: textOf(content.emailPlaceholder) || 'you@example.com',
+            required: true,
+          },
+        ],
+      };
+    }
+    const placedForm = finish(form, MARGIN + 540, 40, {
+      width: `${CONTENT - 540}px`,
+      height: isNewsletter ? '220px' : '420px',
+    });
     placedForm.responsiveStyles = {
-      tablet: { left: `${tFormX}px`, top: `${T_MARGIN}px`, width: `${tFormW}px`, height: '430px' },
-      mobile: { left: `${M_MARGIN}px`, top: `${mY + 20}px`, width: `${mW}px`, height: '440px' },
+      tablet: { left: `${tFormX}px`, top: `${T_MARGIN}px`, width: `${tFormW}px`, height: isNewsletter ? '220px' : '430px' },
+      mobile: { left: `${M_MARGIN}px`, top: `${mY + 20}px`, width: `${mW}px`, height: isNewsletter ? '220px' : '440px' },
     };
     push(placedForm);
     return items;
@@ -1073,7 +1184,10 @@ export function explodePrebuiltSection(raw: Record<string, unknown>, pageId: str
     : [
         (() => {
           const container = slideContainer(id, `${MIN_SECTION_HEIGHT}px`);
-          container.children = explodeContent(type, content, container.id, styles as Record<string, unknown>).map((element, index) => ({
+          container.children = withReadableTextColors(
+            explodeContent(type, content, container.id, styles as Record<string, unknown>, raw.variant),
+            styles as Record<string, unknown>
+          ).map((element, index) => ({
             ...element,
             parentId: container.id,
             order: index,

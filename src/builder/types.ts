@@ -74,6 +74,8 @@ export interface CanvasStyles {
   letterSpacing?: string;
   textAlign?: string;
   whiteSpace?: 'normal' | 'nowrap' | 'pre' | 'pre-wrap' | 'pre-line';
+  wordBreak?: 'normal' | 'break-all' | 'keep-all' | 'break-word';
+  overflowWrap?: 'normal' | 'break-word' | 'anywhere';
   borderWidth?: string;
   borderStyle?: string;
   borderColor?: string;
@@ -113,6 +115,11 @@ export interface FormField {
     | 'textarea'
     | 'email'
     | 'phone'
+    /** Same as 'phone'. Starter templates from the back end use it. */
+    | 'tel'
+    | 'number'
+    | 'date'
+    | 'url'
     | 'checkbox'
     | 'radio'
     | 'dropdown'

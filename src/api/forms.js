@@ -25,6 +25,7 @@ const formsApi = {
   }),
   getStats: (params) => apiClient.get(`/forms/stats`, { params }),
   markAsRead: (formId) => apiClient.patch(`/forms/${formId}/read`),
+  setSpam: (formId, isSpam) => apiClient.patch(`/forms/${formId}/spam`, { is_spam: isSpam }),
   deleteSubmission: (formId) => apiClient.delete(`/forms/${formId}`),
 };
 

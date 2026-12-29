@@ -101,9 +101,9 @@ export const createRestaurantFooter = () => ({
       id: uuidv4(),
       title: 'Hours',
       links: [
-        { id: uuidv4(), label: 'Mon-Thu: 5pm - 10pm', href: '#' },
-        { id: uuidv4(), label: 'Fri-Sat: 5pm - 11pm', href: '#' },
-        { id: uuidv4(), label: 'Sun: Closed', href: '#' },
+        { id: uuidv4(), label: 'Mon-Thu: 5pm - 10pm', href: '' },
+        { id: uuidv4(), label: 'Fri-Sat: 5pm - 11pm', href: '' },
+        { id: uuidv4(), label: 'Sun: Closed', href: '' },
       ],
     },
   ],

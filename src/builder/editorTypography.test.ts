@@ -11,6 +11,7 @@ const EDITOR_PANELS = [
   'src/components/editor/PageManager.tsx',
   'src/components/editor/DesignSystemPanel.tsx',
   'src/components/editor/SiteSettings.tsx',
+  'src/components/editor/RedirectsPanel.tsx',
   'src/components/editor/AssetLibraryPanel.tsx',
   'src/components/editor/PropertiesPanel.tsx',
   'src/components/editor/NavbarSettings.tsx',

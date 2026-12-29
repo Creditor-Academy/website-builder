@@ -179,16 +179,16 @@ export const createCoachFooter = () => ({
   logo: { text: 'ElevatePath', imageUrl: '' },
   description: 'Empowering the next generation of professional creators through expert-led education.',
   socialLinks: [
-    { id: uuidv4(), platform: 'youtube', href: '#' },
-    { id: uuidv4(), platform: 'instagram', href: '#' },
-    { id: uuidv4(), platform: 'twitter', href: '#' },
+    { id: uuidv4(), platform: 'youtube', href: 'https://youtube.com' },
+    { id: uuidv4(), platform: 'instagram', href: 'https://instagram.com' },
+    { id: uuidv4(), platform: 'twitter', href: 'https://x.com' },
   ],
   columns: [
     {
       id: uuidv4(),
       title: 'Course',
       links: [
-        { id: uuidv4(), label: 'Home', href: '#' },
+        { id: uuidv4(), label: 'Home', href: '/' },
         { id: uuidv4(), label: 'Curriculum', href: '#curriculum' },
         { id: uuidv4(), label: 'Pricing', href: '#pricing' },
       ],
