@@ -50,14 +50,14 @@ const STYLES = `
   }
 
   .ft-link {
-    opacity: 0.85;
+    opacity: 0.92;
     transition: opacity 0.18s ease, padding-left 0.18s ease;
     display: inline-block;
   }
   .ft-link:hover { opacity: 1; padding-left: 4px; }
 
   .ft-bottom-link {
-    opacity: 0.82;
+    opacity: 0.9;
     transition: opacity 0.18s ease;
   }
   .ft-bottom-link:hover { opacity: 1; }
@@ -92,7 +92,7 @@ const STYLES = `
   .ft-ink {
     color: inherit;
     text-decoration: none;
-    opacity: 0.88;
+    opacity: 0.94;
   }
   .ft-ink:hover { opacity: 1; }
   .ft-hit {
@@ -478,7 +478,7 @@ export function FooterPreview({ config: rawConfig, isEditing, onUpdate }) {
               style={{
                 fontFamily: "'Geist', sans-serif",
                 fontSize: 14, lineHeight: 1.75,
-                color: tc, opacity: 0.85, maxWidth: 280, marginBottom: 32,
+                color: tc, opacity: 0.92, maxWidth: 280, marginBottom: 32,
               }}
               contentEditable={isEditing}
               suppressContentEditableWarning
@@ -525,7 +525,7 @@ export function FooterPreview({ config: rawConfig, isEditing, onUpdate }) {
                 );
               })}
               {config.socialLinks.length === 0 && (
-                <div style={{ fontFamily: "'Geist', sans-serif", fontSize: 11, opacity: 0.65, fontStyle: 'italic' }}>
+                <div style={{ fontFamily: "'Geist', sans-serif", fontSize: 11, opacity: 0.9, fontStyle: 'italic' }}>
                   No social links yet
                 </div>
               )}
@@ -544,7 +544,7 @@ export function FooterPreview({ config: rawConfig, isEditing, onUpdate }) {
                   fontFamily: "'Geist', sans-serif",
                   fontSize: 10, fontWeight: 600,
                   letterSpacing: '0.18em', textTransform: 'uppercase',
-                  color: tc, opacity: 0.82,
+                  color: tc, opacity: 0.92,
                   marginBottom: 20,
                 }}
                 contentEditable={isEditing}
@@ -590,7 +590,7 @@ export function FooterPreview({ config: rawConfig, isEditing, onUpdate }) {
 
         {/* ── Bottom bar ──────────────────────────────────────────────── */}
         <div style={{
-  borderTop: '1px solid rgba(255,255,255,0.07)',
+  borderTop: '1px solid rgba(255,255,255,0.14)',
   padding: '24px 0 40px',
   display: 'flex',
   justifyContent: 'center', // ✅ changed
@@ -606,7 +606,7 @@ export function FooterPreview({ config: rawConfig, isEditing, onUpdate }) {
       fontFamily: "'Geist', sans-serif",
       fontSize: 12,
       color: tc,
-      opacity: 0.78,
+      opacity: 0.92,
       margin: 0,
       textAlign: 'center', // ✅ optional (safe)
            // ✅ ensures proper centering
