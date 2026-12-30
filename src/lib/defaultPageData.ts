@@ -36,7 +36,7 @@ export const createDefaultHeroSection = (variant = 'split') => ({
     secondaryRouteType: 'anchor',
     secondaryRouteUrl: '#call-to-action',
     imageUrl: 'https://webstudio.lmsathena.com/defaults/cover.png',
-    videoUrl: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
+    videoUrl: '',
   },
   components: [],
 });

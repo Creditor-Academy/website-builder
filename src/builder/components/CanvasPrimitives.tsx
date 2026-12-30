@@ -26,10 +26,26 @@ function VideoDragEdges() {
 }
 
 function VideoView({ element, css, editingCanvas }: { element: CanvasElement; css: CSSProperties; editingCanvas: boolean }) {
-  const url = String(element.content.url || '');
+  const url = String(element.content.url || '').trim();
   const embed = youtubeEmbed(url);
   const youtube = embed.includes('youtube.com');
   const [playing, setPlaying] = useState(false);
+
+  if (!url) {
+    return (
+      <div
+        style={css}
+        className="relative flex min-h-[220px] w-full flex-col items-center justify-center gap-2 bg-slate-900/95 p-6 text-center text-white"
+      >
+        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white/15 text-white">
+          <Play className="ml-0.5 h-5 w-5 fill-current" />
+        </div>
+        <p className="text-sm font-semibold">Add a video URL</p>
+        <p className="text-xs text-slate-300">Paste a YouTube or MP4 video link in Properties.</p>
+        {editingCanvas && <VideoDragEdges />}
+      </div>
+    );
+  }
 
   const toggleFile = (event: ReactMouseEvent<HTMLVideoElement>) => {
     if (!editingCanvas) return;
