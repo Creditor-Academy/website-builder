@@ -252,9 +252,9 @@ const AddUserDialog: React.FC<AddUserDialogProps> = ({
 
   return (
     <Dialog open={open} onOpenChange={(v) => { if (!loading) onOpenChange(v); }}>
-      <DialogContent className="sm:max-w-lg rounded-[2rem] p-0 overflow-hidden bg-white border-[#E8E8E8] shadow-2xl">
+      <DialogContent className="sm:max-w-lg max-h-[90vh] flex flex-col rounded-[2rem] p-0 overflow-hidden bg-white border-[#E8E8E8] shadow-2xl">
         {/* Header */}
-        <div className="bg-[#0F172A] px-8 py-7">
+        <div className="bg-[#0F172A] px-8 py-7 shrink-0">
           <div className="w-12 h-12 bg-white/20 rounded-2xl flex items-center justify-center mb-4">
             <UserPlus className="w-6 h-6 text-white" />
           </div>
@@ -265,7 +265,7 @@ const AddUserDialog: React.FC<AddUserDialogProps> = ({
         </div>
 
         {/* Form */}
-        <div className="px-8 py-6 space-y-4">
+        <div className="flex-1 min-h-0 overflow-y-auto px-8 py-6 space-y-4">
           {/* Name */}
           <div className="space-y-1.5">
             <label className="text-xs font-bold text-[#0F172A] uppercase tracking-wider">Full Name *</label>
@@ -355,7 +355,7 @@ const AddUserDialog: React.FC<AddUserDialogProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="px-8 pb-8 flex gap-3 justify-end border-t border-[#E8E8E8] pt-4">
+        <div className="px-8 pb-8 flex gap-3 justify-end border-t border-[#E8E8E8] pt-4 shrink-0">
           <Button
             variant="outline"
             onClick={() => onOpenChange(false)}
