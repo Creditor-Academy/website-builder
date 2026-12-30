@@ -95,4 +95,29 @@ describe('Custom Head Code + Analytics Tags', () => {
       });
     });
   });
+
+  it('validates and saves site logo and favicon URLs into seo', async () => {
+    render(<SiteSettings />);
+
+    fireEvent.change(screen.getByLabelText(/Site Logo URL/i), {
+      target: { value: 'https://cdn.example.com/logo.png' },
+    });
+    fireEvent.change(screen.getByLabelText(/Favicon URL/i), {
+      target: { value: 'https://cdn.example.com/favicon.png' },
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /Save Changes/i }));
+
+    await waitFor(() => {
+      expect(mockUpdateWebsiteSettings).toHaveBeenCalledWith(
+        'site-1',
+        expect.objectContaining({
+          seo: expect.objectContaining({
+            siteLogoUrl: 'https://cdn.example.com/logo.png',
+            faviconUrl: 'https://cdn.example.com/favicon.png',
+          }),
+        }),
+      );
+    });
+  });
 });

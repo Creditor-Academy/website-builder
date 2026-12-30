@@ -18,6 +18,7 @@ import {
     BarChart3,
     Code2,
     Cookie,
+    Image as ImageIcon,
 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -89,6 +90,8 @@ export function SiteSettings() {
     const [cookieBannerOn, setCookieBannerOn] = useState(false);
     const [cookiePolicyUrl, setCookiePolicyUrl] = useState('');
     const [cookieMessage, setCookieMessage] = useState('');
+    const [siteLogoUrl, setSiteLogoUrl] = useState('');
+    const [faviconUrl, setFaviconUrl] = useState('');
 
     useEffect(() => {
         if (!activeWebsite) return;
@@ -131,6 +134,8 @@ export function SiteSettings() {
                 setCookieBannerOn(consent.enabled === true);
                 setCookiePolicyUrl(typeof consent.policyUrl === 'string' ? consent.policyUrl : '');
                 setCookieMessage(typeof consent.message === 'string' ? consent.message : '');
+                setSiteLogoUrl(savedText('siteLogoUrl'));
+                setFaviconUrl(savedText('faviconUrl'));
             })
             .catch(() => { });
     }, [activeWebsiteId]);
@@ -210,13 +215,28 @@ export function SiteSettings() {
     const gtmError = validateGtmContainerId(gtmContainerId);
     const headCodeError = validateCustomHeadCode(customHeadCode);
     const cookiePolicyError = validateCookiePolicyUrl(cookiePolicyUrl);
+    const validateBrandingUrl = (raw: string, label: string): string | null => {
+        const trimmed = raw.trim();
+        if (!trimmed) return null;
+        if (trimmed.startsWith('/') && !trimmed.startsWith('//')) return null;
+        try {
+            const parsed = new URL(trimmed);
+            if (parsed.protocol === 'https:' || parsed.protocol === 'http:') return null;
+        } catch {
+            // handled below
+        }
+        return `${label} must start with https://, http://, or /`;
+    };
+    const siteLogoError = validateBrandingUrl(siteLogoUrl, 'Site logo URL');
+    const faviconError = validateBrandingUrl(faviconUrl, 'Favicon URL');
 
     const handleSave = useCallback(async () => {
         if (!activeWebsite) return;
-        if (gaError || gtmError || headCodeError || cookiePolicyError) {
+        if (gaError || gtmError || headCodeError || cookiePolicyError || siteLogoError || faviconError) {
             toast({
-                title: 'Invalid tracking or head settings',
-                description: gaError || gtmError || headCodeError || cookiePolicyError || 'Check your inputs.',
+                title: 'Invalid site settings',
+                description:
+                    gaError || gtmError || headCodeError || cookiePolicyError || siteLogoError || faviconError || 'Check your inputs.',
                 variant: 'destructive',
             });
             return;
@@ -256,6 +276,8 @@ export function SiteSettings() {
                                 policyUrl: cookiePolicyUrl.trim() || null,
                                 message: cookieMessage.trim().slice(0, MAX_COOKIE_MESSAGE_LENGTH) || null,
                             },
+                            siteLogoUrl: siteLogoUrl.trim() || null,
+                            faviconUrl: faviconUrl.trim() || null,
                         },
                     });
             }
@@ -273,6 +295,8 @@ export function SiteSettings() {
         cookiePolicyError,
         cookiePolicyUrl,
         customHeadCode,
+        faviconError,
+        faviconUrl,
         formWebhookUrl,
         gaError,
         gaMeasurementId,
@@ -280,6 +304,8 @@ export function SiteSettings() {
         gtmError,
         headCodeError,
         projectName,
+        siteLogoError,
+        siteLogoUrl,
         store,
         toast,
         webhookReady,
@@ -620,6 +646,75 @@ export function SiteSettings() {
                                     </div>
                                 </>
                             )}
+                        </div>
+                    </div>
+
+                    {/* Logo & Favicon */}
+                    <div className="space-y-2.5">
+                        <div className="flex items-center gap-2 px-0.5">
+                            <ImageIcon className="h-3.5 w-3.5 text-slate-400" />
+                            <h3 className={sectionLabelClass}>Logo &amp; Favicon</h3>
+                        </div>
+
+                        <div className={cn(cardClass, 'space-y-3 p-3')}>
+                            <div className="space-y-1.5">
+                                <Label htmlFor="site-logo-url" className={fieldLabelClass}>
+                                    Site Logo URL
+                                </Label>
+                                <div className="flex items-center gap-2">
+                                    <Input
+                                        id="site-logo-url"
+                                        value={siteLogoUrl}
+                                        onChange={(e) => setSiteLogoUrl(e.target.value)}
+                                        placeholder="https://example.com/logo.png"
+                                        aria-invalid={Boolean(siteLogoError)}
+                                        className={cn(inputClass, 'flex-1')}
+                                    />
+                                    {siteLogoUrl.trim() && !siteLogoError && (
+                                        <img
+                                            src={siteLogoUrl.trim()}
+                                            alt="Site logo preview"
+                                            className="h-10 w-10 rounded-lg border border-white/15 bg-white/10 object-contain p-1 shrink-0"
+                                        />
+                                    )}
+                                </div>
+                                {siteLogoError && (
+                                    <p role="alert" className="text-xs text-rose-300">
+                                        {siteLogoError}
+                                    </p>
+                                )}
+                            </div>
+
+                            <div className="space-y-1.5">
+                                <Label htmlFor="site-favicon-url" className={fieldLabelClass}>
+                                    Favicon URL
+                                </Label>
+                                <div className="flex items-center gap-2">
+                                    <Input
+                                        id="site-favicon-url"
+                                        value={faviconUrl}
+                                        onChange={(e) => setFaviconUrl(e.target.value)}
+                                        placeholder="https://example.com/favicon.ico"
+                                        aria-invalid={Boolean(faviconError)}
+                                        className={cn(inputClass, 'flex-1')}
+                                    />
+                                    {faviconUrl.trim() && !faviconError && (
+                                        <img
+                                            src={faviconUrl.trim()}
+                                            alt="Favicon preview"
+                                            className="h-10 w-10 rounded-lg border border-white/15 bg-white/10 object-contain p-2 shrink-0"
+                                        />
+                                    )}
+                                </div>
+                                <p className="text-xs leading-relaxed text-slate-300">
+                                    Used as your site&apos;s browser tab icon and default navbar logo on publish.
+                                </p>
+                                {faviconError && (
+                                    <p role="alert" className="text-xs text-rose-300">
+                                        {faviconError}
+                                    </p>
+                                )}
+                            </div>
                         </div>
                     </div>
 

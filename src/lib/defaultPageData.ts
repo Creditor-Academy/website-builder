@@ -1,4 +1,10 @@
 import { v4 as uuidv4 } from 'uuid';
+import canvasPlaceholderImg from '@/assets/canvas-placeholder.svg';
+
+const createPlaceholderLogoUrl = (label: string) =>
+  `data:image/svg+xml;utf8,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="40" viewBox="0 0 160 40" fill="none"><rect x="1" y="1" width="158" height="38" rx="8" stroke="#CBD5E1" stroke-width="1.5" fill="#F8FAFC"/><text x="80" y="25" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-size="14" font-weight="600" fill="#475569">${label}</text></svg>`,
+  )}`;
 
 // Import template-specific creators
 export * from './templates/Business';
@@ -35,7 +41,7 @@ export const createDefaultHeroSection = (variant = 'split') => ({
     primaryRouteUrl: '#features-section',
     secondaryRouteType: 'anchor',
     secondaryRouteUrl: '#call-to-action',
-    imageUrl: 'https://webstudio.lmsathena.com/defaults/cover.png',
+    imageUrl: canvasPlaceholderImg,
     videoUrl: '',
   },
   components: [],
@@ -317,14 +323,14 @@ export const createDefaultLogoCloudSection = () => ({
     logoHeight: '40px',
   },
   content: {
-    headline: 'Trusted by leading companies',
-    subheadline: 'Join thousands of organizations using our platform',
+    headline: 'Partner organizations',
+    subheadline: 'Showcase partner, client, or sponsor logos here',
     logos: [
-      { id: uuidv4(), name: 'Google', url: 'https://upload.wikimedia.org/wikipedia/commons/2/2f/Google_2015_logo.svg' },
-      { id: uuidv4(), name: 'Microsoft', url: 'https://upload.wikimedia.org/wikipedia/commons/9/96/Microsoft_logo_%282012%29.svg' },
-      { id: uuidv4(), name: 'Amazon', url: 'https://upload.wikimedia.org/wikipedia/commons/a/a9/Amazon_logo.svg' },
-      { id: uuidv4(), name: 'Meta', url: 'https://upload.wikimedia.org/wikipedia/commons/7/7b/Meta_Platforms_Inc._logo.svg' },
-      { id: uuidv4(), name: 'Apple', url: 'https://upload.wikimedia.org/wikipedia/commons/f/fa/Apple_logo_black.svg' },
+      { id: uuidv4(), name: 'Partner One', url: createPlaceholderLogoUrl('Partner One') },
+      { id: uuidv4(), name: 'Partner Two', url: createPlaceholderLogoUrl('Partner Two') },
+      { id: uuidv4(), name: 'Partner Three', url: createPlaceholderLogoUrl('Partner Three') },
+      { id: uuidv4(), name: 'Partner Four', url: createPlaceholderLogoUrl('Partner Four') },
+      { id: uuidv4(), name: 'Partner Five', url: createPlaceholderLogoUrl('Partner Five') },
     ],
   },
   components: [],
