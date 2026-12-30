@@ -46,6 +46,10 @@ const websiteApi = {
     USE_WEBSITE_API ? apiClient.post(`/websites/${id}/duplicate`) : ok({ website: { id } }),
   updateWebsiteSettings: (id, data) =>
     USE_WEBSITE_API ? apiClient.patch(`/websites/${id}/settings`, data) : ok({ settings: data }),
+  testWebsiteSmtp: (id, toEmail) =>
+    USE_WEBSITE_API
+      ? apiClient.post(`/websites/${id}/settings/test-smtp`, toEmail ? { toEmail } : {})
+      : ok({ message: 'Test email sent' }),
   getVersions: (id) =>
     USE_WEBSITE_API ? apiClient.get(`/websites/${id}/versions`) : ok({ versions: [] }),
   publishWebsite: (id, data) =>

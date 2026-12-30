@@ -11,6 +11,7 @@ const mockUpdateWebsite = vi.fn().mockResolvedValue(undefined);
 const mockGetDomains = vi.fn().mockResolvedValue({ data: { domains: [] } });
 const mockGetWebsiteById = vi.fn().mockResolvedValue({ data: { data: { settings: { seo: {} } } } });
 const mockUpdateWebsiteSettings = vi.fn().mockResolvedValue({ data: {} });
+const mockTestWebsiteSmtp = vi.fn().mockResolvedValue({ data: { message: 'SMTP verification email sent' } });
 const mockToast = vi.fn();
 
 const mockWebsite = {
@@ -42,6 +43,7 @@ vi.mock('@/api/website', () => ({
     getDomains: (...args: unknown[]) => mockGetDomains(...args),
     getWebsiteById: (...args: unknown[]) => mockGetWebsiteById(...args),
     updateWebsiteSettings: (...args: unknown[]) => mockUpdateWebsiteSettings(...args),
+    testWebsiteSmtp: (...args: unknown[]) => mockTestWebsiteSmtp(...args),
     addSubdomain: vi.fn(),
     addDomain: vi.fn(),
     verifyDomain: vi.fn(),
@@ -93,6 +95,41 @@ describe('Custom Head Code + Analytics Tags', () => {
           customHeadCode: '<meta name="custom-tag" content="yes" />',
         },
       });
+    });
+  });
+
+  it('saves custom SMTP settings and sends a test email', async () => {
+    render(<SiteSettings />);
+
+    fireEvent.click(screen.getByLabelText(/Use custom mail server/i));
+    fireEvent.change(screen.getByLabelText(/SMTP Host/i), { target: { value: 'smtp.example.com' } });
+    fireEvent.change(screen.getByLabelText(/^Port$/i), { target: { value: '465' } });
+    fireEvent.change(screen.getByLabelText(/SMTP Username/i), { target: { value: 'mailer@example.com' } });
+    fireEvent.change(screen.getByLabelText(/SMTP Password/i), { target: { value: 'secret-pass' } });
+    fireEvent.change(screen.getByLabelText(/From Email/i), { target: { value: 'noreply@example.com' } });
+    fireEvent.change(screen.getByLabelText(/Recipient Email/i), { target: { value: 'admin@example.com' } });
+
+    fireEvent.click(screen.getByRole('button', { name: /Send Test Email/i }));
+
+    await waitFor(() => {
+      expect(mockUpdateWebsiteSettings).toHaveBeenCalledWith(
+        'site-1',
+        expect.objectContaining({
+          seo: expect.objectContaining({
+            formSmtp: {
+              enabled: true,
+              host: 'smtp.example.com',
+              port: 465,
+              secure: true,
+              user: 'mailer@example.com',
+              pass: 'secret-pass',
+              fromEmail: 'noreply@example.com',
+              toEmail: 'admin@example.com',
+            },
+          }),
+        }),
+      );
+      expect(mockTestWebsiteSmtp).toHaveBeenCalledWith('site-1', 'admin@example.com');
     });
   });
 });
