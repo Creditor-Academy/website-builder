@@ -18,6 +18,7 @@ import {
     BarChart3,
     Code2,
     Cookie,
+    Mail,
     Image as ImageIcon,
 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
@@ -90,6 +91,17 @@ export function SiteSettings() {
     const [cookieBannerOn, setCookieBannerOn] = useState(false);
     const [cookiePolicyUrl, setCookiePolicyUrl] = useState('');
     const [cookieMessage, setCookieMessage] = useState('');
+    const [smtpEnabled, setSmtpEnabled] = useState(false);
+    const [smtpWasConfigured, setSmtpWasConfigured] = useState(false);
+    const [smtpHost, setSmtpHost] = useState('');
+    const [smtpPort, setSmtpPort] = useState('587');
+    const [smtpSecure, setSmtpSecure] = useState(false);
+    const [smtpUser, setSmtpUser] = useState('');
+    const [smtpPass, setSmtpPass] = useState('');
+    const [smtpFromEmail, setSmtpFromEmail] = useState('');
+    const [smtpFromName, setSmtpFromName] = useState('');
+    const [smtpToEmail, setSmtpToEmail] = useState('');
+    const [isTestingSmtp, setIsTestingSmtp] = useState(false);
     const [siteLogoUrl, setSiteLogoUrl] = useState('');
     const [faviconUrl, setFaviconUrl] = useState('');
 
@@ -134,6 +146,24 @@ export function SiteSettings() {
                 setCookieBannerOn(consent.enabled === true);
                 setCookiePolicyUrl(typeof consent.policyUrl === 'string' ? consent.policyUrl : '');
                 setCookieMessage(typeof consent.message === 'string' ? consent.message : '');
+                const smtp = (seo.formSmtp && typeof seo.formSmtp === 'object'
+                    ? seo.formSmtp
+                    : null) as Record<string, unknown> | null;
+                if (smtp) {
+                    setSmtpWasConfigured(true);
+                    setSmtpEnabled(smtp.enabled !== false);
+                    setSmtpHost(typeof smtp.host === 'string' ? smtp.host : '');
+                    setSmtpPort(typeof smtp.port === 'number' ? String(smtp.port) : '587');
+                    setSmtpSecure(typeof smtp.secure === 'boolean' ? smtp.secure : smtp.port === 465);
+                    setSmtpUser(typeof smtp.user === 'string' ? smtp.user : '');
+                    setSmtpPass(typeof smtp.pass === 'string' ? smtp.pass : '');
+                    setSmtpFromEmail(typeof smtp.fromEmail === 'string' ? smtp.fromEmail : '');
+                    setSmtpFromName(typeof smtp.fromName === 'string' ? smtp.fromName : '');
+                    setSmtpToEmail(typeof smtp.toEmail === 'string' ? smtp.toEmail : '');
+                } else {
+                    setSmtpWasConfigured(false);
+                    setSmtpEnabled(false);
+                }
                 setSiteLogoUrl(savedText('siteLogoUrl'));
                 setFaviconUrl(savedText('faviconUrl'));
             })
@@ -215,6 +245,34 @@ export function SiteSettings() {
     const gtmError = validateGtmContainerId(gtmContainerId);
     const headCodeError = validateCustomHeadCode(customHeadCode);
     const cookiePolicyError = validateCookiePolicyUrl(cookiePolicyUrl);
+    const smtpPortNum = Number(smtpPort || 587);
+    const smtpError = !smtpEnabled
+        ? null
+        : !/^[a-z0-9.-]+$/i.test(smtpHost.trim())
+            ? 'Enter a valid SMTP hostname (e.g. smtp.gmail.com).'
+            : !Number.isInteger(smtpPortNum) || smtpPortNum < 1 || smtpPortNum > 65535
+                ? 'SMTP port must be between 1 and 65535.'
+                : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(smtpFromEmail.trim())
+                    ? 'Enter a valid From email address.'
+                    : smtpToEmail.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(smtpToEmail.trim())
+                        ? 'Enter a valid recipient email address.'
+                        : null;
+
+    const buildSmtpPayload = useCallback(() => {
+        if (!smtpEnabled) return null;
+        return {
+            enabled: true,
+            host: smtpHost.trim(),
+            port: smtpPortNum,
+            secure: smtpSecure,
+            user: smtpUser.trim(),
+            pass: smtpPass,
+            fromEmail: smtpFromEmail.trim(),
+            ...(smtpFromName.trim() ? { fromName: smtpFromName.trim() } : {}),
+            ...(smtpToEmail.trim() ? { toEmail: smtpToEmail.trim() } : {}),
+        };
+    }, [smtpEnabled, smtpFromEmail, smtpFromName, smtpHost, smtpPass, smtpPortNum, smtpSecure, smtpToEmail, smtpUser]);
+
     const validateBrandingUrl = (raw: string, label: string): string | null => {
         const trimmed = raw.trim();
         if (!trimmed) return null;
@@ -232,11 +290,11 @@ export function SiteSettings() {
 
     const handleSave = useCallback(async () => {
         if (!activeWebsite) return;
-        if (gaError || gtmError || headCodeError || cookiePolicyError || siteLogoError || faviconError) {
+        if (gaError || gtmError || headCodeError || cookiePolicyError || smtpError || siteLogoError || faviconError) {
             toast({
                 title: 'Invalid site settings',
                 description:
-                    gaError || gtmError || headCodeError || cookiePolicyError || siteLogoError || faviconError || 'Check your inputs.',
+                    gaError || gtmError || headCodeError || cookiePolicyError || smtpError || siteLogoError || faviconError || 'Check your inputs.',
                 variant: 'destructive',
             });
             return;
@@ -276,10 +334,12 @@ export function SiteSettings() {
                                 policyUrl: cookiePolicyUrl.trim() || null,
                                 message: cookieMessage.trim().slice(0, MAX_COOKIE_MESSAGE_LENGTH) || null,
                             },
+                            ...(smtpEnabled || smtpWasConfigured ? { formSmtp: buildSmtpPayload() } : {}),
                             siteLogoUrl: siteLogoUrl.trim() || null,
                             faviconUrl: faviconUrl.trim() || null,
                         },
                     });
+                setSmtpWasConfigured(smtpEnabled);
             }
             toast({ title: 'Settings saved', description: 'Your site settings have been updated.' });
         } catch (err) {
@@ -290,6 +350,7 @@ export function SiteSettings() {
         }
     }, [
         activeWebsite,
+        buildSmtpPayload,
         cookieBannerOn,
         cookieMessage,
         cookiePolicyError,
@@ -304,12 +365,47 @@ export function SiteSettings() {
         gtmError,
         headCodeError,
         projectName,
+        smtpEnabled,
+        smtpError,
+        smtpWasConfigured,
         siteLogoError,
         siteLogoUrl,
         store,
         toast,
         webhookReady,
     ]);
+
+    const handleTestSmtp = useCallback(async () => {
+        if (!activeWebsite) return;
+        if (smtpError) {
+            toast({ title: 'Invalid SMTP settings', description: smtpError, variant: 'destructive' });
+            return;
+        }
+        setIsTestingSmtp(true);
+        try {
+            if (typeof websiteApi.updateWebsiteSettings === 'function') {
+                const current = await websiteApi.getWebsiteById?.(activeWebsite.id).catch(() => null);
+                const body = current?.data?.data?.settings ? current.data.data : current?.data;
+                const seo = body?.settings?.seo && typeof body.settings.seo === 'object'
+                    ? body.settings.seo
+                    : {};
+                await websiteApi.updateWebsiteSettings(activeWebsite.id, {
+                    seo: { ...seo, formSmtp: buildSmtpPayload() },
+                });
+                setSmtpWasConfigured(true);
+            }
+            const res = await websiteApi.testWebsiteSmtp?.(activeWebsite.id, smtpToEmail.trim() || undefined);
+            toast({
+                title: 'Test email sent',
+                description: res?.data?.message || 'Check your inbox for the SMTP verification email.',
+            });
+        } catch (err: any) {
+            const msg = err?.response?.data?.message || err?.response?.data?.error || 'Could not send test email. Check your SMTP settings.';
+            toast({ title: 'SMTP test failed', description: msg, variant: 'destructive' });
+        } finally {
+            setIsTestingSmtp(false);
+        }
+    }, [activeWebsite, buildSmtpPayload, smtpError, smtpToEmail, toast]);
 
     if (!activeWebsite) return null;
 
@@ -644,6 +740,171 @@ export function SiteSettings() {
                                             Shown on your published site after the next Publish.
                                         </p>
                                     </div>
+                                </>
+                            )}
+                        </div>
+                    </div>
+
+                    {/* Form Email (Custom SMTP) */}
+                    <div className="space-y-2.5">
+                        <div className="flex items-center gap-2 px-0.5">
+                            <Mail className="h-3.5 w-3.5 text-slate-400" />
+                            <h3 className={sectionLabelClass}>Form Email (Custom SMTP)</h3>
+                        </div>
+
+                        <div className={cn(cardClass, 'space-y-3 p-3')}>
+                            <div className="flex items-center justify-between gap-3">
+                                <div className="space-y-1">
+                                    <Label htmlFor="site-smtp-enabled" className={fieldLabelClass}>
+                                        Use custom mail server
+                                    </Label>
+                                    <p className="min-w-0 text-xs text-white/75">
+                                        Send form submission notifications through your own SMTP server.
+                                    </p>
+                                </div>
+                                <Switch
+                                    id="site-smtp-enabled"
+                                    className={switchClass}
+                                    checked={smtpEnabled}
+                                    onCheckedChange={setSmtpEnabled}
+                                />
+                            </div>
+
+                            {smtpEnabled && (
+                                <>
+                                    <div className="grid grid-cols-3 gap-2">
+                                        <div className="col-span-2 space-y-1.5">
+                                            <Label htmlFor="site-smtp-host" className={fieldLabelClass}>
+                                                SMTP Host
+                                            </Label>
+                                            <Input
+                                                id="site-smtp-host"
+                                                value={smtpHost}
+                                                onChange={(e) => setSmtpHost(e.target.value)}
+                                                placeholder="smtp.gmail.com"
+                                                className={inputClass}
+                                            />
+                                        </div>
+                                        <div className="space-y-1.5">
+                                            <Label htmlFor="site-smtp-port" className={fieldLabelClass}>
+                                                Port
+                                            </Label>
+                                            <Input
+                                                id="site-smtp-port"
+                                                type="number"
+                                                value={smtpPort}
+                                                onChange={(e) => {
+                                                    const val = e.target.value;
+                                                    setSmtpPort(val);
+                                                    if (val === '465') setSmtpSecure(true);
+                                                    else if (val === '587') setSmtpSecure(false);
+                                                }}
+                                                placeholder="587"
+                                                className={inputClass}
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <div className="flex items-center justify-between gap-3">
+                                        <Label htmlFor="site-smtp-secure" className={fieldLabelClass}>
+                                            Use SSL/TLS (port 465)
+                                        </Label>
+                                        <Switch
+                                            id="site-smtp-secure"
+                                            className={switchClass}
+                                            checked={smtpSecure}
+                                            onCheckedChange={setSmtpSecure}
+                                        />
+                                    </div>
+
+                                    <div className="space-y-1.5">
+                                        <Label htmlFor="site-smtp-user" className={fieldLabelClass}>
+                                            SMTP Username
+                                        </Label>
+                                        <Input
+                                            id="site-smtp-user"
+                                            value={smtpUser}
+                                            onChange={(e) => setSmtpUser(e.target.value)}
+                                            placeholder="notifications@yourdomain.com"
+                                            className={inputClass}
+                                        />
+                                    </div>
+
+                                    <div className="space-y-1.5">
+                                        <Label htmlFor="site-smtp-pass" className={fieldLabelClass}>
+                                            SMTP Password
+                                        </Label>
+                                        <Input
+                                            id="site-smtp-pass"
+                                            type="password"
+                                            value={smtpPass}
+                                            onChange={(e) => setSmtpPass(e.target.value)}
+                                            placeholder="App password or SMTP secret"
+                                            className={inputClass}
+                                        />
+                                    </div>
+
+                                    <div className="space-y-1.5">
+                                        <Label htmlFor="site-smtp-from-email" className={fieldLabelClass}>
+                                            From Email
+                                        </Label>
+                                        <Input
+                                            id="site-smtp-from-email"
+                                            type="email"
+                                            value={smtpFromEmail}
+                                            onChange={(e) => setSmtpFromEmail(e.target.value)}
+                                            placeholder="noreply@yourdomain.com"
+                                            className={inputClass}
+                                        />
+                                    </div>
+
+                                    <div className="space-y-1.5">
+                                        <Label htmlFor="site-smtp-from-name" className={fieldLabelClass}>
+                                            From Name (optional)
+                                        </Label>
+                                        <Input
+                                            id="site-smtp-from-name"
+                                            value={smtpFromName}
+                                            onChange={(e) => setSmtpFromName(e.target.value)}
+                                            placeholder="Campus Admissions"
+                                            className={inputClass}
+                                        />
+                                    </div>
+
+                                    <div className="space-y-1.5">
+                                        <Label htmlFor="site-smtp-to-email" className={fieldLabelClass}>
+                                            Recipient Email (optional)
+                                        </Label>
+                                        <Input
+                                            id="site-smtp-to-email"
+                                            type="email"
+                                            value={smtpToEmail}
+                                            onChange={(e) => setSmtpToEmail(e.target.value)}
+                                            placeholder="Defaults to site owner email"
+                                            className={inputClass}
+                                        />
+                                    </div>
+
+                                    {smtpError && (
+                                        <p role="alert" className="text-xs text-rose-300">
+                                            {smtpError}
+                                        </p>
+                                    )}
+
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        size="sm"
+                                        className="w-full h-9 rounded-xl border-white/20 bg-white/10 text-xs font-semibold text-white hover:bg-white/20 hover:text-white"
+                                        onClick={handleTestSmtp}
+                                        disabled={isTestingSmtp || isSaving}
+                                    >
+                                        {isTestingSmtp ? (
+                                            <><Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />Sending Test Email...</>
+                                        ) : (
+                                            <><Mail className="mr-2 h-3.5 w-3.5" />Send Test Email</>
+                                        )}
+                                    </Button>
                                 </>
                             )}
                         </div>
