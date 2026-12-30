@@ -120,7 +120,7 @@ export function createVideoElement(parentId: string, order = 0): CanvasElement {
   return {
     ...baseNode('Video', parentId, order),
     type: 'video',
-    content: { url: 'https://www.youtube.com/embed/dQw4w9WgXcQ', provider: 'youtube' },
+    content: { url: '', provider: 'youtube' },
     styles: { width: '100%', borderRadius: '12px', minHeight: '240px', overflow: 'hidden' },
   };
 }
