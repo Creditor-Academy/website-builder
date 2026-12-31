@@ -16,6 +16,7 @@ export function CanvasViewport({ children }: { children: ReactNode }) {
   const pageId = useBuilderStore((state) => state.getActivePage()?.id);
   const zoomAnchorRef = useRef<{ canvasX: number; canvasY: number; clientX: number; clientY: number } | null>(null);
   const gestureStartZoomRef = useRef(100);
+  const pointerDownOnNodeRef = useRef(false);
   const [contentHeight, setContentHeight] = useState(800);
   const assetDrop = useAssetDrop(previewMode);
 
@@ -191,8 +192,21 @@ export function CanvasViewport({ children }: { children: ReactNode }) {
       onDragOver={assetDrop.onDragOver}
       onDragLeave={assetDrop.onDragLeave}
       onDrop={assetDrop.onDrop}
+      onPointerDownCapture={(event) => {
+        if (previewMode) return;
+        const target = event.target as Element | null;
+        pointerDownOnNodeRef.current = Boolean(
+          target?.closest?.(
+            '[data-canvas-node]:not([data-canvas-kind="page"]), [data-canvas-move], [data-canvas-resize], [data-canvas-rotate], [data-icon-hit-area]'
+          )
+        );
+      }}
       onClick={() => {
         if (previewMode) return;
+        if (pointerDownOnNodeRef.current) {
+          pointerDownOnNodeRef.current = false;
+          return;
+        }
         if (clickSuppressRef.current) {
           clickSuppressRef.current = false;
           return;

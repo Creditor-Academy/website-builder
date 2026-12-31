@@ -120,6 +120,34 @@ export function resolveStyles(
   return merged;
 }
 
+const LENGTH_STYLE_KEYS = new Set<keyof CanvasStyles>([
+  'width',
+  'height',
+  'minHeight',
+  'maxWidth',
+  'minWidth',
+  'padding',
+  'margin',
+  'gap',
+  'fontSize',
+  'borderWidth',
+  'borderRadius',
+  'left',
+  'top',
+  'right',
+  'bottom',
+]);
+
+function normalizeStyleValue(key: keyof CanvasStyles, value: unknown): string | number | unknown {
+  if (typeof value === 'string' && LENGTH_STYLE_KEYS.has(key)) {
+    const trimmed = value.trim();
+    if (/^-?\d+(\.\d+)?$/.test(trimmed) && trimmed !== '0') {
+      return `${trimmed}px`;
+    }
+  }
+  return value;
+}
+
 export function stylesToCss(styles: CanvasStyles): CSSProperties {
   const css: Record<string, string | number> = {};
 
@@ -145,7 +173,7 @@ export function stylesToCss(styles: CanvasStyles): CSSProperties {
         continue;
       }
     }
-    css[cssKey] = value as string | number;
+    css[cssKey] = normalizeStyleValue(key, value) as string | number;
   }
 
   if (styles.opacity !== undefined) css.opacity = styles.opacity;
