@@ -302,10 +302,10 @@ export default function DashboardWebsites() {
                 try {
                   const id = await useBuilderStore.getState().createWebsite('My New Website', 'blank', orgId || undefined);
                   navigate(`/builder/${id}`);
-                } catch (err) {
+                } catch (err: any) {
                   toast({
                     title: "Error",
-                    description: "Failed to create website",
+                    description: err?.response?.data?.message || err?.response?.data?.error || err?.message || "Failed to create website",
                     variant: "destructive"
                   });
                 }

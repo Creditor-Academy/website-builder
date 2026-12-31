@@ -618,16 +618,16 @@ function LoginSignup() {
       </motion.div>
       <div className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/80 to-slate-950/20" />
 
-      <div className={`absolute top-4 left-4 right-4 md:top-6 md:left-6 md:right-6 lg:top-8 lg:left-8 lg:right-8 z-50 flex items-center justify-between pointer-events-none ${isSignup ? "md:justify-end" : "md:justify-start"}`}>
-        <motion.div layout transition={{ type: "spring", stiffness: 220, damping: 28 }} className="flex items-center justify-between w-full md:w-auto">
-          <Link to="/" className="flex items-center text-white pointer-events-auto hover:opacity-80 transition-opacity drop-shadow-lg">
+      <div className={`absolute top-4 left-4 right-4 md:top-6 md:left-6 md:right-6 lg:top-8 lg:left-8 lg:right-8 z-50 flex items-center pointer-events-none ${isSignup ? "md:justify-end" : "md:justify-start"}`}>
+        <motion.div layout transition={{ type: "spring", stiffness: 220, damping: 28 }} className="flex items-center justify-between gap-3 w-full md:w-[calc(50%-1.5rem)]">
+          <Link to="/" className="flex items-center text-white pointer-events-auto hover:opacity-80 transition-opacity drop-shadow-lg shrink-0">
             <BrandLogo
               className="text-white"
               imgClassName="h-9 w-9 lg:h-10 lg:w-10"
             />
           </Link>
-          <Link to="/" className="md:ml-10 lg:ml-20 flex items-center justify-end gap-2 text-white/80 hover:text-white transition-colors text-sm font-medium pointer-events-auto drop-shadow-md">
-            <ArrowLeft className="w-4 h-4" /> Back to Website
+          <Link to="/" className="flex items-center justify-end gap-1.5 text-white/80 hover:text-white transition-colors text-xs lg:text-sm font-medium pointer-events-auto drop-shadow-md whitespace-nowrap">
+            <ArrowLeft className="w-4 h-4 shrink-0" /> Back to Website
           </Link>
         </motion.div>
       </div>
@@ -664,16 +664,16 @@ function LoginSignup() {
           {!isSignup && (
             <motion.div
               initial={{ opacity: 0, x: -50 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -50 }} transition={{ duration: 0.5, ease: "easeOut" }}
-              className="absolute top-0 left-0 w-1/2 h-full flex flex-col p-8 pt-20 pb-10 lg:p-16 lg:pt-24 lg:pb-20 xl:p-20 xl:pb-24 overflow-y-auto z-10"
+              className="absolute top-16 lg:top-20 bottom-0 left-0 w-1/2 flex flex-col px-6 pb-8 pt-4 md:px-8 lg:px-16 lg:pb-20 xl:px-20 xl:pb-24 overflow-y-auto z-10"
             >
               <div className="mt-auto">
-                <h1 className="text-3xl md:text-4xl lg:text-5xl xl:text-[4rem] font-bold text-white tracking-tight mb-4 lg:mb-6 leading-[1.1] drop-shadow-xl text-left">
+                <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-[4rem] font-bold text-white tracking-tight mb-3 lg:mb-6 leading-[1.1] drop-shadow-xl text-left">
                   Design Smarter. <br /> Build Faster. <br /> Launch Anywhere.
                 </h1>
                 <p className="text-slate-300 text-sm lg:text-lg max-w-lg leading-relaxed drop-shadow-md text-left">
                   Create stunning websites with absolute ease. Our intuitive builder provides pixel-perfect design control without a single line of code.
                 </p>
-                <div className="w-12 h-1 bg-white mt-6 lg:mt-12 rounded-full opacity-50" />
+                <div className="w-12 h-1 bg-white mt-5 lg:mt-12 rounded-full opacity-50" />
               </div>
             </motion.div>
           )}
@@ -683,16 +683,16 @@ function LoginSignup() {
           {isSignup && (
             <motion.div
               initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 50 }} transition={{ duration: 0.5, ease: "easeOut" }}
-              className="absolute top-0 right-0 w-1/2 h-full flex flex-col p-8 pt-20 pb-10 lg:p-16 lg:pt-24 lg:pb-20 xl:p-20 xl:pb-24 items-end text-right overflow-y-auto z-10"
+              className="absolute top-16 lg:top-20 bottom-0 right-0 w-1/2 flex flex-col px-6 pb-8 pt-4 md:px-8 lg:px-16 lg:pb-20 xl:px-20 xl:pb-24 items-end text-right overflow-y-auto z-10"
             >
               <div className="mt-auto">
-                <h1 className="text-3xl md:text-4xl lg:text-5xl xl:text-[4rem] font-bold text-white tracking-tight mb-4 lg:mb-6 leading-[1.1] drop-shadow-xl text-right">
+                <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-[4rem] font-bold text-white tracking-tight mb-3 lg:mb-6 leading-[1.1] drop-shadow-xl text-right">
                   Join the revolution. <br /> Start Building <br /> today.
                 </h1>
                 <p className="text-slate-300 text-sm lg:text-lg max-w-lg leading-relaxed drop-shadow-md text-right">
                   Create an account to gain absolutely unfettered semantic control and an infinite array of beautiful layout components.
                 </p>
-                <div className="w-12 h-1 bg-white mt-6 lg:mt-12 rounded-full opacity-50 ml-auto" />
+                <div className="w-12 h-1 bg-white mt-5 lg:mt-12 rounded-full opacity-50 ml-auto" />
               </div>
             </motion.div>
           )}
@@ -700,9 +700,9 @@ function LoginSignup() {
 
         <motion.div
           initial={false}
-          animate={{ x: isSignup ? "0%" : "calc(100% + 2rem)" }}
+          animate={{ x: isSignup ? "0%" : "calc(100% + 1rem)" }}
           transition={{ type: "spring", stiffness: 220, damping: 28 }}
-          className="absolute top-4 bottom-4 left-4 w-[calc(50%-1rem)] bg-white rounded-3xl lg:rounded-[2.5rem] shadow-[0_0_80px_rgba(0,0,0,0.5)] flex flex-col p-6 md:p-8 lg:p-12 overflow-y-auto z-30"
+          className="absolute top-4 bottom-4 left-4 w-[calc(50%-1.5rem)] bg-white rounded-3xl lg:rounded-[2.5rem] shadow-[0_0_80px_rgba(0,0,0,0.5)] flex flex-col p-6 md:p-7 lg:p-10 xl:p-12 overflow-y-auto z-30"
         >
           <AnimatePresence mode="wait">
             {!isSignup ? (
