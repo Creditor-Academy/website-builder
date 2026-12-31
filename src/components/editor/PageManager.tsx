@@ -214,7 +214,7 @@ export function PageManager() {
                                     <div className="flex items-center gap-1.5 min-w-0">
                                         <p className="text-xs text-slate-500 truncate">{p.slug}</p>
                                         {isIndex && (
-                                            <span className="shrink-0 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-200/80 text-slate-600 uppercase tracking-wide">
+                                            <span className="shrink-0 text-xs font-semibold px-1.5 py-0.5 rounded bg-slate-200/80 text-slate-600 uppercase tracking-wide">
                                                 Home
                                             </span>
                                         )}
