@@ -263,10 +263,15 @@ export function SiteThumbnail({ site, className = '' }: SiteThumbnailProps) {
         <PreviewErrorBoundary>
         <div
             ref={outerRef}
+            aria-hidden="true"
+            tabIndex={-1}
             className={`w-full h-full overflow-hidden relative select-none ${className}`}
             style={{ backgroundColor: bgColor }}
         >
             <div
+                ref={(el) => {
+                    if (el) el.inert = true;
+                }}
                 style={{
                     ...themeVars,
                     width: `${RENDER_W}px`,

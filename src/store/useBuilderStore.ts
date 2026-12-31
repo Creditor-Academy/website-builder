@@ -1023,20 +1023,29 @@ const useBuilderStore = create<BuilderStore>()(
 
                 let updatedPages = [...website.pages, newPage];
 
-                // Auto-add new page to all navbars if not already present
+                // Auto-add new page (and Home if missing) to all navbars
                 if (source?.navbar?.links && Array.isArray(source.navbar.links)) {
+                    const homePage = website.pages.find((p) => p.slug === '/') || website.pages[0];
+                    const hasHomeLink = source.navbar.links.some((l: any) => (l.href || l.url) === '/');
                     const hasLink = source.navbar.links.some((l: any) => (l.href || l.url) === pageSlug);
-                    if (!hasLink) {
-                        const newLink = { id: uuidv4(), label: pageName, href: pageSlug };
-                        const links = source.navbar.links;
-                        const insertIdx = links.length > 1 && links[links.length - 1]?.isButton
-                            ? links.length - 1
-                            : links.length;
+                    if (!hasLink || !hasHomeLink) {
+                        const homeLink = !hasHomeLink && pageSlug !== '/'
+                            ? { id: uuidv4(), label: homePage?.name || 'Home', href: '/' }
+                            : null;
+                        const newLink = !hasLink ? { id: uuidv4(), label: pageName, href: pageSlug } : null;
 
                         updatedPages = updatedPages.map(p => {
                             if (!p.navbar) return p;
                             const currentLinks = [...(p.navbar.links || [])];
-                            currentLinks.splice(insertIdx, 0, newLink);
+                            if (homeLink && !currentLinks.some((l: any) => (l.href || l.url) === '/')) {
+                                currentLinks.unshift(homeLink);
+                            }
+                            if (newLink && !currentLinks.some((l: any) => (l.href || l.url) === pageSlug)) {
+                                const insertIdx = currentLinks.length > 1 && currentLinks[currentLinks.length - 1]?.isButton
+                                    ? currentLinks.length - 1
+                                    : currentLinks.length;
+                                currentLinks.splice(insertIdx, 0, newLink);
+                            }
                             return {
                                 ...p,
                                 navbar: {
