@@ -208,6 +208,11 @@ async function prerender(origin) {
       console.log(`prerender ${target}`);
       await page.goto(target, { waitUntil: "domcontentloaded", timeout: 45000 });
       await page.waitForSelector("h1", { timeout: 20000 });
+      await page.waitForFunction(
+        (expectedTitle) => document.title === expectedTitle,
+        { timeout: 10000 },
+        job.title,
+      );
       await page.evaluate(() => {
         const keepLast = (selector) => {
           const nodes = [...document.head.querySelectorAll(selector)];
