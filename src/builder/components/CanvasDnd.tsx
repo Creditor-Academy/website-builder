@@ -352,7 +352,7 @@ export function CanvasDndProvider({ children }: { children: ReactNode }) {
         return;
       }
 
-      if (source?.kind === 'element' || source?.nodeId) {
+      if (source?.source !== 'elements-panel' && (source?.kind === 'element' || source?.nodeId)) {
         const found = source.nodeId
           ? findNode(normalizePageSections(page.sections, page.id), source.nodeId)
           : null;

@@ -29,8 +29,8 @@ export function getDashboardPublishStatus({
   const normalized = (status || '').toLowerCase();
   if (deleted || normalized === 'deleted') return 'Deleted';
   if (normalized === 'published' || normalized === 'live') return 'Published';
-  if (publishedUrl || publishedVersionId) return 'Published';
   if (normalized === 'draft') return 'Draft';
+  if (publishedUrl || publishedVersionId) return 'Published';
   return isTemplate ? 'Published' : 'Draft';
 }
 

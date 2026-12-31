@@ -238,7 +238,16 @@ export function PublishDialog({ open, onOpenChange, websiteId }) {
       // The server has already set the status, so only the copy on screen changes here.
       useBuilderStore.setState((state) => ({
         websites: state.websites.map((item) =>
-          item.id === websiteId ? { ...item, status: 'Draft', publishedUrl: undefined } : item
+          item.id === websiteId
+            ? {
+                ...item,
+                status: 'Draft',
+                publishedUrl: undefined,
+                builderMeta: item.builderMeta
+                  ? { ...item.builderMeta, publishedUrl: undefined, currentPublishedVersionId: undefined }
+                  : item.builderMeta,
+              }
+            : item
         ),
       }));
       setDialogMode('publish');
