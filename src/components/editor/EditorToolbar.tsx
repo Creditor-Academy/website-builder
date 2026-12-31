@@ -437,6 +437,15 @@ export function EditorToolbar({ websiteId = '', onTabChange = (_tab: string) => 
               <DropdownMenuItem className="cursor-pointer gap-2 rounded-lg focus:bg-white/10 focus:text-white sm:hidden" onClick={goDashboard}>
                 <Home className="h-4 w-4" /> Dashboard
               </DropdownMenuItem>
+              <DropdownMenuItem className="cursor-pointer gap-2 rounded-lg focus:bg-white/10 focus:text-white md:hidden" onClick={() => setDevice('desktop')}>
+                <Monitor className="h-4 w-4" /> Desktop View
+              </DropdownMenuItem>
+              <DropdownMenuItem className="cursor-pointer gap-2 rounded-lg focus:bg-white/10 focus:text-white md:hidden" onClick={() => setDevice('tablet')}>
+                <Tablet className="h-4 w-4" /> Tablet View
+              </DropdownMenuItem>
+              <DropdownMenuItem className="cursor-pointer gap-2 rounded-lg focus:bg-white/10 focus:text-white md:hidden" onClick={() => setDevice('mobile')}>
+                <Smartphone className="h-4 w-4" /> Mobile View
+              </DropdownMenuItem>
               <DropdownMenuItem className="cursor-pointer gap-2 rounded-lg focus:bg-white/10 focus:text-white md:hidden" onClick={handleExport}>
                 <Download className="h-4 w-4" /> Export JSON
               </DropdownMenuItem>

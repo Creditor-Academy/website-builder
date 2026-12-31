@@ -21,13 +21,21 @@ export const dashboardActionsClass =
 export const dashboardToolbarClass =
   'flex flex-col gap-3 sm:gap-4 lg:flex-row lg:items-center mb-6 sm:mb-8';
 
-/** Horizontally scrollable filter pill row on small screens */
+/** Responsive wrapping filter pill row on all screen sizes */
 export const dashboardFilterScrollClass =
-  'flex items-center gap-2 overflow-x-auto pb-1 -mx-1 px-1 sm:flex-wrap sm:overflow-visible sm:mx-0 sm:px-0 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden';
+  'flex flex-wrap items-center gap-2 pb-1';
 
-/** Table wrapper — edge-to-edge horizontal scroll on mobile */
+/** Table wrapper — edge-to-edge horizontal scroll with visible scrollbar indicator on mobile */
 export const dashboardTableWrapClass =
-  'overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0';
+  'overflow-x-auto pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 [scrollbar-width:thin]';
+
+export function MobileTableScrollHint() {
+  return (
+    <p className="mb-2 text-xs font-medium text-slate-500 sm:hidden">
+      Swipe horizontally to view all columns &amp; actions →
+    </p>
+  );
+}
 
 interface DashboardPageShellProps {
   title: string;

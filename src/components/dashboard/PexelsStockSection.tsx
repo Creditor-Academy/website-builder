@@ -501,7 +501,7 @@ export function PexelsStockSection({
                 {!isPanel && !isVideo && (
                   <div className="min-w-0">
                     <p className="mb-1.5 text-[11px] font-medium text-slate-400">Color</p>
-                    <div className="inline-flex items-center gap-0.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                    <div className="flex max-w-full flex-wrap items-center gap-1">
                       {COLORS.map((option) => (
                         <button
                           key={option.id}

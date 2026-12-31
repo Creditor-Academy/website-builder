@@ -73,17 +73,18 @@ function SortablePageRow({ id, name, disabled, isActive, onClick, children }: {
                 isActive ? 'bg-slate-100' : 'hover:bg-slate-50'
             } ${isDragging ? 'opacity-40 z-50' : ''}`}
         >
-            <button
-                type="button"
-                {...attributes}
-                {...listeners}
-                disabled={disabled}
-                onClick={(e) => e.stopPropagation()}
-                aria-label={`Drag to reorder ${name}`}
-                className="shrink-0 p-1 rounded-md text-slate-300 group-hover:text-slate-500 cursor-grab active:cursor-grabbing disabled:invisible"
-            >
-                <GripVertical className="w-3.5 h-3.5" />
-            </button>
+            {!disabled && (
+                <button
+                    type="button"
+                    {...attributes}
+                    {...listeners}
+                    onClick={(e) => e.stopPropagation()}
+                    aria-label={`Drag to reorder ${name}`}
+                    className="shrink-0 p-1 rounded-md text-slate-300 group-hover:text-slate-500 cursor-grab active:cursor-grabbing"
+                >
+                    <GripVertical className="w-3.5 h-3.5" />
+                </button>
+            )}
             {children}
         </div>
     );
@@ -200,30 +201,30 @@ export function PageManager() {
                             isActive={isActive}
                             onClick={() => setActivePage(p.id)}
                         >
-                            <div className="flex flex-1 items-center gap-3 min-w-0">
-                                <div className={`w-8 h-8 rounded-md flex items-center justify-center shrink-0 ${
+                            <div className="flex flex-1 items-center gap-2.5 min-w-0">
+                                <div className={`w-7 h-7 rounded-md flex items-center justify-center shrink-0 ${
                                     isActive ? 'bg-neutral-900 text-white' : 'bg-slate-100 text-slate-600'
                                 }`}>
-                                    <PageIcon className="w-4 h-4" strokeWidth={1.75} />
+                                    <PageIcon className="w-3.5 h-3.5" strokeWidth={1.75} />
                                 </div>
-                                <div className="min-w-0">
-                                    <div className="flex items-center gap-2">
-                                        <p className="text-[13px] font-medium truncate text-slate-900">
-                                            {p.name}
-                                        </p>
+                                <div className="flex-1 min-w-0">
+                                    <p className="text-[13px] font-medium truncate text-slate-900">
+                                        {p.name}
+                                    </p>
+                                    <div className="flex items-center gap-1.5 min-w-0">
+                                        <p className="text-xs text-slate-500 truncate">{p.slug}</p>
                                         {isIndex && (
-                                            <span className="text-xs font-semibold px-1.5 py-0.5 rounded bg-slate-200/80 text-slate-500 uppercase tracking-wide">
+                                            <span className="shrink-0 text-xs font-semibold px-1.5 py-0.5 rounded bg-slate-200/80 text-slate-600 uppercase tracking-wide">
                                                 Home
                                             </span>
                                         )}
                                     </div>
-                                    <p className="text-xs text-slate-500 truncate">{p.slug}</p>
                                 </div>
                             </div>
 
-                            <div className="flex items-center opacity-0 group-hover:opacity-100 group-focus-within:opacity-100">
+                            <div className="flex shrink-0 items-center">
                                 {canReorder && (
-                                    <>
+                                    <div className="hidden items-center group-hover:flex group-focus-within:flex">
                                         <button
                                             type="button"
                                             className={moveButtonClass}
@@ -242,7 +243,7 @@ export function PageManager() {
                                         >
                                             <ChevronDown className="w-4 h-4" />
                                         </button>
-                                    </>
+                                    </div>
                                 )}
                                 <DropdownMenu>
                                     <DropdownMenuTrigger asChild>

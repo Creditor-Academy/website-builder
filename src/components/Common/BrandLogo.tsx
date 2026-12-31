@@ -34,7 +34,7 @@ export function BrandLogo({
         />
       )}
       {showWordmark && (
-        <span className="truncate text-xl font-bold leading-snug tracking-tight text-current sm:text-2xl">
+        <span className="whitespace-nowrap text-base font-bold leading-snug tracking-tight text-current sm:text-2xl">
           Web Studio
         </span>
       )}

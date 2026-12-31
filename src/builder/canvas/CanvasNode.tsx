@@ -1,4 +1,4 @@
-import { memo, useCallback, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
+import { memo, useCallback, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { useDraggable, useDroppable } from '@dnd-kit/core';
 import { ChevronUp, Lock } from 'lucide-react';
 import { RiDragMove2Fill } from 'react-icons/ri';
@@ -171,8 +171,10 @@ export const CanvasNodeFrame = memo(function CanvasNodeFrame({
       onPointerDown={(event: ReactPointerEvent<HTMLDivElement>) => {
         if (previewMode || locked || dragDisabled || !slideObject) return;
         if (event.button !== 0) return;
-        if ((event.target as HTMLElement).closest('[data-canvas-move], [data-canvas-resize], [data-canvas-rotate], video, iframe, button')) return;
+        const target = event.target as Element | null;
+        if (target?.closest?.('[data-canvas-move], [data-canvas-resize], [data-canvas-rotate], video, iframe, button')) return;
         if (isFormFieldTarget(event.target)) return;
+        event.stopPropagation();
         const additive = event.shiftKey || event.metaKey || event.ctrlKey;
         if (!selected && !additive) {
           selectNode(id, kind, 'replace');
@@ -215,12 +217,20 @@ export const CanvasNodeFrame = memo(function CanvasNodeFrame({
           clickSuppressRef.current = false;
           return;
         }
-        if ((event.target as HTMLElement).closest('[data-canvas-move], video, iframe')) return;
+        const target = event.target as Element | null;
+        if (target?.closest?.('[data-canvas-move], video, iframe')) return;
         if (isFormFieldTarget(event.target)) return;
         const additive = event.shiftKey || event.metaKey || event.ctrlKey;
         selectNode(id, kind, additive ? 'toggle' : 'replace');
       }}
     >
+      {!previewMode && type === 'icon' && (
+        <span
+          aria-hidden="true"
+          data-icon-hit-area="true"
+          className="pointer-events-auto absolute -inset-3.5"
+        />
+      )}
       {!previewMode && !multiSelected && (
         <div
           className={cn(
@@ -287,6 +297,51 @@ function pickFrameLayoutStyle(css: CSSProperties): CSSProperties {
   };
 }
 
+function resolveSectionWidthPx(css: CSSProperties, device: DeviceId): number | null {
+  const frameW = DEVICE_WIDTHS[device] || DEVICE_WIDTHS.desktop;
+  const parseDim = (val: unknown): number | null => {
+    if (typeof val === 'number' && Number.isFinite(val)) return val;
+    if (typeof val !== 'string') return null;
+    const trimmed = val.trim();
+    if (trimmed.endsWith('%')) {
+      const pct = parseFloat(trimmed);
+      return Number.isFinite(pct) && pct > 0 ? (frameW * pct) / 100 : null;
+    }
+    if (trimmed.endsWith('px')) {
+      const px = parseFloat(trimmed);
+      return Number.isFinite(px) && px > 0 ? px : null;
+    }
+    return null;
+  };
+  const w = parseDim(css.width);
+  const mw = parseDim(css.maxWidth);
+  const candidates = [w, mw].filter((v): v is number => v !== null);
+  if (!candidates.length) return null;
+  const effective = Math.min(...candidates);
+  return effective < frameW - 1 ? effective : null;
+}
+
+function fitCssToSectionWidth(
+  css: CSSProperties,
+  device: DeviceId,
+  sectionWidthPx: number | null
+): CSSProperties {
+  if (!sectionWidthPx) return css;
+  const frameW = DEVICE_WIDTHS[device] || DEVICE_WIDTHS.desktop;
+  const ratio = Math.max(0.2, Math.min(1, sectionWidthPx / frameW));
+  const next: CSSProperties = { ...css, maxWidth: '100%' };
+  const rawLeft = typeof css.left === 'string' && css.left.endsWith('px') ? parseFloat(css.left) : null;
+  const rawW = typeof css.width === 'string' && css.width.endsWith('px') ? parseFloat(css.width) : null;
+  const scaledLeft = rawLeft !== null && Number.isFinite(rawLeft) ? Math.round(rawLeft * ratio) : null;
+  const scaledW = rawW !== null && Number.isFinite(rawW) ? Math.round(rawW * ratio) : null;
+  if (scaledLeft !== null) next.left = `${scaledLeft}px`;
+  if (scaledW !== null) {
+    const maxAllowed = scaledLeft !== null ? Math.max(32, Math.floor(sectionWidthPx - scaledLeft)) : Math.floor(sectionWidthPx);
+    next.width = `${Math.min(scaledW, maxAllowed)}px`;
+  }
+  return next;
+}
+
 export const CanvasElementNode = memo(function CanvasElementNode({
   element,
   device,
@@ -295,6 +350,7 @@ export const CanvasElementNode = memo(function CanvasElementNode({
   parentId,
   index,
   responsiveStylesOverride,
+  sectionWidthPx,
 }: {
   element: CanvasElement;
   device: DeviceId;
@@ -303,6 +359,7 @@ export const CanvasElementNode = memo(function CanvasElementNode({
   parentId: string;
   index: number;
   responsiveStylesOverride?: CanvasStyles;
+  sectionWidthPx?: number | null;
 }) {
   const { editingNodeId, setEditingNodeId } = useCanvasEngine();
   const updateCanvasNode = useBuilderStore((state) => state.updateCanvasNode);
@@ -310,8 +367,9 @@ export const CanvasElementNode = memo(function CanvasElementNode({
   if (!visible && previewMode) return null;
   const editing = !previewMode && editingNodeId === element.id;
   const effectiveStyles = responsiveStylesOverride || resolveStyles(element.styles, element.responsiveStyles, device);
-  const css = stylesToCss(effectiveStyles);
+  const baseCss = stylesToCss(effectiveStyles);
   const free = Boolean(element.properties?.placement === 'absolute' || element.styles?.position === 'absolute');
+  const css = free ? fitCssToSectionWidth(baseCss, device, sectionWidthPx ?? null) : baseCss;
   const allowVerticalGrowth = element.type === 'text' || element.type === 'button';
   return (
     <CanvasNodeFrame
@@ -387,6 +445,7 @@ export const CanvasContainerNode = memo(function CanvasContainerNode({
   index,
   responsiveTopOverride,
   responsiveHeightOverride,
+  sectionWidthPx,
 }: {
   container: CanvasContainer;
   device: DeviceId;
@@ -396,6 +455,7 @@ export const CanvasContainerNode = memo(function CanvasContainerNode({
   index: number;
   responsiveTopOverride?: number;
   responsiveHeightOverride?: number;
+  sectionWidthPx?: number | null;
 }) {
   const visible = container.visibility?.[device] !== false;
   if (!visible && previewMode) return null;
@@ -459,6 +519,7 @@ export const CanvasContainerNode = memo(function CanvasContainerNode({
             index={elementIndex}
             onSelectParent={onSelectParent}
             responsiveStylesOverride={responsiveLayout.byId[element.id]?.styles}
+            sectionWidthPx={sectionWidthPx}
           />
         ))}
       </div>
@@ -498,6 +559,7 @@ export const CanvasContainerNode = memo(function CanvasContainerNode({
           index={elementIndex}
           onSelectParent={() => useBuilderStore.getState().selectNode(container.id, 'container')}
           responsiveStylesOverride={responsiveLayout.byId[element.id]?.styles}
+          sectionWidthPx={sectionWidthPx}
         />
       ))}
     </CanvasNodeFrame>
@@ -521,11 +583,62 @@ export const CanvasSectionNode = memo(function CanvasSectionNode({
 }) {
   const selectNode = useBuilderStore((state) => state.selectNode);
   const updateSection = useBuilderStore((state) => state.updateSection);
+  const zoom = useBuilderStore((state) => state.editor.zoom || 100);
+  const [domMinH, setDomMinH] = useState(0);
+  const measureTimerRef = useRef<number>(0);
   const visible = section.visible !== false && section.visibility?.[device] !== false;
-  if (!visible && previewMode) return null;
-  const css = stylesToCss(resolveStyles(section.styles, section.responsiveStyles, device));
   const isCanvas = section.kind === 'canvas' && (section.children || []).length > 0;
   const containers = sortByOrder(section.children || []);
+
+  useLayoutEffect(() => {
+    if (!isCanvas || (!visible && previewMode)) {
+      setDomMinH(0);
+      return;
+    }
+    const measure = () => {
+      const sectionEl = document.querySelector(`[data-canvas-node="${section.id}"]`) as HTMLElement | null;
+      if (!sectionEl) return;
+      const sectionRect = sectionEl.getBoundingClientRect();
+      const factor = (useBuilderStore.getState().editor.zoom || 100) / 100;
+      let maxBottom = 0;
+      sectionEl.querySelectorAll('[data-canvas-kind="element"], [data-canvas-kind="container"]:not([data-canvas-surface])').forEach((child) => {
+        const rect = child.getBoundingClientRect();
+        if (rect.height <= 0 && rect.width <= 0) return;
+        const bottom = (rect.bottom - sectionRect.top) / (factor || 1);
+        if (Number.isFinite(bottom) && bottom > maxBottom) {
+          maxBottom = bottom;
+        }
+      });
+      const needed = maxBottom > 0 ? Math.ceil(maxBottom + 24) : 0;
+      setDomMinH((prev) => (Math.abs(prev - needed) <= 1 ? prev : needed));
+    };
+
+    const scheduleMeasure = () => {
+      if (measureTimerRef.current) cancelAnimationFrame(measureTimerRef.current);
+      measureTimerRef.current = requestAnimationFrame(measure);
+    };
+
+    measure();
+    const sectionEl = document.querySelector(`[data-canvas-node="${section.id}"]`) as HTMLElement | null;
+    const observer = typeof ResizeObserver !== 'undefined' && sectionEl
+      ? new ResizeObserver(scheduleMeasure)
+      : null;
+    if (observer && sectionEl) {
+      observer.observe(sectionEl);
+      sectionEl.querySelectorAll('img, [data-canvas-kind="element"], [data-canvas-kind="container"]').forEach((child) => {
+        observer.observe(child);
+      });
+    }
+    sectionEl?.addEventListener('load', scheduleMeasure, true);
+    return () => {
+      if (measureTimerRef.current) cancelAnimationFrame(measureTimerRef.current);
+      observer?.disconnect();
+      sectionEl?.removeEventListener('load', scheduleMeasure, true);
+    };
+  }, [isCanvas, visible, previewMode, section.id, device, zoom, containers]);
+
+  if (!visible && previewMode) return null;
+  const css = stylesToCss(resolveStyles(section.styles, section.responsiveStyles, device));
 
   // Compute non-overlapping stacked heights when multiple absolute containers (e.g. 2-column layout) render on mobile/tablet
   const containerPlacement: Array<{ top?: number; height?: number }> = [];
@@ -557,6 +670,9 @@ export const CanvasSectionNode = memo(function CanvasSectionNode({
 
   const baseMinH = parseFloat(String(css.minHeight || 0)) || 0;
   const finalMinH = computeCanvasSectionMinHeight(baseMinH, sectionRequiredMinHeight);
+  const sectionWidthPx = resolveSectionWidthPx(css, device);
+
+  const effectiveSectionMinH = Math.max(finalMinH, domMinH);
 
   return (
     <CanvasNodeFrame
@@ -576,7 +692,7 @@ export const CanvasSectionNode = memo(function CanvasSectionNode({
       style={{
         ...css,
         position: 'relative',
-        minHeight: `${finalMinH}px`,
+        minHeight: `${effectiveSectionMinH}px`,
         ...(isCanvas ? { padding: 0 } : {}),
       }}
     >
@@ -592,6 +708,7 @@ export const CanvasSectionNode = memo(function CanvasSectionNode({
             onSelectParent={() => selectNode(section.id, 'section')}
             responsiveTopOverride={containerPlacement[containerIndex]?.top}
             responsiveHeightOverride={containerPlacement[containerIndex]?.height}
+            sectionWidthPx={sectionWidthPx}
           />
         ))
       ) : (

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { MobileTableScrollHint } from '@/components/dashboard/DashboardPageShell';
 import {
   Table,
   TableBody,
@@ -367,7 +368,8 @@ export default function DashboardWebsites() {
         </Select>
       </div>
 
-      <div className="overflow-x-auto rounded-3xl border border-[#E5E7EB] bg-white shadow-sm">
+      <MobileTableScrollHint />
+      <div className="overflow-x-auto pb-2 [scrollbar-width:thin] rounded-3xl border border-[#E5E7EB] bg-white shadow-sm">
         <Table className="w-full">
           <TableHeader className="border-b border-[#E8E8E8] bg-[#F4F4F5]">
             <TableRow className="hover:bg-transparent">
