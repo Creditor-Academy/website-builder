@@ -118,7 +118,8 @@ export function ElementsPanel() {
     }
     if (item.kind === 'footer') {
       const page = getActivePage();
-      const preset = item.createFooter?.() || footerFromCatalog(item.id);
+      const siteName = useBuilderStore.getState().getActiveWebsite()?.name;
+      const preset = footerFromCatalog(item.id, siteName);
       updateFooter({ ...preset, id: page?.footer?.id || preset.id });
       selectNode('footer', 'footer');
       return;

@@ -491,11 +491,33 @@ export const createSplitNavbar = () =>
 
 export const createDefaultNavbar = () => createClassicNavbar();
 
-export const createDefaultFooter = () => ({
+const GENERIC_FOOTER_BRANDS = new Set(['home', 'web studio', 'webstudio']);
+
+export const siteFooterBrand = (brandName?: string | null) => {
+  const brand = typeof brandName === 'string' ? brandName.trim() : '';
+  return brand || 'Web Studio';
+};
+
+export const stampFooterBrand = <T extends { logo?: { text?: string } | string; copyright?: string }>(
+  footer: T | null | undefined,
+  brandName?: string | null,
+): T | null | undefined => {
+  if (!footer || typeof footer !== 'object') return footer;
+  const current = typeof footer.logo === 'string' ? footer.logo : footer.logo?.text;
+  if (current && !GENERIC_FOOTER_BRANDS.has(current.trim().toLowerCase())) return footer;
+  const brand = siteFooterBrand(brandName);
+  return {
+    ...footer,
+    logo: { ...(typeof footer.logo === 'object' && footer.logo ? footer.logo : {}), text: brand },
+    copyright: `© ${new Date().getFullYear()} ${brand}. All rights reserved.`,
+  };
+};
+
+export const createDefaultFooter = (brandName?: string) => ({
   id: uuidv4(),
   style: 'columns',
   logo: {
-    text: 'Web Studio',
+    text: siteFooterBrand(brandName),
   },
   columns: [
     {
@@ -530,7 +552,7 @@ export const createDefaultFooter = () => ({
     { id: uuidv4(), platform: 'instagram', href: 'https://instagram.com' },
     { id: uuidv4(), platform: 'linkedin', href: 'https://linkedin.com' },
   ],
-  copyright: '© 2024 Web Studio. All rights reserved.',
+  copyright: `© ${new Date().getFullYear()} ${siteFooterBrand(brandName)}. All rights reserved.`,
   styles: {
     backgroundColor: '#0f172a',
     textColor: '#e2e8f0',

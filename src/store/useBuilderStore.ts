@@ -4,6 +4,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import {
     getBlankPage,
+    stampFooterBrand,
     getBusinessPage,
     getPortfolioPage,
     getEcommercePage,
@@ -123,6 +124,7 @@ function createLocalWebsite(id: string, name = 'Untitled website', template = 'b
     const rawHome = templateFn();
     const homePage: Page = {
         ...rawHome,
+        footer: stampFooterBrand(rawHome.footer, name) ?? rawHome.footer,
         meta: {
             ...(rawHome.meta || {}),
             title: rawHome.meta?.title === 'Home' ? name : (rawHome.meta?.title || name),
@@ -652,6 +654,7 @@ const useBuilderStore = create<BuilderStore>()(
                 const rawHome = templateFn();
                 const homePage = {
                     ...rawHome,
+                    footer: stampFooterBrand(rawHome.footer, name) ?? rawHome.footer,
                     meta: {
                         ...(rawHome.meta || {}),
                         title: rawHome.meta?.title === 'Home' ? name : (rawHome.meta?.title || name),
