@@ -55,7 +55,7 @@ export function CanvasViewport({ children }: { children: ReactNode }) {
       const width = node.clientWidth;
       if (width < 80) return;
       const frame = DEVICE_WIDTHS[useBuilderStore.getState().editor.device] || DEVICE_WIDTHS.desktop;
-      const next = Math.max(25, Math.min(100, Math.floor(((width - CANVAS_GUTTER * 2) / frame) * 100)));
+      const next = Math.max(15, Math.min(100, Math.floor(((width - CANVAS_GUTTER * 2) / frame) * 100)));
       const current = useBuilderStore.getState().editor.zoom || 100;
       fittedKeyRef.current = key;
       if (Math.abs(current - next) >= 1) {
@@ -65,9 +65,17 @@ export function CanvasViewport({ children }: { children: ReactNode }) {
     applyFit();
     const frame = requestAnimationFrame(applyFit);
     const timeout = window.setTimeout(applyFit, 120);
+    const observer = typeof ResizeObserver !== 'undefined' && viewportRef.current
+      ? new ResizeObserver(() => {
+          fittedKeyRef.current = null;
+          applyFit();
+        })
+      : null;
+    if (observer && viewportRef.current) observer.observe(viewportRef.current);
     return () => {
       cancelAnimationFrame(frame);
       window.clearTimeout(timeout);
+      observer?.disconnect();
     };
   }, [pageId, device, viewportRef]);
 
@@ -168,7 +176,7 @@ export function CanvasViewport({ children }: { children: ReactNode }) {
 
   const fitCanvas = () => {
     const width = viewportRef.current?.clientWidth || frameWidth;
-    const next = Math.max(25, Math.min(100, Math.floor(((width - CANVAS_GUTTER * 2) / frameWidth) * 100)));
+    const next = Math.max(15, Math.min(100, Math.floor(((width - CANVAS_GUTTER * 2) / frameWidth) * 100)));
     fittedKeyRef.current = `${pageId}:${device}`;
     setZoom(next);
     viewportRef.current?.scrollTo({ left: 0, top: 0 });

@@ -1806,7 +1806,7 @@ const useBuilderStore = create<BuilderStore>()(
             })),
 
             setZoom: (zoom) => set((state) => ({
-                editor: { ...state.editor, zoom: Math.max(25, Math.min(200, zoom)) }
+                editor: { ...state.editor, zoom: Math.max(15, Math.min(200, zoom)) }
             })),
 
             setSaveStatus: (status) => set((state) => ({

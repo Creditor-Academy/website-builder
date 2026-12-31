@@ -263,9 +263,9 @@ export default function LandingPage() {
               : "bg-white/90 border border-slate-200/50 shadow-[0_8px_32px_rgba(0,0,0,0.05)]"
           )}
         >
-          <Link to="/" className="flex min-w-0 shrink items-center cursor-pointer group pointer-events-auto">
+          <Link to="/" className="flex shrink-0 items-center cursor-pointer group pointer-events-auto">
             <BrandLogo
-              imgClassName="h-12 w-12 sm:h-14 sm:w-14 transition-transform duration-300 group-hover:scale-110"
+              imgClassName="h-9 w-9 sm:h-14 sm:w-14 transition-transform duration-300 group-hover:scale-110"
             />
           </Link>
 

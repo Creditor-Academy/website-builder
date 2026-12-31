@@ -484,21 +484,21 @@ export function SiteSettings() {
                                 <div className="mt-2 space-y-2">
                                     <Label className={fieldLabelClass}>Connected Domains</Label>
                                     {domains.map((d: any) => (
-                                        <div key={d.domain} className="space-y-2 rounded-lg border border-white/10 bg-white/[0.06] p-2.5">
-                                            <div className="flex items-center justify-between">
-                                                <div className="flex items-center gap-2">
+                                        <div key={d.domain} className="space-y-2 rounded-lg border border-white/10 bg-white/[0.06] p-2.5 overflow-hidden">
+                                            <div className="flex items-center justify-between gap-2 min-w-0">
+                                                <div className="flex items-center gap-2 min-w-0 flex-1">
                                                     {d.status === 'ACTIVE' ? (
-                                                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                                                        <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-emerald-400" />
                                                     ) : (
-                                                        <AlertCircle className="w-3.5 h-3.5 text-amber-400" />
+                                                        <AlertCircle className="w-3.5 h-3.5 shrink-0 text-amber-400" />
                                                     )}
-                                                    <span className="text-xs font-semibold text-white">{d.domain}</span>
-                                                    <span className={`text-xs font-bold uppercase px-1.5 py-0.5 rounded ${d.status === 'ACTIVE' ? 'bg-emerald-400/15 text-emerald-300' : 'bg-amber-400/15 text-amber-300'
+                                                    <span className="min-w-0 truncate text-xs font-semibold text-white" title={d.domain}>{d.domain}</span>
+                                                    <span className={`shrink-0 text-xs font-bold uppercase px-1.5 py-0.5 rounded ${d.status === 'ACTIVE' ? 'bg-emerald-400/15 text-emerald-300' : 'bg-amber-400/15 text-amber-300'
                                                         }`}>
                                                         {d.status}
                                                     </span>
                                                 </div>
-                                                <div className="flex items-center gap-1">
+                                                <div className="flex shrink-0 items-center gap-1">
                                                     {d.type === 'CUSTOM' && d.status !== 'ACTIVE' && (
                                                         <Button
                                                             variant="ghost"

@@ -55,7 +55,7 @@ import Loading from '@/components/Common/LoadingUI';
 import institutionApi from '@/api/institution';
 import { useSearchParams } from 'react-router-dom';
 import { getUsers, updateUser, updateUserRole, updateUserStatus, restoreUser, createUser, deleteUser } from '../api/user';
-import { DashboardPageShell, dashboardFilterPillClass, dashboardSearchInputClass, dashboardFilterScrollClass, dashboardToolbarClass, dashboardTableWrapClass } from '@/components/dashboard/DashboardPageShell';
+import { DashboardPageShell, dashboardFilterPillClass, dashboardSearchInputClass, dashboardFilterScrollClass, dashboardToolbarClass, MobileTableScrollHint } from '@/components/dashboard/DashboardPageShell';
 import { dashboardPanelClass } from '@/components/dashboard/DashboardCard';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -252,20 +252,23 @@ const AddUserDialog: React.FC<AddUserDialogProps> = ({
 
   return (
     <Dialog open={open} onOpenChange={(v) => { if (!loading) onOpenChange(v); }}>
-      <DialogContent className="sm:max-w-lg max-h-[90vh] flex flex-col rounded-[2rem] p-0 overflow-hidden bg-white border-[#E8E8E8] shadow-2xl">
+      <DialogContent
+        className="sm:max-w-lg rounded-[2rem] p-0 overflow-hidden bg-white border-[#E8E8E8] shadow-2xl"
+        style={{ display: 'flex', flexDirection: 'column', maxHeight: 'calc(100vh - 16px)', gap: 0 }}
+      >
         {/* Header */}
-        <div className="bg-[#0F172A] px-8 py-7 shrink-0">
-          <div className="w-12 h-12 bg-white/20 rounded-2xl flex items-center justify-center mb-4">
+        <div className="bg-[#0F172A] px-5 py-4 sm:px-8 sm:py-7 shrink-0">
+          <div className="hidden sm:flex w-12 h-12 bg-white/20 rounded-2xl items-center justify-center mb-4">
             <UserPlus className="w-6 h-6 text-white" />
           </div>
-          <DialogTitle className="text-2xl font-black text-white">Add New User</DialogTitle>
-          <DialogDescription className="text-white/70 mt-1 text-sm">
+          <DialogTitle className="text-lg sm:text-2xl font-black text-white">Add New User</DialogTitle>
+          <DialogDescription className="text-white/70 mt-0.5 sm:mt-1 text-xs sm:text-sm">
             Create a new user account on the platform.
           </DialogDescription>
         </div>
 
         {/* Form */}
-        <div className="flex-1 min-h-0 overflow-y-auto px-8 py-6 space-y-4">
+        <div className="flex-1 min-h-0 overflow-y-auto px-5 py-4 sm:px-8 sm:py-6 space-y-3 sm:space-y-4">
           {/* Name */}
           <div className="space-y-1.5">
             <label className="text-xs font-bold text-[#0F172A] uppercase tracking-wider">Full Name *</label>
@@ -355,7 +358,7 @@ const AddUserDialog: React.FC<AddUserDialogProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="px-8 pb-8 flex gap-3 justify-end border-t border-[#E8E8E8] pt-4 shrink-0">
+        <div className="px-5 py-3 sm:px-8 sm:pb-8 sm:pt-4 flex gap-3 justify-end border-t border-[#E8E8E8] shrink-0">
           <Button
             variant="outline"
             onClick={() => onOpenChange(false)}
@@ -657,7 +660,8 @@ export default function DashboardUsers() {
       </div>
 
       {/* Table */}
-      <div className="overflow-x-auto rounded-3xl border border-[#E5E7EB] bg-white shadow-sm">
+      <MobileTableScrollHint />
+      <div className="overflow-x-auto pb-2 [scrollbar-width:thin] rounded-3xl border border-[#E5E7EB] bg-white shadow-sm">
         <Table className="w-full">
           <TableHeader className="border-b border-[#E8E8E8] bg-[#F4F4F5]">
             <TableRow className="hover:bg-transparent">
