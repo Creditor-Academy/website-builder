@@ -22,12 +22,12 @@ On tablet and mobile, focusing a style field and leaving it without editing must
 - Push this branch to origin with the same name `fix/ws-pr126-style-blur`.
 
 ## Current state
-Last commit: `074df47` "Merge branch 'main' of github.com-work:Creditor-Academy/website-builder into development"
-Done: StyleInput skips save when the committed value matches focus. Regression tests pass, including the no-edit mobile blur case. Related tests 56/56. Full suite 470/472; the 2 `bugSheetFixes` failures also fail on `development`. Lint 0 errors.
-Not done: commit and push `fix/ws-pr126-style-blur`.
+Last commit: `ccc6aa6` "WS-PR126-B1: save style fields only when the value changed"
+Done: StyleInput skips save when the committed value matches focus. Regression tests pass. Branch pushed to `origin/fix/ws-pr126-style-blur`. `main` and `development` were not pushed.
+Not done: open the PR into `development`.
 
 ## Next step (one, concrete)
-Commit, then push `fix/ws-pr126-style-blur` to origin with the same name.
+Open a PR from `fix/ws-pr126-style-blur` into `development`.
 
 ## Open questions
 - None.
