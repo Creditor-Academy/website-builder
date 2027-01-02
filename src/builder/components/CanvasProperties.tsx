@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AlignCenter, AlignLeft, AlignRight, ArrowLeftRight, Columns, Copy, Download, Lock, Plus, Settings2, Trash2, Unlock } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -168,6 +168,7 @@ function StyleInput({
   const propValue = String(styles[styleKey] ?? '');
   const [draft, setDraft] = useState(propValue);
   const [focused, setFocused] = useState(false);
+  const valueOnFocusRef = useRef(propValue);
 
   useEffect(() => {
     if (!focused) {
@@ -178,6 +179,9 @@ function StyleInput({
   const commit = (raw: string) => {
     const next = dimension ? normalizeDimensionInput(raw) : raw;
     if (next !== draft) setDraft(next);
+    const baseline = dimension ? normalizeDimensionInput(valueOnFocusRef.current) : valueOnFocusRef.current;
+    if (next === baseline) return;
+    valueOnFocusRef.current = next;
     onChange({ [styleKey]: next });
   };
 
@@ -189,6 +193,7 @@ function StyleInput({
       onFocus={() => {
         setFocused(true);
         setDraft(propValue);
+        valueOnFocusRef.current = propValue;
       }}
       onChange={(event) => {
         const val = event.target.value;
