@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createDefaultHeroSection, createDefaultLogoCloudSection } from './defaultPageData';
+import { createDefaultFooter, createDefaultHeroSection, createDefaultLogoCloudSection, stampFooterBrand } from './defaultPageData';
 
 describe('WS-NEW-19 default Hero and Logo Cloud assets', () => {
   it('uses a bundled placeholder image instead of broken cover.png for a new Hero section', () => {
@@ -16,5 +16,23 @@ describe('WS-NEW-19 default Hero and Logo Cloud assets', () => {
       expect(logo.name).not.toMatch(/Google|Microsoft|Amazon|Meta|Apple/i);
       expect(logo.url).toMatch(/^data:image\/svg\+xml/);
     }
+  });
+});
+
+describe('WS-011 default footer brand', () => {
+  it('uses the project name on a new default footer', () => {
+    const footer = createDefaultFooter('Northwind Traders');
+    expect(footer.logo.text).toBe('Northwind Traders');
+    expect(footer.copyright).toContain('Northwind Traders');
+    expect(footer.copyright).not.toContain('Web Studio');
+  });
+
+  it('replaces a leftover Web Studio footer brand with the project name', () => {
+    const stamped = stampFooterBrand(
+      { logo: { text: 'Web Studio' }, copyright: '© 2024 Web Studio. All rights reserved.' },
+      'Northwind Traders',
+    );
+    expect(stamped?.logo).toEqual({ text: 'Northwind Traders' });
+    expect(stamped?.copyright).toContain('Northwind Traders');
   });
 });

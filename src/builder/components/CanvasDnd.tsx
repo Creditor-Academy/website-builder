@@ -384,7 +384,7 @@ export function CanvasDndProvider({ children }: { children: ReactNode }) {
       return;
     }
     if (action.type === 'footer') {
-      const preset = footerFromCatalog(action.catalogId);
+      const preset = footerFromCatalog(action.catalogId, store.getActiveWebsite()?.name);
       store.updateFooter({ ...preset, id: page.footer?.id || preset.id });
       store.selectNode('footer', 'footer');
       return;
@@ -403,7 +403,7 @@ export function CanvasDndProvider({ children }: { children: ReactNode }) {
         return;
       }
       if (catalog?.kind === 'footer') {
-        const preset = catalog.createFooter?.() || footerFromCatalog(catalog.id);
+        const preset = footerFromCatalog(catalog.id, store.getActiveWebsite()?.name);
         store.updateFooter({ ...preset, id: page.footer?.id || preset.id });
         store.selectNode('footer', 'footer');
         return;

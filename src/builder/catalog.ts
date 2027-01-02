@@ -115,9 +115,10 @@ export function navbarFromCatalog(id: string) {
   return item?.createNavbar?.() || createClassicNavbar();
 }
 
-export function footerFromCatalog(id: string) {
+export function footerFromCatalog(id: string, brandName?: string) {
   const item = PREBUILT_CATALOG.find((entry) => entry.id === id && entry.kind === 'footer');
-  return item?.createFooter?.() || createDefaultFooter();
+  if (!item || item.id === 'footer') return createDefaultFooter(brandName);
+  return item.createFooter?.() || createDefaultFooter(brandName);
 }
 
 export const CATALOG_CATEGORIES = [
