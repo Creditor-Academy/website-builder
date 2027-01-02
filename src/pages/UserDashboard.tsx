@@ -4,7 +4,7 @@ import type { DashboardOutletContext } from '@/layouts/DashboardLayout';
 import {
     Plus, Globe, Trash2, Search, MessageSquare, Pencil,
     ArrowRight, LayoutTemplate, ListFilter, CheckCircle, Loader2, AlertTriangle,
-    Copy, MoreVertical, RotateCcw, RefreshCw
+    Copy, MoreVertical, RotateCcw, RefreshCw, Sparkles
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -37,7 +37,10 @@ import { Skeleton } from '@/components/ui/skeleton';
 import {
     DashboardHeroHeader,
     dashboardHeroPrimaryClass,
+    dashboardHeroSecondaryClass,
 } from '@/components/dashboard/DashboardHeroHeader';
+import { AiSiteGeneratorForm } from '@/components/dashboard/AiSiteGeneratorForm';
+import type { AiGenerateWebsitePayload } from '@/store/useBuilderStore';
 import {
     DashboardCard,
     DashboardCardMedia,
@@ -267,6 +270,7 @@ const UserDashboard = () => {
     const fetchWebsites = useBuilderStore((state) => state.fetchWebsites);
     const websitesLoadError = useBuilderStore((state) => state.websitesLoadError);
     const createWebsite = useBuilderStore((state) => state.createWebsite);
+    const generateAiWebsite = useBuilderStore((state) => state.generateAiWebsite);
     const deleteWebsite = useBuilderStore((state) => state.deleteWebsite);
     const restoreWebsite = useBuilderStore((state) => state.restoreWebsite);
     const updateWebsite = useBuilderStore((state) => state.updateWebsite);
@@ -303,7 +307,9 @@ const UserDashboard = () => {
 
     // DB templates for New Project dialog
     const [dbTemplates, setDbTemplates] = useState<any[]>([]);
+    const [createMode, setCreateMode] = useState<'template' | 'ai'>('template');
     const [isCreatingSite, setIsCreatingSite] = useState(false);
+    const [isGeneratingAiSite, setIsGeneratingAiSite] = useState(false);
     const [deleteTarget, setDeleteTarget] = useState<any | null>(null);
     const [isDeleting, setIsDeleting] = useState(false);
     const [renameTarget, setRenameTarget] = useState<any | null>(null);
@@ -374,10 +380,12 @@ const UserDashboard = () => {
     };
 
     const handleDialogClose = (open) => {
+        if (!open && (isCreatingSite || isGeneratingAiSite)) return;
         setIsDialogOpen(open);
         if (!open) {
             setNewSiteName('');
             setSelectedTemplate('blank');
+            setCreateMode('template');
         }
     };
 
@@ -517,20 +525,55 @@ const UserDashboard = () => {
         }
     };
 
+    const handleGenerateAiSite = async (payload: AiGenerateWebsitePayload) => {
+        if (isGeneratingAiSite) return;
+        try {
+            setIsGeneratingAiSite(true);
+            const result = await generateAiWebsite(payload);
+            setIsDialogOpen(false);
+            setCreateMode('template');
+            toast({
+                title: 'AI site generated',
+                description: result.meta?.templateName
+                    ? `Filled "${result.meta.templateName}" for ${payload.name}.`
+                    : `Created ${payload.name} from your brief.`,
+            });
+            navigate(`/builder/${result.id}`);
+        } finally {
+            setIsGeneratingAiSite(false);
+        }
+    };
+
     return (
         <>
             <DashboardHeroHeader
                 title="Dashboard"
                 description={`Good day, ${userName.split(' ')[0]}.`}
                 actions={
-                    <button
-                        type="button"
-                        onClick={() => setIsDialogOpen(true)}
-                        className={cn('inline-flex items-center justify-center', dashboardHeroPrimaryClass)}
-                    >
-                        <Plus className="mr-1.5 h-4 w-4 shrink-0" />
-                        New Project
-                    </button>
+                    <div className="flex flex-wrap items-center gap-2">
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setCreateMode('ai');
+                                setIsDialogOpen(true);
+                            }}
+                            className={cn('inline-flex items-center justify-center', dashboardHeroSecondaryClass)}
+                        >
+                            <Sparkles className="mr-1.5 h-4 w-4 shrink-0" />
+                            Generate with AI
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setCreateMode('template');
+                                setIsDialogOpen(true);
+                            }}
+                            className={cn('inline-flex items-center justify-center', dashboardHeroPrimaryClass)}
+                        >
+                            <Plus className="mr-1.5 h-4 w-4 shrink-0" />
+                            New Project
+                        </button>
+                    </div>
                 }
             />
             <Dialog open={isDialogOpen} onOpenChange={handleDialogClose}>
@@ -543,6 +586,55 @@ const UserDashboard = () => {
                     )}
                 >
                     <DialogTitle className="sr-only">Create New Website</DialogTitle>
+                    <div className="flex shrink-0 items-center gap-2 border-b border-slate-100 bg-slate-50/70 px-5 py-3 pr-12 sm:px-8">
+                        <button
+                            type="button"
+                            onClick={() => setCreateMode('template')}
+                            disabled={isGeneratingAiSite || isCreatingSite}
+                            className={cn(
+                                'inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors',
+                                createMode === 'template'
+                                    ? 'bg-[#0F172A] text-white'
+                                    : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100',
+                            )}
+                        >
+                            <LayoutTemplate className="h-3.5 w-3.5" aria-hidden="true" />
+                            Pick a Template
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => setCreateMode('ai')}
+                            disabled={isGeneratingAiSite || isCreatingSite}
+                            className={cn(
+                                'inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors',
+                                createMode === 'ai'
+                                    ? 'bg-[#0F172A] text-white'
+                                    : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100',
+                            )}
+                        >
+                            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                            Generate with AI
+                        </button>
+                    </div>
+                    {createMode === 'ai' ? (
+                        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-5 sm:p-8">
+                            <div className="mx-auto max-w-2xl">
+                                <div className="mb-5">
+                                    <h2 className="text-xl font-black tracking-tight text-[#0F172A] sm:text-2xl">
+                                        AI Site Generator
+                                    </h2>
+                                    <p className="mt-1 text-sm text-slate-600">
+                                        Tell us a few details about your site and we will pick and fill a responsive template for you.
+                                    </p>
+                                </div>
+                                <AiSiteGeneratorForm
+                                    templates={dbTemplates}
+                                    onSubmit={handleGenerateAiSite}
+                                    isSubmitting={isGeneratingAiSite}
+                                />
+                            </div>
+                        </div>
+                    ) : (
                     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain md:flex-row md:overflow-hidden">
                         <div className="flex w-full shrink-0 flex-col border-b border-slate-100 bg-white p-5 pt-12 sm:p-8 sm:pt-12 md:w-[38%] md:border-b-0 md:border-r md:p-10">
                             <div>
@@ -741,6 +833,7 @@ const UserDashboard = () => {
                             </div>
                         </div>
                     </div>
+                    )}
                 </DialogContent>
             </Dialog>
 

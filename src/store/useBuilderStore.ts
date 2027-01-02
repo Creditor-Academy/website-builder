@@ -301,6 +301,27 @@ export interface TemplateEditorState {
     scope?: 'GLOBAL' | 'INSTITUTION';
 }
 
+export interface AiGenerateWebsitePayload {
+    name: string;
+    industry?: string;
+    description: string;
+    audience?: string;
+    ctaLabel?: string;
+    contactEmail?: string;
+    template_id?: string;
+    institution_id?: string;
+}
+
+export interface AiGenerateWebsiteResult {
+    id: string;
+    meta?: {
+        templateId?: string;
+        templateName?: string;
+        generationMode?: 'llm' | 'fallback';
+        provider?: string;
+    };
+}
+
 const INITIAL_EDITOR: EditorState = {
     selectedSectionId: null,
     selectedComponentId: null,
@@ -353,6 +374,7 @@ export interface BuilderStore {
     fetchWebsites: (institutionId?: string, isAdmin?: boolean) => Promise<void>;
     fetchAssets: (scope?: AssetScope) => Promise<void>;
     createWebsite: (name: string, template?: string, institutionId?: string) => Promise<string>;
+    generateAiWebsite: (payload: AiGenerateWebsitePayload) => Promise<AiGenerateWebsiteResult>;
     updateWebsite: (id: string, updates: Partial<Website>) => Promise<void>;
     selectWebsite: (id: string) => Promise<void>;
     deleteWebsite: (id: string) => Promise<void>;
@@ -712,6 +734,87 @@ const useBuilderStore = create<BuilderStore>()(
                     return w.id;
                 } catch (error) {
                     console.error("Failed to create website on backend:", error);
+                    throw error;
+                }
+            },
+
+            generateAiWebsite: async (payload) => {
+                if (!USE_WEBSITE_API) {
+                    const localTemplate = payload.template_id && TEMPLATE_MAP[payload.template_id]
+                        ? payload.template_id
+                        : 'business';
+                    const newWebsite = createLocalWebsite(uuidv4(), payload.name.trim(), localTemplate);
+                    const home = newWebsite.pages[0];
+                    if (home) {
+                        const sections = (home.sections || []).map((section: any) => {
+                            if (section.type === 'hero' && section.content) {
+                                return {
+                                    ...section,
+                                    content: {
+                                        ...section.content,
+                                        headline: `${payload.name.trim()}${payload.industry ? ` — ${payload.industry.trim()}` : ''}`,
+                                        subheadline: payload.description.trim(),
+                                        ...(payload.ctaLabel?.trim() ? { ctaText: payload.ctaLabel.trim() } : {}),
+                                    },
+                                };
+                            }
+                            return section;
+                        });
+                        newWebsite.pages[0] = {
+                            ...home,
+                            sections,
+                            footer: stampFooterBrand(home.footer, payload.name.trim()) ?? home.footer,
+                        };
+                    }
+                    set((state) => ({
+                        websites: [...state.websites, newWebsite],
+                        activeWebsiteId: newWebsite.id,
+                        activePageId: newWebsite.activePageId,
+                        history: [newWebsite.pages],
+                        historyIndex: 0,
+                        editor: {
+                            ...state.editor,
+                            tour: isGuidedTourDone()
+                                ? { isActive: false, step: 0, isFinished: true }
+                                : { isActive: true, step: 0, isFinished: false },
+                        },
+                    }));
+                    return { id: newWebsite.id, meta: { generationMode: 'fallback', provider: 'local' } };
+                }
+
+                try {
+                    const { default: websiteApi } = await import('../api/website');
+                    const response = await websiteApi.aiGenerateWebsite(payload);
+                    const w = response.data.website;
+                    const meta = response.data.meta;
+                    const newWebsite = mapWebsiteFromApi(w, {
+                        id: w.id,
+                        name: payload.name.trim(),
+                        lastEdited: w.updated_at || w.created_at || new Date().toISOString(),
+                        status: 'Draft',
+                        pages: [],
+                        activePageId: null,
+                        templateId: meta?.templateId || payload.template_id || 'business',
+                        revision: w.revision ?? 1,
+                    });
+
+                    set((state) => ({
+                        websites: [...state.websites, newWebsite],
+                        activeWebsiteId: w.id,
+                        activePageId: newWebsite.activePageId,
+                        history: [newWebsite.pages],
+                        historyIndex: 0,
+                        editor: {
+                            ...state.editor,
+                            tour: isGuidedTourDone()
+                                ? { isActive: false, step: 0, isFinished: true }
+                                : { isActive: true, step: 0, isFinished: false },
+                        },
+                    }));
+
+                    return { id: w.id, meta };
+                } catch (error) {
+                    console.error('Failed to generate AI website on backend:', error);
                     throw error;
                 }
             },
