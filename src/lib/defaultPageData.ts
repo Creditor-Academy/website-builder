@@ -113,6 +113,8 @@ export const createDefaultCTASection = (variant = 'simple') => ({
     subheadline: 'Join thousands of creators who are already building amazing websites.',
     ctaText: 'Start Building Now',
     ctaSecondaryText: 'Contact Sales',
+    primaryRouteUrl: '#call-to-action',
+    secondaryRouteUrl: '#features-section',
   },
   components: [],
 });
@@ -1190,35 +1192,89 @@ const SECTION_LINK_KEYS = new Set([
   'buttonUrl',
 ]);
 
+const slugAnchor = (value: unknown): string =>
+  String(value || '')
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '');
+
+/** Anchors a published page actually exposes, matching the static site generator. */
+export const collectPageAnchorIds = (page: { sections?: Array<{ id?: string; name?: string; type?: string; visible?: boolean }> } | null | undefined): Set<string> => {
+  const anchors = new Set(['top', 'site-footer', 'main-content']);
+  const sections = Array.isArray(page?.sections) ? page.sections : [];
+  sections.forEach((sec, index) => {
+    if (!sec || sec.visible === false) return;
+    for (const candidate of [sec.name, sec.type, `canvas-${index}`]) {
+      const slugged = slugAnchor(candidate);
+      if (slugged) anchors.add(slugged);
+    }
+    if (typeof sec.id === 'string' && sec.id.trim()) anchors.add(sec.id.trim().toLowerCase());
+  });
+  return anchors;
+};
+
+const hashIdFromHref = (href: string): string | null => {
+  const trimmed = href.trim();
+  if (!trimmed.startsWith('#') || trimmed === '#') return null;
+  return trimmed.slice(1).trim().toLowerCase() || null;
+};
+
+export const fallbackSectionHref = (
+  page: { slug?: string; sections?: Array<{ id?: string; name?: string; type?: string; visible?: boolean }> } | null | undefined,
+  pages: Array<{ slug?: string }> = [],
+): string => {
+  const anchors = collectPageAnchorIds(page);
+  if (anchors.has('contact')) return '#contact';
+  if (anchors.has('call-to-action')) return '#call-to-action';
+  if (anchors.has('cta')) return '#cta';
+  const hasContactPage = pages.some((item) => normalizeInternalSlug(item?.slug) === '/contact');
+  if (hasContactPage) return '/contact';
+  return '#site-footer';
+};
+
+const isUnresolvedSectionHref = (
+  href: string,
+  page: { sections?: Array<{ id?: string; name?: string; type?: string; visible?: boolean }> },
+): boolean => {
+  const trimmed = href.trim();
+  if (trimmed === '#') return true;
+  const hashId = hashIdFromHref(trimmed);
+  if (!hashId) return false;
+  return !collectPageAnchorIds(page).has(hashId);
+};
+
 /**
- * WS-NEW-12: "#" links inside page sections, which the server refuses to publish.
+ * WS-NEW-12 / WS-RT-016: "#" links and hash links with no matching section block publish.
  * "#" links in the navbar, footer and social icons do nothing when clicked but do not stop a publish.
  */
-export const countBlockingPlaceholderLinks = (pages: Array<{ sections?: unknown }> = []): number => {
+export const countBlockingPlaceholderLinks = (
+  pages: Array<{ sections?: unknown; slug?: string }> = [],
+): number => {
   if (!Array.isArray(pages)) return 0;
-  const walk = (node: unknown): number => {
-    if (Array.isArray(node)) return node.reduce<number>((sum, item) => sum + walk(item), 0);
+  const walk = (node: unknown, page: { sections?: unknown }): number => {
+    if (Array.isArray(node)) return node.reduce<number>((sum, item) => sum + walk(item, page), 0);
     if (!node || typeof node !== 'object') return 0;
     return Object.entries(node).reduce((sum, [key, value]) => {
       if (SECTION_LINK_KEYS.has(key) && typeof value === 'string') {
-        return sum + (value.trim() === '#' ? 1 : 0);
+        return sum + (isUnresolvedSectionHref(value, page as { sections?: Array<{ id?: string; name?: string; type?: string; visible?: boolean }> }) ? 1 : 0);
       }
-      return key === 'pages' || key === 'socialLinks' ? sum : sum + walk(value);
+      return key === 'pages' || key === 'socialLinks' ? sum : sum + walk(value, page);
     }, 0);
   };
-  return pages.reduce((sum, page) => sum + walk(page?.sections), 0);
+  return pages.reduce((sum, page) => sum + walk(page?.sections, page), 0);
 };
 
-/** Point every remaining "#" link inside a section at the contact block, however deep it sits. */
-const fixSectionPlaceholderLinks = <T,>(node: T): T => {
-  if (Array.isArray(node)) return node.map((item) => fixSectionPlaceholderLinks(item)) as unknown as T;
+/** Point every remaining "#" or dead hash link inside a section at a real target. */
+const fixSectionPlaceholderLinks = <T,>(node: T, fallback: string, page: { sections?: Array<{ id?: string; name?: string; type?: string; visible?: boolean }> }): T => {
+  if (Array.isArray(node)) return node.map((item) => fixSectionPlaceholderLinks(item, fallback, page)) as unknown as T;
   if (!node || typeof node !== 'object') return node;
   return Object.fromEntries(
     Object.entries(node).map(([key, value]) => {
-      if (SECTION_LINK_KEYS.has(key) && typeof value === 'string') {
-        return [key, value.trim() === '#' ? '#contact' : value];
+      if (SECTION_LINK_KEYS.has(key) && typeof value === 'string' && isUnresolvedSectionHref(value, page)) {
+        return [key, fallback];
       }
-      return [key, key === 'pages' || key === 'socialLinks' ? value : fixSectionPlaceholderLinks(value)];
+      return [key, key === 'pages' || key === 'socialLinks' ? value : fixSectionPlaceholderLinks(value, fallback, page)];
     })
   ) as T;
 };
@@ -1263,7 +1319,7 @@ export const fixPlaceholderLinksInPages = <
         navbar: {
           ...page.navbar,
           ...(isHashOnly(page.navbar?.ctaUrl)
-            ? { ctaUrl: resolveByLabel(page.navbar?.ctaText, '#contact') }
+            ? { ctaUrl: resolveByLabel(page.navbar?.ctaText, fallbackSectionHref(page, pages)) }
             : {}),
           ...(Array.isArray(page.navbar?.links)
             ? {
@@ -1316,6 +1372,7 @@ export const fixPlaceholderLinksInPages = <
     }
 
     if (Array.isArray(page.sections)) {
+      const fallback = fallbackSectionHref(page, pages);
       nextPage = {
         ...nextPage,
         sections: page.sections.map((sec) => {
@@ -1323,15 +1380,21 @@ export const fixPlaceholderLinksInPages = <
           const nextContent = {
             ...content,
             ...(isHashOnly(content.primaryRouteUrl) ? { primaryRouteUrl: '#features-section' } : {}),
-            ...(isHashOnly(content.secondaryRouteUrl) ? { secondaryRouteUrl: '#call-to-action' } : {}),
+            ...(isHashOnly(content.secondaryRouteUrl) ? { secondaryRouteUrl: fallback } : {}),
+            ...(!content.primaryRouteUrl && (content.ctaText || sec?.type === 'cta')
+              ? { primaryRouteUrl: fallback }
+              : {}),
+            ...(!content.secondaryRouteUrl && content.ctaSecondaryText
+              ? { secondaryRouteUrl: fallback }
+              : {}),
           };
           const nextChildren = Array.isArray(sec?.children)
             ? sec.children.map((c: any) => ({
               ...c,
               children: Array.isArray(c?.children)
                 ? c.children.map((el: any) =>
-                  el?.type === 'button' && isHashOnly(el?.content?.href ?? el?.content?.url)
-                    ? { ...el, content: { ...el.content, href: '#contact' } }
+                  el?.type === 'button' && isUnresolvedSectionHref(String(el?.content?.href ?? el?.content?.url ?? ''), page)
+                    ? { ...el, content: { ...el.content, href: fallback } }
                     : el
                 )
                 : c?.children,
@@ -1341,7 +1404,7 @@ export const fixPlaceholderLinksInPages = <
             ...sec,
             content: nextContent,
             ...(nextChildren ? { children: nextChildren } : {}),
-          });
+          }, fallback, page);
         }),
       };
     }

@@ -91,7 +91,7 @@ export function createButtonElement(parentId: string, order = 0): CanvasElement 
   return {
     ...baseNode('Button', parentId, order),
     type: 'button',
-    content: { label: 'Get started', href: '#contact', target: '_self' },
+    content: { label: 'Get started', href: '#site-footer', target: '_self' },
     styles: {
       display: 'inline-flex',
       alignItems: 'center',

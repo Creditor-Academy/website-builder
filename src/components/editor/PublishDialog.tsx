@@ -397,7 +397,7 @@ export function PublishDialog({ open, onOpenChange, websiteId }) {
                   <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-700" />
                   <span role={confirmDeadLinks && blockingLinkCount > 0 ? 'alert' : undefined}>
                     {blockingLinkCount > 0
-                      ? `${blockingLinkCount} ${blockingLinkCount === 1 ? 'button or link still points' : 'buttons or links still point'} to a "#" placeholder URL. Your site cannot be published until ${blockingLinkCount === 1 ? 'it is' : 'they are'} fixed.`
+                      ? `${blockingLinkCount} ${blockingLinkCount === 1 ? 'button or link still points' : 'buttons or links still point'} to a missing "#" or "#contact" target. Your site cannot be published until ${blockingLinkCount === 1 ? 'it is' : 'they are'} fixed.`
                       : confirmDeadLinks && missingNavSlugs.length === 0
                       ? `Confirm publish: ${placeholderLinkCount} ${placeholderLinkCount === 1 ? 'button or link still uses' : 'buttons or links still use'} a "#" placeholder URL.`
                       : `${placeholderLinkCount} ${placeholderLinkCount === 1 ? 'button or link still points' : 'buttons or links still point'} to a "#" placeholder URL.`}

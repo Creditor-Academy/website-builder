@@ -163,7 +163,7 @@ describe('QA Bug Sheet regressions', () => {
     expect(hero.content.secondaryRouteUrl).toBe('#call-to-action');
 
     const btn = createButtonElement('cnt-1', 0);
-    expect(btn.content.href).toBe('#contact');
+    expect(btn.content.href).toBe('#site-footer');
 
     const placeholderCount = countPlaceholderLinks([
       {
@@ -637,8 +637,8 @@ describe('QA Bug Sheet regressions', () => {
     ]);
     expect(countPlaceholderLinks(fixedPages)).toBe(0);
     expect(fixedPages[0].navbar?.links?.map((l) => l.href)).toEqual(['/contact', '/']);
-    expect(fixedPages[0].sections?.[0].content?.primaryRouteUrl).toBe('#features-section');
-    expect(fixedPages[0].sections?.[0].content?.secondaryRouteUrl).toBe('#call-to-action');
+    expect(fixedPages[0].sections?.[0].content?.primaryRouteUrl).toBe('#site-footer');
+    expect(fixedPages[0].sections?.[0].content?.secondaryRouteUrl).toBe('#site-footer');
 
     useBuilderStore.setState({
       activeWebsiteId: 'w-fixhash',
