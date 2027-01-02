@@ -118,6 +118,7 @@ export function navbarFromCatalog(id: string) {
 export function footerFromCatalog(id: string, brandName?: string) {
   const item = PREBUILT_CATALOG.find((entry) => entry.id === id && entry.kind === 'footer');
   if (!item || item.id === 'footer') return createDefaultFooter(brandName);
+  if (item.id === 'footer-band') return createBandFooter(brandName);
   return item.createFooter?.() || createDefaultFooter(brandName);
 }
 

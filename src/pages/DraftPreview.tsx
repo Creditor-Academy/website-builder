@@ -31,6 +31,7 @@ interface DraftWebsiteData {
   content?: {
     pages?: DraftPage[];
     activePageId?: string | null;
+    globalStyles?: Record<string, unknown>;
   };
 }
 
@@ -216,7 +217,7 @@ export default function DraftPreview() {
                   sections={sections}
                   navbar={currentPage.navbar}
                   footer={currentPage.footer}
-                  globalStyles={currentPage.globalStyles || {}}
+                  globalStyles={currentPage.globalStyles || website.content?.globalStyles || pages[0]?.globalStyles || {}}
                 />
               </CanvasViewport>
             </CanvasEngine>

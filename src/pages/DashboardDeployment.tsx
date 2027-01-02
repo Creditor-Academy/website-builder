@@ -30,10 +30,14 @@ export default function DashboardDeployment() {
   const [analytics, setAnalytics] = useState<AnalyticsData | null>(null);
   const [loadingAnalytics, setLoadingAnalytics] = useState(false);
   const [loadingWebsites, setLoadingWebsites] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  const [reloadKey, setReloadKey] = useState(0);
   const { isAdmin } = useOutletContext<{ isAdmin: boolean }>() || { isAdmin: false };
 
   useEffect(() => {
     (async () => {
+      setLoadingWebsites(true);
+      setLoadError('');
       try {
         const res = isAdmin
           ? await websiteApi.getWebsitesAll({ limit: 100, status: 'PUBLISHED' })
@@ -43,22 +47,30 @@ export default function DashboardDeployment() {
         const published = list.filter((w: any) => w.status?.toUpperCase() === 'PUBLISHED' || w.content?.builderMeta?.deployments?.length > 0);
         setWebsites(published.map((w: any) => ({ id: w.id, name: w.name })));
         if (published.length > 0) setSelectedWebsite(published[0].id);
-      } catch { /* ignore */ }
-      finally { setLoadingWebsites(false); }
+      } catch {
+        setLoadError('Could not load published websites. Check your connection and try again.');
+      } finally {
+        setLoadingWebsites(false);
+      }
     })();
-  }, [isAdmin]);
+  }, [isAdmin, reloadKey]);
 
   useEffect(() => {
     if (!selectedWebsite) return;
     (async () => {
       setLoadingAnalytics(true);
+      setLoadError('');
       try {
         const res = await analyticsApi.getWebsiteAnalytics(selectedWebsite, period);
         setAnalytics(res.data);
-      } catch { setAnalytics(null); }
-      finally { setLoadingAnalytics(false); }
+      } catch {
+        setAnalytics(null);
+        setLoadError('Could not load page views. Check your connection and try again.');
+      } finally {
+        setLoadingAnalytics(false);
+      }
     })();
-  }, [selectedWebsite, period]);
+  }, [selectedWebsite, period, reloadKey]);
 
   const topReferrers = analytics?.topReferrers ?? [];
   const maxDaily = analytics ? Math.max(...analytics.daily.map(d => d.views), 1) : 1;
@@ -71,15 +83,30 @@ export default function DashboardDeployment() {
 
         <div className="relative z-10 min-w-0">
           <h2 className="text-xl font-bold tracking-tight text-white sm:text-2xl lg:text-3xl">
-            Deployment Management
+            {isAdmin ? 'Deployment Management' : 'Site Analytics'}
           </h2>
           <p className="mt-1 text-xs text-slate-400 sm:text-sm">
-            Track deployments and view site analytics for published websites.
+            {isAdmin
+              ? 'Track deployments and view site analytics for published websites.'
+              : 'View page views for your published websites.'}
           </p>
         </div>
       </div>
 
-      <DeploymentMonitoring />
+      {isAdmin ? <DeploymentMonitoring /> : null}
+
+      {loadError ? (
+        <div role="alert" className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+          <p>{loadError}</p>
+          <button
+            type="button"
+            className="mt-2 rounded-lg border border-rose-300 bg-white px-3 py-1.5 text-sm font-medium text-rose-700"
+            onClick={() => setReloadKey((value) => value + 1)}
+          >
+            Retry
+          </button>
+        </div>
+      ) : null}
 
       <div className="rounded-3xl border border-[#E5E7EB] bg-white p-4 shadow-sm sm:p-6">
           <div className="mb-4 flex flex-col gap-4 sm:mb-6 lg:flex-row lg:items-center lg:justify-between">

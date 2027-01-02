@@ -380,12 +380,12 @@ export default function Pricing() {
                         </span>
                       </div>
                       {price > 0 && isAnnual && (
-                        <p className="text-[11px] font-medium text-emerald-700 dark:text-emerald-300 mt-1.5">
+                        <p className="text-xs font-medium text-emerald-700 dark:text-emerald-300 mt-1.5">
                           Billed annually (${price * 12}/year)
                         </p>
                       )}
                       {price > 0 && !isAnnual && (
-                        <p className={cn("text-[11px] mt-1.5", isDark ? "text-slate-300" : "text-slate-600")}>
+                        <p className={cn("text-xs mt-1.5", isDark ? "text-slate-300" : "text-slate-600")}>
                           Billed monthly
                         </p>
                       )}

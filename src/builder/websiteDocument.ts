@@ -1,4 +1,5 @@
 import websiteApi from '@/api/website';
+import { stampFooterBrand } from '@/lib/defaultPageData';
 import { normalizePageSections } from './adapter';
 import { SCHEMA_VERSION } from './types';
 
@@ -175,7 +176,11 @@ export function toWebsiteSavePayload(
 export function mapWebsiteFromApi(raw: any, existing?: WebsiteRecord | null): WebsiteRecord {
   const content = raw?.content && typeof raw.content === 'object' ? raw.content : {};
   const backendPages = mapWebsitePages(content.pages);
-  const pages = backendPages.length > 0 ? backendPages : existing?.pages || [];
+  const rawPages = backendPages.length > 0 ? backendPages : existing?.pages || [];
+  const pages = rawPages.map((page) => ({
+    ...page,
+    footer: stampFooterBrand(page?.footer, raw.name) ?? page?.footer,
+  }));
 
   return {
     id: raw.id,

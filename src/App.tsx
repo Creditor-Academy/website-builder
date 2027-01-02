@@ -84,6 +84,7 @@ const App = () => (
                 <Route path="assets" element={<DashboardAssets />} />
                 <Route path="messages" element={<DashboardMessages />} />
                 <Route path="blog" element={<DashboardBlog />} />
+                <Route path="analytics" element={<DashboardDeployment />} />
                 {/* <Route path="settings" element={<DashboardSettings />} /> */}
                 <Route path="profile" element={<DashboardProfile />} />
                 <Route path="help" element={<Help embedded />} />

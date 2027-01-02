@@ -322,7 +322,7 @@ function FormView({ element, css }: { element: CanvasElement; css: CSSProperties
                 type="checkbox"
                 checked={Boolean(checks[field.id])}
                 onChange={(event) => setChecks((current) => ({ ...current, [field.id]: event.target.checked }))}
-                className="cursor-pointer rounded border-slate-300"
+                className="h-5 w-5 cursor-pointer rounded border-2 border-slate-700 accent-slate-900"
               />
               {field.placeholder || field.label}
             </span>
