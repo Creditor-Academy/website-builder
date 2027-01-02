@@ -10,6 +10,7 @@ import useBuilderStore from '@/store/useBuilderStore';
 import institutionApi from '@/api/institution';
 import { useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
+import { MobileTableScrollHint } from '@/components/dashboard/DashboardPageShell';
 import {
   Dialog,
   DialogContent,
@@ -759,7 +760,8 @@ const Organizations = () => {
             ))}
           </div>
         </div>
-        <div className="overflow-x-auto rounded-3xl border border-[#E5E7EB] bg-white shadow-sm">
+        <MobileTableScrollHint />
+        <div className="overflow-x-auto pb-2 [scrollbar-width:thin] rounded-3xl border border-[#E5E7EB] bg-white shadow-sm">
           <Table>
             <TableHeader className="bg-[#F4F4F5]">
               <TableRow className="border-[#E8E8E8] hover:bg-transparent">

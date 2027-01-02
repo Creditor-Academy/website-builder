@@ -22,7 +22,7 @@ import { cn } from '@/lib/utils';
 import templateApi from '@/api/templates';
 import TemplateFormDialog from '@/components/dashboard/TemplateFormDialog';
 import GradientButton from '@/components/ui/GradientButton';
-import { DashboardPageShell, dashboardFilterPillClass, dashboardSearchInputClass, dashboardFilterScrollClass, dashboardToolbarClass, dashboardTableWrapClass } from '@/components/dashboard/DashboardPageShell';
+import { DashboardPageShell, dashboardFilterPillClass, dashboardSearchInputClass, dashboardFilterScrollClass, dashboardToolbarClass, dashboardTableWrapClass, MobileTableScrollHint } from '@/components/dashboard/DashboardPageShell';
 import { dashboardPanelClass } from '@/components/dashboard/DashboardCard';
 import Loading from '@/components/Common/LoadingUI';
 import { SkeletonImage } from '@/components/ui/SkeletonImage';
@@ -170,6 +170,7 @@ export default function AdminTemplates() {
         </div>
       </div>
 
+      <MobileTableScrollHint />
       <div className={dashboardTableWrapClass}>
         <Table className={cn('w-full overflow-hidden', dashboardPanelClass)}>
           <TableHeader className="bg-slate-50 border-b border-slate-200">

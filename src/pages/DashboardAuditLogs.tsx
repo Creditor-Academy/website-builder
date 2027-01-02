@@ -13,7 +13,7 @@ import { useToast } from '@/components/ui/use-toast';
 import { cn } from '@/lib/utils';
 import { getAuditLogs } from '../api/audit';
 import Loading from '@/components/Common/LoadingUI';
-import { DashboardPageShell, dashboardTableWrapClass } from '@/components/dashboard/DashboardPageShell';
+import { DashboardPageShell, dashboardTableWrapClass, MobileTableScrollHint } from '@/components/dashboard/DashboardPageShell';
 import { dashboardPanelClass } from '@/components/dashboard/DashboardCard';
 
 function parseMetadata(metadata: unknown): { kind: 'status' | 'name' | 'empty'; value: string; active?: boolean } {
@@ -116,7 +116,8 @@ export default function DashboardAuditLogs() {
         </div>
       </div>
 
-      <div className="overflow-x-auto rounded-3xl border border-[#E5E7EB] bg-white shadow-sm">
+      <MobileTableScrollHint />
+      <div className="overflow-x-auto pb-2 [scrollbar-width:thin] rounded-3xl border border-[#E5E7EB] bg-white shadow-sm">
         <Table className="w-full overflow-hidden">
           <TableHeader className="border-b border-[#E8E8E8] bg-[#F4F4F5]">
             <TableRow className="hover:bg-transparent">

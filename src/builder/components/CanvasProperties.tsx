@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AlignCenter, AlignLeft, AlignRight, ArrowLeftRight, Columns, Copy, Download, Lock, Plus, Settings2, Trash2, Unlock } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -144,23 +144,90 @@ function HttpsSeoUrlField({
   );
 }
 
+function normalizeDimensionInput(raw: string): string {
+  const trimmed = raw.trim();
+  if (/^\d+(\.\d+)?$/.test(trimmed) && trimmed !== '0') {
+    return `${trimmed}px`;
+  }
+  return trimmed;
+}
+
+function storedStyleValue(styleKey: keyof CanvasStyles, fallback: string): string {
+  const state = useBuilderStore.getState();
+  const page = state.getActivePage();
+  if (!page || !state.editor.selectedNodeId) return fallback;
+  const found = findNode(normalizePageSections(page.sections, page.id), state.editor.selectedNodeId);
+  if (!found) return fallback;
+  const device = state.editor.device as DeviceId;
+  if (device !== 'desktop') {
+    const override = found.node.responsiveStyles?.[device]?.[styleKey];
+    if (override !== undefined && override !== null) return String(override);
+  }
+  return String(found.node.styles?.[styleKey] ?? fallback);
+}
+
 function StyleInput({
   styles,
   styleKey,
   onChange,
   placeholder,
+  dimension,
 }: {
   styles: CanvasStyles;
   styleKey: keyof CanvasStyles;
   onChange: (patch: Partial<CanvasStyles>) => void;
   placeholder?: string;
+  dimension?: boolean;
 }) {
+  const propValue = String(styles[styleKey] ?? '');
+  const [draft, setDraft] = useState(propValue);
+  const [focused, setFocused] = useState(false);
+  const valueOnFocusRef = useRef(propValue);
+
+  useEffect(() => {
+    if (!focused) {
+      setDraft(propValue);
+    }
+  }, [propValue, focused]);
+
+  const commit = (raw: string) => {
+    const next = dimension ? normalizeDimensionInput(raw) : raw;
+    if (next !== draft) setDraft(next);
+    const baseline = dimension ? normalizeDimensionInput(valueOnFocusRef.current) : valueOnFocusRef.current;
+    const storedRaw = storedStyleValue(styleKey, propValue);
+    const stored = dimension ? normalizeDimensionInput(storedRaw) : storedRaw;
+    if (next === baseline && next === stored) return;
+    valueOnFocusRef.current = next;
+    onChange({ [styleKey]: next });
+  };
+
   return (
     <Input
-      value={String(styles[styleKey] ?? '')}
+      value={focused ? draft : propValue}
       placeholder={placeholder}
       className="h-8 text-xs"
-      onChange={(event) => onChange({ [styleKey]: event.target.value })}
+      onFocus={() => {
+        setFocused(true);
+        setDraft(propValue);
+        valueOnFocusRef.current = propValue;
+      }}
+      onChange={(event) => {
+        const val = event.target.value;
+        setDraft(val);
+        if (!dimension || val === '' || /^(auto|inherit|initial|unset)$/i.test(val.trim()) || /^\d+(\.\d+)?(px|%|rem|em|vh|vw)$/i.test(val.trim())) {
+          onChange({ [styleKey]: val });
+        }
+      }}
+      onBlur={() => {
+        setFocused(false);
+        commit(draft);
+      }}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter') {
+          commit(draft);
+          (event.currentTarget as HTMLInputElement).blur();
+        }
+      }}
     />
   );
 }
@@ -516,6 +583,32 @@ export function CanvasProperties() {
     // If setting a solid background and backgroundGradient wasn't explicitly patched, clear gradient so background color takes effect
     if (finalPatch.backgroundColor && finalPatch.backgroundGradient === undefined && styles.backgroundGradient) {
       finalPatch.backgroundGradient = '';
+    }
+    if (location.kind === 'section') {
+      if (finalPatch.height !== undefined) {
+        const rawH = String(finalPatch.height).trim();
+        const parsedH = /^\d+(\.\d+)?px$/i.test(rawH) ? parseFloat(rawH) : NaN;
+        const curMinH = parseFloat(String(styles.minHeight || '0')) || 0;
+        if (Number.isFinite(parsedH) && parsedH > 0) {
+          finalPatch.height = `${Math.round(parsedH)}px`;
+          if (curMinH > parsedH && finalPatch.minHeight === undefined) {
+            finalPatch.minHeight = `${Math.max(80, Math.round(parsedH))}px`;
+          }
+        }
+      }
+      if (finalPatch.minHeight !== undefined) {
+        const rawMin = String(finalPatch.minHeight).trim();
+        const parsedMin = /^\d+(\.\d+)?px$/i.test(rawMin) ? parseFloat(rawMin) : NaN;
+        const curH = parseFloat(String(styles.height || '0')) || 0;
+        const prevMinH = parseFloat(String(styles.minHeight || '0')) || 0;
+        if (Number.isFinite(parsedMin) && parsedMin > 0) {
+          const normalizedMin = `${Math.round(parsedMin)}px`;
+          finalPatch.minHeight = normalizedMin;
+          if (styles.height && styles.height !== 'auto' && curH > 0 && (parsedMin > curH || Math.abs(curH - prevMinH) <= 2)) {
+            finalPatch.height = normalizedMin;
+          }
+        }
+      }
     }
     updateCanvasStyles(node.id, finalPatch);
     if (location.kind === 'section' && (patch.fontFamily || patch.color)) {
@@ -1360,10 +1453,10 @@ export function CanvasProperties() {
         {location.kind !== 'element' && (
           <Group title="Layout">
             <div className="grid grid-cols-2 gap-2">
-              <Field label="Width"><StyleInput styles={styles} styleKey="width" onChange={patchStyle} placeholder="100%" /></Field>
-              <Field label="Height"><StyleInput styles={styles} styleKey="height" onChange={patchStyle} placeholder="auto" /></Field>
-              <Field label="Max width"><StyleInput styles={styles} styleKey="maxWidth" onChange={patchStyle} placeholder="1120px" /></Field>
-              <Field label="Min height"><StyleInput styles={styles} styleKey="minHeight" onChange={patchStyle} /></Field>
+              <Field label="Width"><StyleInput styles={styles} styleKey="width" onChange={patchStyle} placeholder="100%" dimension /></Field>
+              <Field label="Height"><StyleInput styles={styles} styleKey="height" onChange={patchStyle} placeholder="auto" dimension /></Field>
+              <Field label="Max width"><StyleInput styles={styles} styleKey="maxWidth" onChange={patchStyle} placeholder="1120px" dimension /></Field>
+              <Field label="Min height"><StyleInput styles={styles} styleKey="minHeight" onChange={patchStyle} dimension /></Field>
             </div>
             <Field label="Direction">
               <Select value={String(styles.flexDirection || 'column')} onValueChange={(value) => patchStyle({ display: 'flex', flexDirection: value })}>
