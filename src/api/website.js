@@ -30,6 +30,10 @@ const websiteApi = {
     USE_WEBSITE_API ? apiClient.get(`/websites/${id}`) : ok({ website: null }),
   createWebsite: (data) =>
     USE_WEBSITE_API ? apiClient.post('/websites', data) : ok({ website: data }),
+  aiGenerateWebsite: (data) =>
+    USE_WEBSITE_API
+      ? apiClient.post('/websites/ai-generate', data, { timeout: 30000 })
+      : ok({ website: null, meta: { generationMode: 'fallback', provider: 'local' } }),
   updateWebsite: (id, data) =>
     USE_WEBSITE_API
       ? apiClient.patch(`/websites/${id}`, withApiStatus(data))
