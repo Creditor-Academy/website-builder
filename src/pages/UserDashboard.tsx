@@ -58,8 +58,9 @@ import { templatesList } from '@/lib/templates';
 import templateApi from '@/api/templates';
 import { updateUserProfile } from "../api/user";
 import { parseStockSearchQuery } from '@/lib/stockSearch';
+import analyticsApi from '@/api/analytics';
 
-const WebsiteCard = ({ site, onDelete, onRestore, onEdit, onViewMessages, onRename, onDuplicate, isDuplicating, isRestoring, dbTemplates = [] }: any) => {
+const WebsiteCard = ({ site, onDelete, onRestore, onEdit, onViewMessages, onRename, onDuplicate, isDuplicating, isRestoring, dbTemplates = [], pageViews }: any) => {
     const activeTemplateId = site.templateId || site.sourceTemplateId || 'blank';
     const localTemplate = templatesList.find((t) => t.id === activeTemplateId);
     const dbTemplate = dbTemplates.find(
@@ -106,6 +107,11 @@ const WebsiteCard = ({ site, onDelete, onRestore, onEdit, onViewMessages, onRena
                     </DashboardCardTitle>
                 </div>
                 <DashboardCardMeta date={projectDate} status={publishStatus} />
+                {publishStatus === 'Published' ? (
+                    <p className="mb-3 text-xs text-[#45464d]">
+                        {typeof pageViews === 'number' ? `${pageViews.toLocaleString()} page views` : 'Page views unavailable'}
+                    </p>
+                ) : null}
                 <DashboardCardFooter>
                     <div className="flex min-w-0 items-center gap-1 justify-between border-t border-slate-300 pt-2">
                         <DashboardCardSecondaryAction
@@ -315,6 +321,8 @@ const UserDashboard = () => {
     const duplicateInFlightRef = useRef(false);
     const [isRestoring, setIsRestoring] = useState<string | null>(null);
     const [isLoadingSites, setIsLoadingSites] = useState(true);
+    const [pageViewsById, setPageViewsById] = useState<Record<string, number>>({});
+    const [pageViewsError, setPageViewsError] = useState('');
 
     // Γ£à Listen for userUpdated event (userName itself is kept in sync by DashboardLayout)
     useEffect(() => {
@@ -385,6 +393,36 @@ const UserDashboard = () => {
         () => websitesForCurrentUser(Array.isArray(websites) ? websites : [], user?.id),
         [websites, user?.id],
     );
+
+    useEffect(() => {
+        const published = siteList.filter((site) => getDashboardPublishStatus({
+            status: site.status,
+            deleted: site.status?.toLowerCase() === 'deleted',
+            publishedUrl: site.publishedUrl,
+            publishedVersionId: site.builderMeta?.currentPublishedVersionId,
+        }) === 'Published');
+        if (published.length === 0) {
+            setPageViewsById({});
+            setPageViewsError('');
+            return;
+        }
+        let cancelled = false;
+        void Promise.all(published.map(async (site) => {
+            const res = await analyticsApi.getWebsiteAnalytics(site.id, '30d');
+            const payload = res.data?.data || res.data || {};
+            return [site.id, Number(payload.totalViews) || 0] as const;
+        })).then((entries) => {
+            if (cancelled) return;
+            setPageViewsById(Object.fromEntries(entries));
+            setPageViewsError('');
+        }).catch(() => {
+            if (cancelled) return;
+            setPageViewsError('Could not load page views. Check your connection and try again.');
+        });
+        return () => {
+            cancelled = true;
+        };
+    }, [siteList, reloadKey]);
 
     const filteredWebsites = React.useMemo(() => {
         let tempWebsites = siteList.filter((site) =>
@@ -797,6 +835,9 @@ const UserDashboard = () => {
             {websitesLoadError && !isLoadingSites && siteList.length > 0 && (
                 <LoadErrorBanner message={websitesLoadError} onRetry={retryLoadSites} />
             )}
+            {pageViewsError ? (
+                <LoadErrorBanner message={pageViewsError} onRetry={() => setReloadKey((value) => value + 1)} />
+            ) : null}
 
             {isLoadingSites && siteList.length === 0 ? (
                 <WebsiteCardSkeletonGrid />
@@ -830,6 +871,7 @@ const UserDashboard = () => {
                             isRestoring={isRestoring === site.id}
                             onEdit={() => navigate(`/builder/${site.id}`)}
                             onViewMessages={() => navigate(`/dashboard/messages?websiteId=${site.id}`)}
+                            pageViews={pageViewsById[site.id]}
                         />
                     ))}
                 </div>

@@ -491,7 +491,7 @@ export const createSplitNavbar = () =>
 
 export const createDefaultNavbar = () => createClassicNavbar();
 
-const GENERIC_FOOTER_BRANDS = new Set(['home', 'web studio', 'webstudio']);
+const GENERIC_FOOTER_BRANDS = new Set(['home', 'web studio', 'webstudio', 'your brand']);
 
 export const siteFooterBrand = (brandName?: string | null) => {
   const brand = typeof brandName === 'string' ? brandName.trim() : '';
@@ -713,10 +713,10 @@ export const createMegaFooter = () => ({
 });
 
 /** Dark rounded card on a light page. */
-export const createBandFooter = () => ({
+export const createBandFooter = (brandName?: string) => ({
   id: uuidv4(),
   style: 'band',
-  logo: { text: 'Your Brand' },
+  logo: { text: siteFooterBrand(brandName) },
   description: 'Build, publish, and look after the site in one place.',
   columns: [
     footerColumn('Product', [
@@ -734,7 +734,7 @@ export const createBandFooter = () => ({
     footerSocial('twitter', 'https://twitter.com'),
     footerSocial('linkedin', 'https://linkedin.com'),
   ],
-  copyright: '© 2026 Your Brand',
+  copyright: `© ${new Date().getFullYear()} ${siteFooterBrand(brandName)}. All rights reserved.`,
   styles: {
     backgroundColor: '#0f172a',
     textColor: '#e2e8f0',

@@ -55,10 +55,20 @@ export function VersionHistoryPanel() {
     }
   };
 
+  const versionTime = (version: VersionRecord) => version.updatedAt || version.createdAt;
+
   const formatDate = (dateStr: string) => {
     const d = new Date(dateStr);
+    if (Number.isNaN(d.getTime())) return 'Unknown date';
     return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) +
       ' ' + d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+  };
+
+  const displayLabel = (version: VersionRecord) => {
+    if (version.kind === 'published' && /^Published\s+\d{4}-\d{2}-\d{2}T/i.test(version.label || '')) {
+      return 'Published';
+    }
+    return version.label;
   };
 
   return (
@@ -84,7 +94,7 @@ export function VersionHistoryPanel() {
             </div>
           ) : (
             versions
-              .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+              .sort((a, b) => new Date(versionTime(b)).getTime() - new Date(versionTime(a)).getTime())
               .map((version, index) => (
                 <div
                   key={version.id}
@@ -94,14 +104,14 @@ export function VersionHistoryPanel() {
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
                         <Tag className="w-3 h-3 text-slate-400" />
-                        <span className="text-xs font-bold text-slate-700">{version.label}</span>
+                        <span className="text-xs font-bold text-slate-700">{displayLabel(version)}</span>
                         {index === 0 && (
                           <Badge variant="secondary" className="text-xs px-1.5 py-0">Latest</Badge>
                         )}
                       </div>
                       <div className="flex items-center gap-1 text-xs text-slate-500">
                         <Clock className="w-3 h-3" />
-                        {formatDate(version.createdAt)}
+                        {formatDate(versionTime(version))}
                       </div>
                     </div>
                     <Badge
