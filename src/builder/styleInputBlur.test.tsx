@@ -14,9 +14,9 @@ vi.mock('@/api/website', () => ({
   },
 }));
 
-function seedMobileSection() {
+function seedSection(options?: { device?: 'desktop' | 'tablet' | 'mobile'; width?: string }) {
   const section = createBlankCanvasSection('page-1', 0);
-  section.styles = { ...section.styles, width: '100%', padding: '24px' };
+  section.styles = { ...section.styles, width: options?.width ?? '100%', padding: '24px' };
   useBuilderStore.getState().resetWorkspace();
   useBuilderStore.setState({
     activeWebsiteId: 'site-1',
@@ -31,7 +31,7 @@ function seedMobileSection() {
     ] as never,
     editor: {
       ...useBuilderStore.getState().editor,
-      device: 'mobile',
+      device: options?.device ?? 'mobile',
       selectedNodeId: section.id,
       selectedNodeIds: [section.id],
       selectedKind: 'section',
@@ -40,12 +40,22 @@ function seedMobileSection() {
   return section;
 }
 
+function seedMobileSection() {
+  return seedSection({ device: 'mobile', width: '100%' });
+}
+
 function readSection(sectionId: string) {
   const page = useBuilderStore.getState().getActivePage();
   return (page?.sections || []).find((section) => section.id === sectionId) as {
     styles?: { width?: string; padding?: string };
-    responsiveStyles?: { mobile?: { width?: string; padding?: string } };
+    responsiveStyles?: { mobile?: { width?: string; padding?: string }; tablet?: { width?: string } };
   };
+}
+
+function readWidth(sectionId: string, device: 'desktop' | 'tablet' | 'mobile') {
+  const saved = readSection(sectionId);
+  if (device === 'desktop') return saved.styles?.width;
+  return saved.responsiveStyles?.[device]?.width ?? saved.styles?.width;
 }
 
 describe('StyleInput blur saves', () => {
@@ -95,5 +105,69 @@ describe('StyleInput blur saves', () => {
     fireEvent.blur(widthInput);
 
     expect(readSection(section.id).responsiveStyles?.mobile?.width).toBe('90px');
+  });
+
+  it('saves 100px after clearing Width and retyping 100', () => {
+    const section = seedSection({ device: 'desktop', width: '100px' });
+    render(<CanvasProperties />);
+
+    const widthInput = screen.getByDisplayValue('100px');
+    fireEvent.focus(widthInput);
+    fireEvent.change(widthInput, { target: { value: '' } });
+    fireEvent.change(widthInput, { target: { value: '100' } });
+    fireEvent.keyDown(widthInput, { key: 'Enter' });
+
+    expect(readWidth(section.id, 'desktop')).toBe('100px');
+  });
+
+  it('saves 100px on mobile after clearing Width and retyping 100', () => {
+    const section = seedSection({ device: 'mobile', width: '100px' });
+    render(<CanvasProperties />);
+
+    const widthInput = screen.getByDisplayValue('100px');
+    fireEvent.focus(widthInput);
+    fireEvent.change(widthInput, { target: { value: '' } });
+    fireEvent.change(widthInput, { target: { value: '100' } });
+    fireEvent.blur(widthInput);
+
+    expect(readSection(section.id).responsiveStyles?.mobile?.width).toBe('100px');
+  });
+
+  it('saves 100px after Width goes from 100px to 80% to 100', () => {
+    const section = seedSection({ device: 'desktop', width: '100px' });
+    render(<CanvasProperties />);
+
+    const widthInput = screen.getByDisplayValue('100px');
+    fireEvent.focus(widthInput);
+    fireEvent.change(widthInput, { target: { value: '80%' } });
+    fireEvent.change(widthInput, { target: { value: '100' } });
+    fireEvent.blur(widthInput);
+
+    expect(readWidth(section.id, 'desktop')).toBe('100px');
+  });
+
+  it('restores an original calc Width after it was cleared and retyped', () => {
+    const desktop = seedSection({ device: 'desktop', width: 'calc(100% - 24px)' });
+    const { unmount } = render(<CanvasProperties />);
+
+    const desktopWidth = screen.getByDisplayValue('calc(100% - 24px)');
+    fireEvent.focus(desktopWidth);
+    fireEvent.change(desktopWidth, { target: { value: '' } });
+    fireEvent.change(desktopWidth, { target: { value: 'calc(100% - 24px)' } });
+    fireEvent.blur(desktopWidth);
+
+    expect(readWidth(desktop.id, 'desktop')).toBe('calc(100% - 24px)');
+    unmount();
+
+    const mobile = seedSection({ device: 'mobile', width: 'calc(100% - 24px)' });
+    render(<CanvasProperties />);
+
+    const mobileWidth = screen.getByDisplayValue('calc(100% - 24px)');
+    fireEvent.focus(mobileWidth);
+    fireEvent.change(mobileWidth, { target: { value: '' } });
+    fireEvent.change(mobileWidth, { target: { value: 'calc(100% - 24px)' } });
+    fireEvent.blur(mobileWidth);
+
+    expect(readSection(mobile.id).responsiveStyles?.mobile?.width).toBe('calc(100% - 24px)');
   });
 });

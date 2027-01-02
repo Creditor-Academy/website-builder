@@ -152,6 +152,20 @@ function normalizeDimensionInput(raw: string): string {
   return trimmed;
 }
 
+function storedStyleValue(styleKey: keyof CanvasStyles, fallback: string): string {
+  const state = useBuilderStore.getState();
+  const page = state.getActivePage();
+  if (!page || !state.editor.selectedNodeId) return fallback;
+  const found = findNode(normalizePageSections(page.sections, page.id), state.editor.selectedNodeId);
+  if (!found) return fallback;
+  const device = state.editor.device as DeviceId;
+  if (device !== 'desktop') {
+    const override = found.node.responsiveStyles?.[device]?.[styleKey];
+    if (override !== undefined && override !== null) return String(override);
+  }
+  return String(found.node.styles?.[styleKey] ?? fallback);
+}
+
 function StyleInput({
   styles,
   styleKey,
@@ -180,7 +194,9 @@ function StyleInput({
     const next = dimension ? normalizeDimensionInput(raw) : raw;
     if (next !== draft) setDraft(next);
     const baseline = dimension ? normalizeDimensionInput(valueOnFocusRef.current) : valueOnFocusRef.current;
-    if (next === baseline) return;
+    const storedRaw = storedStyleValue(styleKey, propValue);
+    const stored = dimension ? normalizeDimensionInput(storedRaw) : storedRaw;
+    if (next === baseline && next === stored) return;
     valueOnFocusRef.current = next;
     onChange({ [styleKey]: next });
   };
